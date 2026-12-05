@@ -1,0 +1,27 @@
+{
+  "version": "electrobench-v1",
+  "files_sha256": {
+    "sources.json": "ffe46bf0ce7cfbed53377210def13b3434c41aacb38eb530d98bc3cb444a39b5",
+    "schema.json": "278c9670cc40b6cd098339d682e75eccaf659001e07b0416cd04d728278bdd83",
+    "analogica.jsonl": "0440bb13ced767ac907b592ed4bf9269cc8e705e27cccbf7cc1ebaada075f738",
+    "circuitos.jsonl": "a1f2781132276573186507e71e1122500e93351f5469c2135cd9455b30c2eeca",
+    "componentes.jsonl": "316ca3426503e7fff23072cb46898201c06be77383386911c439c1c7b60cc6c0",
+    "diagnostico.jsonl": "a45d2447304e7ad7658a7823b6999089e5c9f136af7d6589e340054f32659385",
+    "digital.jsonl": "a94c197013824518adaf89d5753f7210aa2c8f824e6cb90c892c928b510c1f2f",
+    "embarcados.jsonl": "d072334d0d5ee17cbf0c4fcf5a1750c3cbd1c462e32bef818e2a3913800679cb",
+    "fabricacao-emc.jsonl": "a17919efa528ca402999ee03b9c436ae6ff38ab4f9120e74cd2fa89d3e1abe1e",
+    "fundamentos.jsonl": "691ffe85f04d33ea83d8833bdeab120910db2f99835c48c73a7c01fbe568fe0a",
+    "pcb.jsonl": "bf86412507df287c676dd65087d8edcad5e451c4496106f98169eb61175f309d",
+    "potencia.jsonl": "4d3625b6103baa642809ab88d5571aaabf7dbd2a91c1ebfafbf138be317d56d3"
+  },
+  "split_counts": {
+    "development": 20,
+    "evaluation": 80
+  },
+  "quarantine": 0,
+  "overlap_audit": {
+    "smoke_sha256": "ef4f6611c68b636d7795b93bf1bd015e9e23fa651f0103cb11380af2db4a0b80",
+    "method": "word bigram Jaccard >= 0.80",
+    "matches": []
+  }
+}

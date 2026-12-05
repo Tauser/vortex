@@ -18,3 +18,7 @@ O experimento toma seus parâmetros de `configs/smoke.toml`. Use `--config camin
 Confira `result.json` para ver loss, atualização e restauração dos adaptadores, picos de VRAM e estágio da execução. `resources.jsonl` registra amostras globais da GPU e da RAM. O adaptador e o tokenizer são gravados em `adapter/` no diretório da execução.
 
 O dataset de quatro pares foi escrito para este projeto com cálculos de eletrônica básica. Ele serve ao ensaio de integração. `TRAINING_LOG.md` reúne os resultados e as condições de reprodução.
+
+## ElectroBench
+
+O piloto de avaliação textual e multimodal da Fase 2, os comandos de reprodução e o teste de aceitação de GGUF estão em [ELECTROBENCH.md](ELECTROBENCH.md). Os resultados medidos estão em [FASE2_RESULTADOS.md](FASE2_RESULTADOS.md).

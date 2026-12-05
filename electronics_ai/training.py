@@ -108,6 +108,10 @@ def run(experiment: Experiment, output: Path):
             trainable = {name: p for name, p in model.named_parameters() if p.requires_grad}
             if not trainable or any("lora_" not in name for name in trainable):
                 raise RuntimeError("O ensaio exige que somente pesos LoRA sejam treináveis.")
+            visual_paths = {"visual", "vision_tower", "vision_model", "vision_encoder",
+                            "multi_modal_projector", "mm_projector"}
+            if any(visual_paths.intersection(name.split(".")) for name in trainable):
+                raise RuntimeError("O treino textual não permite adaptadores no encoder ou projetor visual.")
             report["trainable_parameters"] = sum(p.numel() for p in trainable.values())
             before = {name: p.detach().cpu().clone() for name, p in trainable.items()}
             optimizer = AdamW8bit(trainable.values(), lr=cfg.learning_rate)

@@ -9,3 +9,7 @@
 Modelos compatíveis com o carregador podem ser testados trocando o ID, a revisão, os módulos LoRA e os parâmetros no TOML. A formatação textual usa o template do tokenizer e o delimitador de fim de turno da família Qwen. Um modelo de outra família pode exigir adaptação desse delimitador.
 
 A arquitetura reserva as próximas fases para ingestão com procedência, versionamento de datasets e splits, avaliação e benchmarks congelados, além de exportação GGUF e integração Ollama. Os critérios de entrega constam no roadmap.
+
+## Avaliação a partir da Fase 2
+
+O ElectroBench separa questões congeladas, validação de schema, pontuação, inferência e relatórios. Cada resposta bruta é registrada em SQLite e pode ser reexportada para auditoria. O código em `electronics_ai/benchmark_*.py` mede a linha de base textual. O código em `electronics_ai/vision*.py` valida fixtures, executa a inferência nativa e mede regressão no modelo completo. O modo GGUF usa um processo local de llama.cpp com projetor explícito. Os manifestos de avaliação ficam em `benchmarks/electrobench/`, separados dos dados de treino.

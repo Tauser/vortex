@@ -1,0 +1,102 @@
+[
+  {
+    "id": "aac",
+    "name": "Lessons in Electric Circuits",
+    "url": "https://www.allaboutcircuits.com/textbook/",
+    "license": "Design Science License para o livro de origem. Conferir termos dos materiais adicionais.",
+    "domain": "eletrônica analógica, digital, potência e medição",
+    "format": "HTML",
+    "validation": "Livro técnico. Usar para referência e conferir cálculos independentemente.",
+    "use": "Referência. Avaliar direitos de ingestão separadamente."
+  },
+  {
+    "id": "openstax",
+    "name": "University Physics Volume 2: Direct-Current Circuits",
+    "url": "https://openstax.org/books/university-physics-volume-2/pages/10-summary",
+    "license": "CC BY 4.0 conforme a página do livro, salvo materiais indicados.",
+    "domain": "fundamentos e circuitos",
+    "format": "HTML",
+    "validation": "Referência didática. Validar com análise nodal e fórmulas.",
+    "use": "Referência. Avaliar direitos de ingestão separadamente."
+  },
+  {
+    "id": "ti",
+    "name": "TI SN74HC00",
+    "url": "https://www.ti.com/product/SN74HC00",
+    "license": "Documentação pública do fabricante. Reprodução e redistribuição sujeitas a termos.",
+    "domain": "componentes e datasheets",
+    "format": "HTML e PDF",
+    "validation": "Fonte primária. Registrar o part number e a revisão da ficha.",
+    "use": "Referência. Avaliar direitos de ingestão separadamente."
+  },
+  {
+    "id": "power",
+    "name": "TI SLVAFJ5, Buck and Boost",
+    "url": "https://www.ti.com/document-viewer/lit/html/slvafj5",
+    "license": "Documento do fabricante. Material referenciado, sem incorporação de texto.",
+    "domain": "potência",
+    "format": "HTML e PDF",
+    "validation": "Fonte primária para topologias e premissas CCM. Conferir unidades e condições.",
+    "use": "Referência. Avaliar direitos de ingestão separadamente."
+  },
+  {
+    "id": "nxp",
+    "name": "NXP UM10204, Rev. 7.0",
+    "url": "https://www.nxp.com/docs/en/user-guide/UM10204.pdf",
+    "license": "Manual público da NXP. Reprodução sujeita aos termos do documento.",
+    "domain": "I²C",
+    "format": "PDF",
+    "validation": "Especificação primária. Validar com diagrama de timing e enquadramento de bits.",
+    "use": "Referência. Avaliar direitos de ingestão separadamente."
+  },
+  {
+    "id": "kicad",
+    "name": "KiCad 9.0 PCB Editor Manual",
+    "url": "https://docs.kicad.org/9.0/en/pcbnew/pcbnew.html",
+    "license": "Conferir licença no cabeçalho da documentação e seus termos para reutilização.",
+    "domain": "PCB, DRC e fabricação",
+    "format": "HTML",
+    "validation": "Manual oficial para saídas de fabricação e DRC. Verificar com projeto mínimo.",
+    "use": "Referência. Avaliar direitos de ingestão separadamente."
+  },
+  {
+    "id": "spice",
+    "name": "Ngspice User’s Manual",
+    "url": "https://ngspice.sourceforge.io/docs/ngspice-manual.pdf",
+    "license": "Conferir licença da versão do manual antes de redistribuir trechos.",
+    "domain": "simulação e netlist",
+    "format": "PDF",
+    "validation": "Manual oficial. Verificar árvores sintáticas e simular circuitos sem efeitos externos quando houver executor isolado.",
+    "use": "Referência. Avaliar direitos de ingestão separadamente."
+  },
+  {
+    "id": "qwen-base",
+    "name": "Qwen3.5-4B-Base",
+    "url": "https://huggingface.co/Qwen/Qwen3.5-4B-Base",
+    "license": "Apache-2.0.",
+    "domain": "checkpoint pré-treinado",
+    "format": "Safetensors",
+    "validation": "Ficha oficial. Fixar SHA do snapshot.",
+    "use": "Referência. Avaliar direitos de ingestão separadamente."
+  },
+  {
+    "id": "qwen-post",
+    "name": "Qwen3.5-4B",
+    "url": "https://huggingface.co/Qwen/Qwen3.5-4B",
+    "license": "Apache-2.0.",
+    "domain": "checkpoint pós-treinado",
+    "format": "Safetensors",
+    "validation": "Ficha oficial. Fixar SHA do snapshot.",
+    "use": "Referência. Avaliar direitos de ingestão separadamente."
+  },
+  {
+    "id": "pcbgo",
+    "name": "PCBGo V1 4B",
+    "url": "https://huggingface.co/abdelhayali91/pcbgo-v1",
+    "license": "Apache-2.0 para os pesos conforme a ficha dos autores. Verificar termos da aplicação separadamente.",
+    "domain": "projeto de PCBs assistido por ferramentas",
+    "format": "GGUF",
+    "validation": "Validar o runner, o harness e as ferramentas antes de comparar com outros modelos.",
+    "use": "Referência. Avaliar direitos de ingestão separadamente."
+  }
+]

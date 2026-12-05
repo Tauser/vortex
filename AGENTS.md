@@ -7,3 +7,9 @@
 - Mantenha conjuntos de treino, validação e avaliação separados. Valide tecnicamente exemplos e respostas.
 - Limite os experimentos iniciais a três passos e registre falhas, temperaturas e métricas de memória. Use a avaliação independente para medir qualidade.
 - Execute `.venv/bin/python -m unittest discover -s tests -v` antes de consolidar mudanças.
+
+## Avaliação e visão
+
+- Preserve os manifestos congelados e exclua as questões, respostas e erros do split final de futuros conjuntos de treino.
+- Para LoRA textual, preserve a revisão do checkpoint multimodal e aplique o adaptador apenas ao backbone de linguagem na inferência visual.
+- Use o teste de regressão visual antes de aprovar um ajuste textual e execute a aceitação com o par GGUF e projetor correspondente antes de aprovar uma exportação multimodal.

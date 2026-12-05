@@ -1,0 +1,168 @@
+{
+  "$defs": {
+    "Media": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "mime_type": {
+          "enum": [
+            "image/png",
+            "image/jpeg"
+          ],
+          "title": "Mime Type",
+          "type": "string"
+        },
+        "width": {
+          "maximum": 4096,
+          "minimum": 1,
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "maximum": 4096,
+          "minimum": 1,
+          "title": "Height",
+          "type": "integer"
+        },
+        "sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "provenance": {
+          "minLength": 1,
+          "title": "Provenance",
+          "type": "string"
+        },
+        "license": {
+          "minLength": 1,
+          "title": "License",
+          "type": "string"
+        },
+        "source_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Url"
+        }
+      },
+      "required": [
+        "path",
+        "mime_type",
+        "width",
+        "height",
+        "sha256",
+        "provenance",
+        "license"
+      ],
+      "title": "Media",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "pattern": "^[a-z][a-z0-9_-]+$",
+      "title": "Id",
+      "type": "string"
+    },
+    "version": {
+      "minimum": 1,
+      "title": "Version",
+      "type": "integer"
+    },
+    "split": {
+      "enum": [
+        "training",
+        "validation",
+        "development",
+        "evaluation",
+        "regression"
+      ],
+      "title": "Split",
+      "type": "string"
+    },
+    "category": {
+      "enum": [
+        "schematic",
+        "pcb",
+        "component",
+        "datasheet_graph"
+      ],
+      "title": "Category",
+      "type": "string"
+    },
+    "language": {
+      "enum": [
+        "pt",
+        "en"
+      ],
+      "title": "Language",
+      "type": "string"
+    },
+    "prompt": {
+      "minLength": 1,
+      "title": "Prompt",
+      "type": "string"
+    },
+    "reference": {
+      "minLength": 1,
+      "title": "Reference",
+      "type": "string"
+    },
+    "options": {
+      "anyOf": [
+        {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Options"
+    },
+    "media": {
+      "items": {
+        "$ref": "#/$defs/Media"
+      },
+      "maxItems": 8,
+      "minItems": 1,
+      "title": "Media",
+      "type": "array"
+    },
+    "review": {
+      "enum": [
+        "verified",
+        "quarantine"
+      ],
+      "title": "Review",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "version",
+    "split",
+    "category",
+    "language",
+    "prompt",
+    "reference",
+    "media",
+    "review"
+  ],
+  "title": "VisualSample",
+  "type": "object"
+}

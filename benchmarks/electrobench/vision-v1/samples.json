@@ -1,0 +1,210 @@
+[
+  {
+    "id": "schematic-1",
+    "version": 1,
+    "split": "regression",
+    "category": "schematic",
+    "language": "en",
+    "prompt": "What component connects OUT to GND in the schematic?",
+    "reference": "A",
+    "options": [
+      "Resistor",
+      "Capacitor",
+      "Diode"
+    ],
+    "media": [
+      {
+        "path": "schematic-1.png",
+        "mime_type": "image/png",
+        "width": 448,
+        "height": 336,
+        "provenance": "Synthetic fixture authored for Electronics AI",
+        "license": "Internal use",
+        "sha256": "1ccd1877bbd3db72d04856f41ff699777525544c72467bc2d939fb1f02d9f4a8"
+      }
+    ],
+    "review": "verified"
+  },
+  {
+    "id": "schematic-2",
+    "version": 1,
+    "split": "regression",
+    "category": "schematic",
+    "language": "en",
+    "prompt": "What component connects OUT to GND in the schematic?",
+    "reference": "B",
+    "options": [
+      "Resistor",
+      "Capacitor",
+      "Diode"
+    ],
+    "media": [
+      {
+        "path": "schematic-2.png",
+        "mime_type": "image/png",
+        "width": 448,
+        "height": 336,
+        "provenance": "Synthetic fixture authored for Electronics AI",
+        "license": "Internal use",
+        "sha256": "c353461f330e9b9c73e658c034e3d2eb17e296810b60083519fd18a925aef687"
+      }
+    ],
+    "review": "verified"
+  },
+  {
+    "id": "pcb-1",
+    "version": 1,
+    "split": "regression",
+    "category": "pcb",
+    "language": "en",
+    "prompt": "How many gold-plated through-hole pads appear along the top of the board?",
+    "reference": "B",
+    "options": [
+      "Two",
+      "Three",
+      "Four"
+    ],
+    "media": [
+      {
+        "path": "pcb-1.png",
+        "mime_type": "image/png",
+        "width": 448,
+        "height": 336,
+        "provenance": "Synthetic fixture authored for Electronics AI",
+        "license": "Internal use",
+        "sha256": "c4191d3b64345d46eea8bc09dd4eaf62a8df862165a00ea8d15a15ff2d99d362"
+      }
+    ],
+    "review": "verified"
+  },
+  {
+    "id": "pcb-2",
+    "version": 1,
+    "split": "regression",
+    "category": "pcb",
+    "language": "en",
+    "prompt": "How many gold-plated through-hole pads appear along the top of the board?",
+    "reference": "C",
+    "options": [
+      "Two",
+      "Three",
+      "Four"
+    ],
+    "media": [
+      {
+        "path": "pcb-2.png",
+        "mime_type": "image/png",
+        "width": 448,
+        "height": 336,
+        "provenance": "Synthetic fixture authored for Electronics AI",
+        "license": "Internal use",
+        "sha256": "60ef6b7b629b237127ab1fc0201f2fc599c042696aa009c590abb74bc9f3e499"
+      }
+    ],
+    "review": "verified"
+  },
+  {
+    "id": "component-1",
+    "version": 1,
+    "split": "regression",
+    "category": "component",
+    "language": "en",
+    "prompt": "What package is depicted by the image?",
+    "reference": "A",
+    "options": [
+      "Dual in-line package with 8 pins",
+      "TO-220 with 3 pins",
+      "Axial resistor"
+    ],
+    "media": [
+      {
+        "path": "component-1.png",
+        "mime_type": "image/png",
+        "width": 448,
+        "height": 336,
+        "provenance": "Synthetic fixture authored for Electronics AI",
+        "license": "Internal use",
+        "sha256": "d4afc4cb5a23bdcc0b8db46da13ec18c35b07b40ed4f642d372866a5cd1e13ff"
+      }
+    ],
+    "review": "verified"
+  },
+  {
+    "id": "component-2",
+    "version": 1,
+    "split": "regression",
+    "category": "component",
+    "language": "en",
+    "prompt": "What package is depicted by the image?",
+    "reference": "B",
+    "options": [
+      "Dual in-line package with 8 pins",
+      "TO-220 with 3 pins",
+      "Axial resistor"
+    ],
+    "media": [
+      {
+        "path": "component-2.png",
+        "mime_type": "image/png",
+        "width": 448,
+        "height": 336,
+        "provenance": "Synthetic fixture authored for Electronics AI",
+        "license": "Internal use",
+        "sha256": "6c28b69db7260eb9de3071046c032785a08c3f478dc2442899b3d75dfcc6cc79"
+      }
+    ],
+    "review": "verified"
+  },
+  {
+    "id": "datasheet_graph-1",
+    "version": 1,
+    "split": "regression",
+    "category": "datasheet_graph",
+    "language": "en",
+    "prompt": "What is the marked typical output current at VIN = 3 V?",
+    "reference": "A",
+    "options": [
+      "10 mA",
+      "20 mA",
+      "30 mA"
+    ],
+    "media": [
+      {
+        "path": "datasheet_graph-1.png",
+        "mime_type": "image/png",
+        "width": 448,
+        "height": 336,
+        "provenance": "Synthetic fixture authored for Electronics AI",
+        "license": "Internal use",
+        "sha256": "6dbf8749e8a47bb2f618fa7b58ff06ab55ac0949a112bf994ca76a7b488a3031"
+      }
+    ],
+    "review": "verified"
+  },
+  {
+    "id": "datasheet_graph-2",
+    "version": 1,
+    "split": "regression",
+    "category": "datasheet_graph",
+    "language": "en",
+    "prompt": "What is the marked typical output current at VIN = 3 V?",
+    "reference": "C",
+    "options": [
+      "10 mA",
+      "20 mA",
+      "30 mA"
+    ],
+    "media": [
+      {
+        "path": "datasheet_graph-2.png",
+        "mime_type": "image/png",
+        "width": 448,
+        "height": 336,
+        "provenance": "Synthetic fixture authored for Electronics AI",
+        "license": "Internal use",
+        "sha256": "afb0c7a11599555d0148c1f717513263a10942e44b919f96e9271bc26d2c9915"
+      }
+    ],
+    "review": "verified"
+  }
+]

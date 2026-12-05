@@ -11,3 +11,11 @@ Usamos quatro pares autorais e um passo de otimização acumulado em quatro micr
 ## 003 · Proveniência local
 
 A revisão do modelo e o SHA-256 do JSONL vinculam a execução a entradas específicas. O cache do Hub e os artefatos experimentais permanecem fora do Git. Os relatórios distinguem o uso global de VRAM do pico alocado e reservado pelo PyTorch.
+
+## 004 · Avaliação congelada e comparações por protocolo
+
+O piloto usa splits de desenvolvimento e avaliação final, com hashes e checagem lexical de sobreposição antes da inferência. A comparação principal usa os mesmos casos objetivos, o mesmo orçamento de geração e BF16 para os dois Qwen. PCBGo quantizado e CPU tem relatório exploratório próprio. Questões abertas seguem para revisão humana.
+
+## 005 · Retenção e aceitação da visão
+
+O treino textual usa o backbone de linguagem. A inferência multimodal restaura o checkpoint original com encoder e projetor e aplica separadamente o LoRA de linguagem. A regressão confere a revisão, as respostas dos mesmos casos e o hash do estado visual. Toda futura variante GGUF multimodal exige o par de artefatos modelo e `mmproj` e uma execução de aceitação com imagens nesse par.

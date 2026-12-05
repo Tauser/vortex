@@ -5,3 +5,9 @@
 - CLI para diagnóstico CUDA/BF16, monitoramento, download fixado e ensaio local de treinamento.
 - Configuração TOML, corpus pequeno autoral, telemetria por execução e verificação de restauração LoRA.
 - Documentação, roadmap e testes automatizados.
+
+## 2026-12-05 · Fase 2
+
+- ElectroBench v1 congelado com 100 questões, avaliadores determinísticos, revisão humana por rubrica, retomada transacional e exportações Markdown, JSON e CSV.
+- Linhas de base textuais dos dois Qwen, teste exploratório PCBGo e ensaios BF16 com 128, 256, 512 e 1.024 tokens reais.
+- Inferência visual em oito amostras organizadas em pares, schema multimodal, regressão do LoRA textual e aceitação GGUF com projetor.
