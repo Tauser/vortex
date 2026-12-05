@@ -19,3 +19,15 @@ O piloto usa splits de desenvolvimento e avaliação final, com hashes e checage
 ## 005 · Retenção e aceitação da visão
 
 O treino textual usa o backbone de linguagem. A inferência multimodal restaura o checkpoint original com encoder e projetor e aplica separadamente o LoRA de linguagem. A regressão confere a revisão, as respostas dos mesmos casos e o hash do estado visual. Toda futura variante GGUF multimodal exige o par de artefatos modelo e `mmproj` e uma execução de aceitação com imagens nesse par.
+
+## 006 · Direitos e qualidade no nível do artefato
+
+A Factory registra permissões de treino, RAG e redistribuição por fonte e versão. Admissão exige licença documentada e evidência de validação da resposta. O piloto combina receitas autorais, ferramentas tipadas e duas paráfrases atribuídas do manual KiCad. O catálogo histórico do ElectroBench segue congelado.
+
+## 007 · Split por origem e templates imutáveis
+
+O split é determinístico por grupo, com triagem lexical, estrutural e bilíngue. Par similar em revisão exige uma disposição explícita. A release fixa os hashes dos conjuntos de avaliação e exporta mensagens, IDs de tokens e máscaras a partir do template oficial do Qwen pós-treinado.
+
+## 008 · Tool calling com executor restrito
+
+O ElectroBench-Agent pontua sequência, argumentos e resposta final usando ferramentas determinísticas, um catálogo por caso e bancada virtual. A rodada sem treino estabelece linha de base separada da avaliação textual sem ferramentas.

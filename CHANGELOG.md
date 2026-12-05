@@ -11,3 +11,9 @@
 - ElectroBench v1 congelado com 100 questões, avaliadores determinísticos, revisão humana por rubrica, retomada transacional e exportações Markdown, JSON e CSV.
 - Linhas de base textuais dos dois Qwen, teste exploratório PCBGo e ensaios BF16 com 128, 256, 512 e 1.024 tokens reais.
 - Inferência visual em oito amostras organizadas em pares, schema multimodal, regressão do LoRA textual e aceitação GGUF com projetor.
+
+## 2026-12-05 · Fase 3
+
+- Dataset Factory com registro de direitos, aquisição pontual, geradores e validação técnica, triagem bilíngue e release de 100 exemplos.
+- Validação analítica em SI, checagem de dois circuitos no ngspice, exportação tokenizada do Qwen e catálogo de integrações futuras.
+- ElectroBench-Agent v0.1 com 30 casos congelados e resultados locais dos dois checkpoints.

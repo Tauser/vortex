@@ -1,0 +1,152 @@
+{
+  "model": {
+    "id": "intfloat/multilingual-e5-small",
+    "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3"
+  },
+  "cosine_review": 0.92,
+  "cosine_quarantine": 0.955,
+  "structural_quarantine_in_review_band": 0.62,
+  "synthetic_controls": {
+    "pt_en_duplicate": 0.9222,
+    "different_tasks": 0.8412
+  },
+  "screened_prompts": 238,
+  "pairs": [
+    {
+      "candidate": "rl-half-current",
+      "neighbor": "rc-percent-rise",
+      "heldout": false,
+      "cosine": 0.9322,
+      "structural": 0.0513,
+      "decision": "related-review-band",
+      "review": {
+        "candidate": "rl-half-current",
+        "neighbor": "rc-percent-rise",
+        "decision": "distinct",
+        "reviewer": "Codex, revisão técnica do piloto",
+        "rationale": "A resposta física pede corrente de uma rede RL no primeiro e tensão de um capacitor em uma rede RC no segundo, em limiares distintos."
+      }
+    },
+    {
+      "candidate": "divider-loaded-output",
+      "neighbor": "agent/agent-12",
+      "heldout": true,
+      "cosine": 0.9399,
+      "structural": 0.1786,
+      "decision": "related-review-band",
+      "review": {
+        "candidate": "divider-loaded-output",
+        "neighbor": "agent/agent-12",
+        "decision": "distinct",
+        "reviewer": "Codex, revisão técnica do piloto",
+        "rationale": "A carga acrescenta um terceiro ramo e altera a topologia. O caso reservado usa divisor sem carga."
+      }
+    },
+    {
+      "candidate": "divider-loaded-output",
+      "neighbor": "agent/agent-24",
+      "heldout": true,
+      "cosine": 0.9317,
+      "structural": 0.1176,
+      "decision": "related-review-band",
+      "review": {
+        "candidate": "divider-loaded-output",
+        "neighbor": "agent/agent-24",
+        "decision": "distinct",
+        "reviewer": "Codex, revisão técnica do piloto",
+        "rationale": "O candidato resolve em circuito um resistor real abaixo do nó. O caso reservado usa divisor sem carga e usa a tensão em outro cálculo sequencial de corrente."
+      }
+    },
+    {
+      "candidate": "kcl-node-voltage-current",
+      "neighbor": "text/circuitos-01",
+      "heldout": true,
+      "cosine": 0.9288,
+      "structural": 0.0,
+      "decision": "related-review-band",
+      "review": {
+        "candidate": "kcl-node-voltage-current",
+        "neighbor": "text/circuitos-01",
+        "decision": "distinct",
+        "reviewer": "Codex, revisão técnica do piloto",
+        "rationale": "O candidato é um nó excitado por uma fonte de corrente com dois caminhos para terra. O reservado usa fonte de tensão e determina a saída em circuito aberto."
+      }
+    },
+    {
+      "candidate": "capacitor-esr-ripple-heating",
+      "neighbor": "agent/agent-14",
+      "heldout": true,
+      "cosine": 0.9258,
+      "structural": 0.0,
+      "decision": "related-review-band",
+      "review": {
+        "candidate": "capacitor-esr-ripple-heating",
+        "neighbor": "agent/agent-14",
+        "decision": "distinct",
+        "reviewer": "Codex, revisão técnica do piloto",
+        "rationale": "Um caso calcula perdas associadas à ESR e à corrente RMS. O outro calcula resposta temporal em uma rede RC ideal."
+      }
+    },
+    {
+      "candidate": "crystal-load-capacitor",
+      "neighbor": "agent/agent-14",
+      "heldout": true,
+      "cosine": 0.927,
+      "structural": 0.0,
+      "decision": "related-review-band",
+      "review": {
+        "candidate": "crystal-load-capacitor",
+        "neighbor": "agent/agent-14",
+        "decision": "distinct",
+        "reviewer": "Codex, revisão técnica do piloto",
+        "rationale": "O candidato determina dois capacitores externos considerando parasitas de um cristal. O reservado calcula a duração característica de uma rede RC."
+      }
+    },
+    {
+      "candidate": "series-contact-loss",
+      "neighbor": "text/potencia-05",
+      "heldout": true,
+      "cosine": 0.9201,
+      "structural": 0.0,
+      "decision": "related-review-band",
+      "review": {
+        "candidate": "series-contact-loss",
+        "neighbor": "text/potencia-05",
+        "decision": "distinct",
+        "reviewer": "Codex, revisão técnica do piloto",
+        "rationale": "O candidato usa queda de tensão medida num contato e corrente de serviço. O reservado calcula potência de condução no modelo resistivo de um transistor."
+      }
+    },
+    {
+      "candidate": "series-contact-loss",
+      "neighbor": "series-voltage-divider-power",
+      "heldout": false,
+      "cosine": 0.9228,
+      "structural": 0.04,
+      "decision": "related-review-band",
+      "review": {
+        "candidate": "series-contact-loss",
+        "neighbor": "series-voltage-divider-power",
+        "decision": "distinct",
+        "reviewer": "Codex, revisão técnica do piloto",
+        "rationale": "O primeiro usa queda de tensão medida em um conector para diagnóstico. O segundo resolve corrente em dois resistores e a dissipação em um deles."
+      }
+    },
+    {
+      "candidate": "resistivity-wire",
+      "neighbor": "agent/agent-02",
+      "heldout": true,
+      "cosine": 0.9243,
+      "structural": 0.0,
+      "decision": "related-review-band",
+      "review": {
+        "candidate": "resistivity-wire",
+        "neighbor": "agent/agent-02",
+        "decision": "distinct",
+        "reviewer": "Codex, revisão técnica do piloto",
+        "rationale": "O candidato calcula resistência de um condutor a partir de sua geometria e resistividade. O reservado calcula a combinação de dois resistores dados."
+      }
+    }
+  ],
+  "mean_near_cosine": 0.9281
+}

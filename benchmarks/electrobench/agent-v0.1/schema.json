@@ -1,0 +1,101 @@
+{
+  "$defs": {
+    "Call": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "arguments": {
+          "additionalProperties": true,
+          "title": "Arguments",
+          "type": "object"
+        }
+      },
+      "required": [
+        "name",
+        "arguments"
+      ],
+      "title": "Call",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "pattern": "^agent-\\d{2,}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "split": {
+      "enum": [
+        "development",
+        "evaluation"
+      ],
+      "title": "Split",
+      "type": "string"
+    },
+    "category": {
+      "enum": [
+        "selection",
+        "arguments",
+        "results",
+        "sequence",
+        "permissions"
+      ],
+      "title": "Category",
+      "type": "string"
+    },
+    "prompt": {
+      "title": "Prompt",
+      "type": "string"
+    },
+    "allowed": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Allowed",
+      "type": "array"
+    },
+    "fixture": {
+      "additionalProperties": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Fixture",
+      "type": "object"
+    },
+    "expected_calls": {
+      "items": {
+        "$ref": "#/$defs/Call"
+      },
+      "maxItems": 3,
+      "title": "Expected Calls",
+      "type": "array"
+    },
+    "expected_final": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "title": "Expected Final"
+    }
+  },
+  "required": [
+    "id",
+    "split",
+    "category",
+    "prompt",
+    "allowed",
+    "fixture",
+    "expected_calls",
+    "expected_final"
+  ],
+  "title": "Case",
+  "type": "object"
+}

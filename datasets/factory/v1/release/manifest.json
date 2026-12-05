@@ -1,0 +1,52 @@
+{
+  "version": "dataset-factory-v1",
+  "inputs_sha256": {
+    "recipes/analogica.jsonl": "bee244a131e30a542d52ab23efc704636f05cf98ae12bb338f772202496d5d74",
+    "recipes/circuitos.jsonl": "6f7e4168b18dd1d576fe9d01eb646bc86c3a89b46e8aadfae26c2736e038b711",
+    "recipes/componentes.jsonl": "9fc123e83bba704e53825e7e48a2c45069ce7089c321b44df51f0de1edd4eaaa",
+    "recipes/diagnostico.jsonl": "bf7915ddc3de33f2513a4befa3f8948388b582e628bdff46dc1368f3fd9a21fb",
+    "recipes/digital.jsonl": "913e721d9e9b0da819342a38c552dd99c34772f40b3a37945ce66eb3f307b86f",
+    "recipes/embarcados.jsonl": "f85338550c5e8145e6a58a128421e11c7f96d57dc673bd009717b1d97da85eec",
+    "recipes/fundamentos.jsonl": "e9310a4b61adbe9c7a9a6ef21a3b890c1bfd41c779e965d564d1f52dc61158f9",
+    "recipes/pcb.jsonl": "57759b4fb01770b4045f4cd59d5295df4cb6811a5311a385ec11406d03f449f1",
+    "recipes/potencia.jsonl": "fbd1fa24a144e70ce77312739426457b8bf3d021eb8deb240038d263e8b05742",
+    "document_examples.jsonl": "8874e612352597df63ef5f7390c6fb65419daa9ccd93ea08ae0cf1c4c3fda496",
+    "tool_examples.jsonl": "a281248574b823ffaae850138b2ce86129fe6051488c62949aae2c5db39bf3a0",
+    "sources.json": "a4c04bd91fe459d8c0f756ed1a77678bc10fdd56b636c412f22660d75d83cc0e",
+    "protected_families.json": "c929285fe496890cab1fc0b9c26e89c9c5b73ae10065cdfd0d01126676a86e87",
+    "semantic_dispositions.json": "a1a0f261d63942143f5a9f3fbd4fc4160c76dd45b0c7362d3959b39f90b2fe61",
+    "tools_catalog.json": "985c978a9d30303b8a2f65b57274a4a34766e27da9e993650307e57b5c151bc4"
+  },
+  "protected_sha256": {
+    "text": "a7fdeff0139fa49b81e17119348a186200ef817fc28cda52d544de9dd0c66cd4",
+    "agent": "ef17e548a06e8ad54ec716d23dd6884c3cf29547572ddda1df4fcae4b9f781c5",
+    "vision": "5878c0ab1bb206bcd0e5d9bd20963edd323443f4b9045305fbe1f00f9281e9f0",
+    "protected_families": "c929285fe496890cab1fc0b9c26e89c9c5b73ae10065cdfd0d01126676a86e87"
+  },
+  "acquired_sha256": {
+    "kicad-pcb-9": "01721ffdecfd88e4a931a7e7f9f3d0902e8dd05b4518b0389e4165432b5986fd"
+  },
+  "pipeline_sha256": {
+    "__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "__main__.py": "879d70469590db9c0c629a314a45fe3607a517bd77af687cf44d8ea3aa7ac3c2",
+    "engineering.py": "2b65edacd77a5a8440cf8b07e4539cba37ea3cd8eb45a7b50f1b0ca9369f6e58",
+    "examples.py": "ed3f4e8f51ebde6f37b2e35af9d4accfda40610813e8ad520875c15250cee37b",
+    "ingest.py": "77550f85ee8586b668f0df90da4323818381d811a82905bb90c37a9142f7c94c",
+    "pipeline.py": "a74e0f8f652ea5c82d88baeb28a738236374a212ebd64c51329307e880e39ad3",
+    "quality.py": "8f4441251fd50bec8d0186fb586de0a6841c88a1aa5f1a6b37dbe3e59d096a80",
+    "semantic.py": "2ec422596c0cf904d29b0d49f72b91402bcf003aec071299bf5c81bd5be17810",
+    "spice.py": "3fca793b9f86d2f25e956e636b666eeff431f6fb3efe708bf1fed0a72022199d"
+  },
+  "outputs_sha256": {
+    "schema.json": "7714f880980e9e19e4f1333713238d96eb216b7054b30caa8f748f478ca55dc5",
+    "quality.json": "688258d22c6cf618f31a23f2b4a731a7bd4f69337d0ec4a3a62684a85d917ca9",
+    "review_queue.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "train.jsonl": "ef59626e1e58efc6ca9ecc9f9f481aea8f8ad95ae798d6f43b747488684bd41f",
+    "validation.jsonl": "12a5eeb037bd5e80677e838ccc73a714b98f2a18bcf593b33cc753d548de02ec",
+    "approved.jsonl": "50b46d79375d668f289ff4cfd1e7f08278b386f96ced5560d5c4726b8a60aa22",
+    "tokenizer.json": "fd1615534e0765fbe5caf0242aee6cdf8895ef0bb2740081efa2836614661fe4",
+    "semantic.json": "e6754333b4f6fd796222ce4654c9588ad49e8dac7daaa216a90faf32937ae3a2",
+    "train.tokens.jsonl": "ba337f1938ab3c6df8728b74434ac0ee6fa5793383ccf1a8c53820e26da75a36",
+    "validation.tokens.jsonl": "dcbd49bc1a120687f2b5d6616a22b81f835a5d59fbcad923cd18b8566d38571e"
+  }
+}

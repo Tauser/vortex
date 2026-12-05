@@ -1,0 +1,318 @@
+[
+  {
+    "id": "original-factory-v1",
+    "name": "Electronics AI synthetic recipes",
+    "author": "Electronics AI",
+    "url": null,
+    "kind": "internal",
+    "version": "v1",
+    "domain": "engenharia eletrônica",
+    "license": "Autoral; uso interno",
+    "status": "approved",
+    "published": null,
+    "sha256": null,
+    "provenance": "Receitas e registros sintéticos autorais",
+    "extraction": "Parametrização estruturada",
+    "permissions": {
+      "training": "allowed",
+      "redistribution": "review",
+      "rag": "allowed"
+    },
+    "evidence": {
+      "reviewed_on": "2026-12-05",
+      "restriction": "Uso local interno; publicação requer autorização."
+    }
+  },
+  {
+    "id": "kicad-pcb-9",
+    "name": "KiCad PCB Editor Manual",
+    "author": "KiCad Documentation Contributors",
+    "url": "https://docs.kicad.org/9.0/en/pcbnew/pcbnew.html",
+    "kind": "html",
+    "version": "9.0.9 / 152cd19e",
+    "domain": "pcb",
+    "license": "CC-BY-3.0",
+    "status": "approved",
+    "published": null,
+    "sha256": "01721ffdecfd88e4a931a7e7f9f3d0902e8dd05b4518b0389e4165432b5986fd",
+    "provenance": "documentação do autor ou fabricante",
+    "extraction": "html_blocks",
+    "permissions": {
+      "training": "allowed",
+      "redistribution": "with_attribution",
+      "rag": "allowed"
+    },
+    "evidence": {
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "locator": "Copyright",
+      "reviewed_on": "2026-12-05",
+      "marker": "Creative Commons Attribution License",
+      "version_marker": "152cd19e",
+      "restriction": "Trechos textuais e paráfrases com atribuição; excluir imagens e conteúdo de terceiros."
+    }
+  },
+  {
+    "id": "openstax-rc",
+    "name": "University Physics 2: RC Circuits",
+    "author": "OpenStax / Rice University",
+    "url": "https://openstax.org/books/university-physics-volume-2/pages/10-5-rc-circuits",
+    "kind": "html",
+    "version": "10.5, página atual",
+    "domain": "analogica",
+    "license": "CC-BY-NC-SA-4.0 (rodapé atual, salvo exceções)",
+    "status": "quarantine",
+    "published": null,
+    "sha256": null,
+    "provenance": "documentação do autor ou fabricante",
+    "extraction": "html_blocks",
+    "permissions": {
+      "training": "review",
+      "redistribution": "review",
+      "rag": "review"
+    },
+    "evidence": {
+      "reviewed_on": "2026-12-05",
+      "restriction": "Permissão por finalidade pendente. Consulta de referência; aquisição pela Factory e ingresso no corpus bloqueados."
+    }
+  },
+  {
+    "id": "ti-hc00",
+    "name": "SN74HC00",
+    "author": "Texas Instruments",
+    "url": "https://www.ti.com/product/SN74HC00",
+    "kind": "html",
+    "version": "página do produto",
+    "domain": "componentes",
+    "license": null,
+    "status": "quarantine",
+    "published": null,
+    "sha256": null,
+    "provenance": "documentação do autor ou fabricante",
+    "extraction": "html_blocks",
+    "permissions": {
+      "training": "review",
+      "redistribution": "review",
+      "rag": "review"
+    },
+    "evidence": {
+      "reviewed_on": "2026-12-05",
+      "restriction": "Permissão por finalidade pendente. Consulta de referência; aquisição pela Factory e ingresso no corpus bloqueados."
+    }
+  },
+  {
+    "id": "adi-circuits",
+    "name": "Circuits I & II",
+    "author": "Analog Devices",
+    "url": "https://wiki.analog.com/university/courses/circuits",
+    "kind": "html",
+    "version": "página do curso",
+    "domain": "analogica",
+    "license": "Condições educacionais não comerciais indicadas",
+    "status": "quarantine",
+    "published": null,
+    "sha256": null,
+    "provenance": "documentação do autor ou fabricante",
+    "extraction": "html_blocks",
+    "permissions": {
+      "training": "review",
+      "redistribution": "review",
+      "rag": "review"
+    },
+    "evidence": {
+      "reviewed_on": "2026-12-05",
+      "restriction": "Permissão por finalidade pendente. Consulta de referência; aquisição pela Factory e ingresso no corpus bloqueados."
+    }
+  },
+  {
+    "id": "microchip-avr",
+    "name": "ATmega328P",
+    "author": "Microchip",
+    "url": "https://www.microchip.com/en-us/product/ATmega328P",
+    "kind": "html",
+    "version": "página do produto",
+    "domain": "embarcados",
+    "license": null,
+    "status": "quarantine",
+    "published": null,
+    "sha256": null,
+    "provenance": "documentação do autor ou fabricante",
+    "extraction": "html_blocks",
+    "permissions": {
+      "training": "review",
+      "redistribution": "review",
+      "rag": "review"
+    },
+    "evidence": {
+      "reviewed_on": "2026-12-05",
+      "restriction": "Permissão por finalidade pendente. Consulta de referência; aquisição pela Factory e ingresso no corpus bloqueados."
+    }
+  },
+  {
+    "id": "st-rm0368",
+    "name": "RM0368 e documentação STM32F401",
+    "author": "STMicroelectronics",
+    "url": "https://www.st.com/en/microcontrollers-microprocessors/stm32f401/documentation.html",
+    "kind": "html",
+    "version": "RM0368 v6 listado",
+    "domain": "embarcados",
+    "license": null,
+    "status": "quarantine",
+    "published": null,
+    "sha256": null,
+    "provenance": "documentação do autor ou fabricante",
+    "extraction": "html_blocks",
+    "permissions": {
+      "training": "review",
+      "redistribution": "review",
+      "rag": "review"
+    },
+    "evidence": {
+      "reviewed_on": "2026-12-05",
+      "restriction": "Permissão por finalidade pendente. Consulta de referência; aquisição pela Factory e ingresso no corpus bloqueados."
+    }
+  },
+  {
+    "id": "infineon-soa",
+    "name": "Linear mode operation and MOSFET SOA",
+    "author": "Infineon",
+    "url": "https://community.infineon.com/t5/MOSFET-Si-SiC-MOSFET-Datasheet-help/td-p/311898",
+    "kind": "html",
+    "version": "página de referência da nota",
+    "domain": "potencia",
+    "license": null,
+    "status": "quarantine",
+    "published": null,
+    "sha256": null,
+    "provenance": "documentação do autor ou fabricante",
+    "extraction": "html_blocks",
+    "permissions": {
+      "training": "review",
+      "redistribution": "review",
+      "rag": "review"
+    },
+    "evidence": {
+      "reviewed_on": "2026-12-05",
+      "restriction": "Permissão por finalidade pendente. Consulta de referência; aquisição pela Factory e ingresso no corpus bloqueados."
+    }
+  },
+  {
+    "id": "espressif-idf",
+    "name": "ESP-IDF Programming Guide",
+    "author": "Espressif",
+    "url": "https://docs.espressif.com/projects/esp-idf/en/latest/esp32/get-started/index.html",
+    "kind": "html",
+    "version": "master móvel",
+    "domain": "embarcados",
+    "license": null,
+    "status": "quarantine",
+    "published": null,
+    "sha256": null,
+    "provenance": "documentação do autor ou fabricante",
+    "extraction": "html_blocks",
+    "permissions": {
+      "training": "review",
+      "redistribution": "review",
+      "rag": "review"
+    },
+    "evidence": {
+      "reviewed_on": "2026-12-05",
+      "restriction": "Permissão por finalidade pendente. Consulta de referência; aquisição pela Factory e ingresso no corpus bloqueados."
+    }
+  },
+  {
+    "id": "ngspice-manual",
+    "name": "Ngspice User's Manual",
+    "author": "Ngspice project",
+    "url": "https://ngspice.sourceforge.io/docs/ngspice-manual.pdf",
+    "kind": "pdf",
+    "version": "snapshot móvel",
+    "domain": "circuitos",
+    "license": null,
+    "status": "quarantine",
+    "published": null,
+    "sha256": null,
+    "provenance": "documentação do autor ou fabricante",
+    "extraction": "pdf_text",
+    "permissions": {
+      "training": "review",
+      "redistribution": "review",
+      "rag": "review"
+    },
+    "evidence": {
+      "reviewed_on": "2026-12-05",
+      "restriction": "Permissão por finalidade pendente. Consulta de referência; aquisição pela Factory e ingresso no corpus bloqueados."
+    }
+  },
+  {
+    "id": "nxp-i2c",
+    "name": "UM10204 I2C Bus Specification",
+    "author": "NXP",
+    "url": "https://www.nxp.com/docs/en/user-guide/UM10204.pdf",
+    "kind": "pdf",
+    "version": "7.0",
+    "domain": "digital",
+    "license": null,
+    "status": "quarantine",
+    "published": "2021-10-01",
+    "sha256": null,
+    "provenance": "documentação do autor ou fabricante",
+    "extraction": "pdf_text",
+    "permissions": {
+      "training": "review",
+      "redistribution": "review",
+      "rag": "review"
+    },
+    "evidence": {
+      "reviewed_on": "2026-12-05",
+      "restriction": "Permissão por finalidade pendente. Consulta de referência; aquisição pela Factory e ingresso no corpus bloqueados."
+    }
+  },
+  {
+    "id": "altium-designer-docs",
+    "name": "Altium Designer Documentation",
+    "author": "Altium",
+    "url": "https://www.altium.com/documentation/altium-designer",
+    "kind": "html",
+    "version": "2026-10-15 page update",
+    "domain": "pcb",
+    "license": null,
+    "status": "quarantine",
+    "published": null,
+    "sha256": null,
+    "provenance": "Publicação oficial do fornecedor",
+    "extraction": "html_blocks",
+    "permissions": {
+      "training": "review",
+      "redistribution": "review",
+      "rag": "review"
+    },
+    "evidence": {
+      "restriction": "Permissão de reutilização por finalidade pendente.",
+      "reviewed_on": "2026-12-05"
+    }
+  },
+  {
+    "id": "kitspace-project-index",
+    "name": "Kitspace project index",
+    "author": "Kitspace contributors",
+    "url": "https://github.com/kitspace/kitspace-v2",
+    "kind": "html",
+    "version": "catálogo móvel",
+    "domain": "pcb",
+    "license": "AGPL-3.0 para o software Kitspace; licenças por projeto",
+    "status": "quarantine",
+    "published": null,
+    "sha256": null,
+    "provenance": "Índice público de projetos de hardware",
+    "extraction": "html_blocks",
+    "permissions": {
+      "training": "review",
+      "redistribution": "review",
+      "rag": "review"
+    },
+    "evidence": {
+      "restriction": "Verificar licença e commit de cada projeto. A licença do catálogo não concede direitos sobre os projetos listados.",
+      "reviewed_on": "2026-12-05"
+    }
+  }
+]

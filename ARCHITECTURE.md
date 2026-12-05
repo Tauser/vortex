@@ -13,3 +13,9 @@ A arquitetura reserva as próximas fases para ingestão com procedência, versio
 ## Avaliação a partir da Fase 2
 
 O ElectroBench separa questões congeladas, validação de schema, pontuação, inferência e relatórios. Cada resposta bruta é registrada em SQLite e pode ser reexportada para auditoria. O código em `electronics_ai/benchmark_*.py` mede a linha de base textual. O código em `electronics_ai/vision*.py` valida fixtures, executa a inferência nativa e mede regressão no modelo completo. O modo GGUF usa um processo local de llama.cpp com projetor explícito. Os manifestos de avaliação ficam em `benchmarks/electrobench/`, separados dos dados de treino.
+
+## Dados a partir da Fase 3
+
+`electronics_ai/factory/ingest.py` registra direitos por finalidade e adquire documentos limitados por tamanho, revisão e hash. `engineering.py` avalia receitas em SI e `examples.py` valida e constrói conversas e evidências. `quality.py` e `semantic.py` checam duplicatas, grupos, conjuntos reservados e máscaras. `pipeline.py` publica exportações auditáveis de mensagens e tensores com a fila de revisão sob `datasets/factory/v1/release`. A aceitação futura de amostras multimodais reutiliza o schema de mídia da Fase 2.
+
+`electronics_ai/agent_benchmark.py` usa os casos reservados em `benchmarks/electrobench/agent-v0.1`. `lab_tools.py` oferece cálculos e bancada em memória, sem acesso a arquivos ou execução de comandos a partir de saídas do modelo.

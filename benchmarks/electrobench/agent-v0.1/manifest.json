@@ -1,0 +1,12 @@
+{
+  "version": "electrobench-agent-v0.1",
+  "sha256": {
+    "development.jsonl": "f896711d3c005aa33648ea9564880ca91d02c97a06ba122bd5af58fbdc61f1d6",
+    "evaluation.jsonl": "fd1b0a6d1c3a0f1314ca64756163d97fcd6454752465c36f8d9d8ea10f91a74e",
+    "schema.json": "ba5066cb12bfc250161bc575388cc4604591766463fe06d4ee552a29762b5f64"
+  },
+  "split_counts": {
+    "development": 10,
+    "evaluation": 20
+  }
+}

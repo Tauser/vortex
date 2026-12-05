@@ -22,3 +22,7 @@ O dataset de quatro pares foi escrito para este projeto com cálculos de eletrô
 ## ElectroBench
 
 O piloto de avaliação textual e multimodal da Fase 2, os comandos de reprodução e o teste de aceitação de GGUF estão em [ELECTROBENCH.md](ELECTROBENCH.md). Os resultados medidos estão em [FASE2_RESULTADOS.md](FASE2_RESULTADOS.md).
+
+## Dataset Factory
+
+A fase de preparação de dados entrega um piloto versionado com 80 exemplos de treino e 20 de validação, além de um benchmark local de uso de ferramentas. Veja [DATASET_FACTORY.md](DATASET_FACTORY.md) para operar a CLI e [FASE3_RESULTADOS.md](FASE3_RESULTADOS.md) para os resultados medidos.

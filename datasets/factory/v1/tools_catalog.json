@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "tools": [
+    {
+      "id": "electronics_calculations",
+      "status": "validated",
+      "requirements": "Pure Python + SymPy; SI quantities, passive SPICE cards, typed schemas and bounded bitfield checks",
+      "capabilities": [
+        "calculate",
+        "read"
+      ]
+    },
+    {
+      "id": "virtual_bench",
+      "status": "validated",
+      "requirements": "ElectroBench-Agent fixture reads with per-case authorization",
+      "capabilities": [
+        "read"
+      ]
+    },
+    {
+      "id": "ngspice",
+      "status": "validated",
+      "requirements": "Portable v36; authored DC/RC checks in ephemeral directories",
+      "capabilities": [
+        "simulation"
+      ]
+    },
+    {
+      "id": "kicad_cli",
+      "status": "planned",
+      "requirements": "Requires a compatible CLI and disposable PCB/schematic fixtures",
+      "capabilities": [
+        "erc",
+        "drc"
+      ]
+    },
+    {
+      "id": "altium",
+      "status": "planned",
+      "requirements": "Define document-scoped permissions and test with disposable projects",
+      "capabilities": [
+        "eda"
+      ]
+    },
+    {
+      "id": "freecad",
+      "status": "planned",
+      "requirements": "Require a versioned sandbox fixture and export checks",
+      "capabilities": [
+        "eda"
+      ]
+    },
+    {
+      "id": "espressif_idf",
+      "status": "planned",
+      "requirements": "Use isolated, no-flash fixtures",
+      "capabilities": [
+        "build"
+      ]
+    },
+    {
+      "id": "platformio",
+      "status": "planned",
+      "requirements": "Use isolated, no-flash fixtures",
+      "capabilities": [
+        "build"
+      ]
+    },
+    {
+      "id": "datasheet_search",
+      "status": "planned",
+      "requirements": "Use reviewed source IDs and version-specific evidence",
+      "capabilities": [
+        "read"
+      ]
+    },
+    {
+      "id": "workspace_file_management",
+      "status": "planned",
+      "requirements": "Require a sandboxed, explicitly scoped workspace",
+      "capabilities": [
+        "read",
+        "write"
+      ]
+    },
+    {
+      "id": "mcp_dispatch",
+      "status": "planned",
+      "requirements": "Validate typed arguments and grants against app-specific sandbox fixtures",
+      "capabilities": [
+        "tool_use"
+      ]
+    }
+  ]
+}

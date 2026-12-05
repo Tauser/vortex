@@ -1,0 +1,81 @@
+{
+  "candidates": 100,
+  "approved": 100,
+  "review": 0,
+  "quarantine": 0,
+  "rejected": 0,
+  "by_domain": {
+    "tools": 10,
+    "diagnostico": 10,
+    "digital": 10,
+    "potencia": 10,
+    "circuitos": 10,
+    "fundamentos": 10,
+    "componentes": 10,
+    "embarcados": 10,
+    "pcb": 10,
+    "analogica": 10
+  },
+  "by_language": {
+    "en": 50,
+    "pt": 50
+  },
+  "by_task_type": {
+    "tool_use": 10,
+    "calculation": 88,
+    "document_grounded": 2
+  },
+  "by_split": {
+    "train": 80,
+    "validation": 20
+  },
+  "domain_split": {
+    "train": {
+      "diagnostico": 8,
+      "digital": 8,
+      "potencia": 8,
+      "fundamentos": 8,
+      "circuitos": 8,
+      "componentes": 8,
+      "embarcados": 8,
+      "pcb": 8,
+      "tools": 8,
+      "analogica": 8
+    },
+    "validation": {
+      "tools": 2,
+      "circuitos": 2,
+      "componentes": 2,
+      "digital": 2,
+      "pcb": 2,
+      "analogica": 2,
+      "embarcados": 2,
+      "fundamentos": 2,
+      "potencia": 2,
+      "diagnostico": 2
+    }
+  },
+  "tokens": {
+    "min": 57,
+    "median": 100.0,
+    "p95": 493,
+    "max": 679,
+    "ceiling": 1024,
+    "total": 13995,
+    "assistant_supervised": 5362
+  },
+  "holdout_counts": {
+    "text": 100,
+    "agent": 30,
+    "vision": 8
+  },
+  "source_status": {
+    "approved": 2,
+    "quarantine": 11
+  },
+  "semantic_pairs_reviewed": 9,
+  "sources_used": [
+    "kicad-pcb-9",
+    "original-factory-v1"
+  ]
+}
