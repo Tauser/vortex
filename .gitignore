@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.env
+.cache/
+models/
+checkpoints/
+outputs/
+runs/
+logs/
+datasets/raw/
+*.gguf
+*.safetensors
+*.bin
+/unsloth_compiled_cache/

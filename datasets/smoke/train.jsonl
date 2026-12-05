@@ -1,0 +1,4 @@
+{"prompt":"Qual é a corrente em um resistor de 1 kΩ ligado a 5 V?","answer":"Pela lei de Ohm, I = V/R = 5 V / 1000 Ω = 5 mA."}
+{"prompt":"Qual é a resistência equivalente de dois resistores de 220 Ω em série?","answer":"Em série, as resistências se somam. O total é 440 Ω."}
+{"prompt":"Um capacitor ideal de 100 nF está carregado a 10 V. Qual é sua carga?","answer":"Q = CV = 100 nF × 10 V = 1 µC."}
+{"prompt":"Qual é a potência dissipada por um resistor de 100 Ω com 10 mA?","answer":"P = I²R = (0,01 A)² × 100 Ω = 0,01 W, ou 10 mW."}

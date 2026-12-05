@@ -1,0 +1,20 @@
+# Electronics AI
+
+Infraestrutura local para experimentar adaptação de modelos de linguagem à engenharia eletrônica. A primeira entrega verifica o caminho de inferência, treino textual e persistência LoRA no Ubuntu WSL2 com uma RTX 4070.
+
+## Reproduzir no WSL
+
+Execute a partir da raiz do projeto, com a `.venv` existente. O inventário de versões está em `requirements.lock.txt`. O download exige conexão com o Hugging Face e grava aproximadamente 9,3 GB no cache do Hub. O ensaio usa o cache local e uma nova pasta de resultados a cada tentativa.
+
+```sh
+.venv/bin/python -m electronics_ai diagnose
+.venv/bin/python -m electronics_ai download
+.venv/bin/python -m electronics_ai smoke runs/qwen35-bf16-novo
+.venv/bin/python -m unittest discover -s tests -v
+```
+
+O experimento toma seus parâmetros de `configs/smoke.toml`. Use `--config caminho.toml` antes do subcomando para selecionar outro arquivo. Para amostrar RAM, VRAM e temperatura em separado, execute `.venv/bin/python -m electronics_ai monitor recursos.jsonl --duration 10`.
+
+Confira `result.json` para ver loss, atualização e restauração dos adaptadores, picos de VRAM e estágio da execução. `resources.jsonl` registra amostras globais da GPU e da RAM. O adaptador e o tokenizer são gravados em `adapter/` no diretório da execução.
+
+O dataset de quatro pares foi escrito para este projeto com cálculos de eletrônica básica. Ele serve ao ensaio de integração. `TRAINING_LOG.md` reúne os resultados e as condições de reprodução.

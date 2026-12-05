@@ -1,0 +1,21 @@
+[model]
+id = "Qwen/Qwen3.5-4B-Base"
+revision = "1001bb4d826a52d1f399e183466143f4da7b741b"
+text_only = true
+
+[training]
+context = 512
+batch_size = 1
+accumulation = 4
+steps = 1
+rank = 8
+alpha = 16
+learning_rate = 0.0001
+gradient_checkpointing = "unsloth"
+optimizer = "adamw_8bit"
+precision = "bf16"
+seed = 3407
+target_modules = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+
+[data]
+train = "../datasets/smoke/train.jsonl"

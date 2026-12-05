@@ -1,0 +1,11 @@
+# Arquitetura
+
+- `electronics_ai/__main__.py` oferece a CLI e controla execução offline, diagnóstico, aquisição e ensaios.
+- `electronics_ai/config.py` valida parâmetros de experimentos e lê dados textuais JSONL. O arquivo TOML define o ID do modelo, o SHA, a seleção textual e os módulos LoRA.
+- `electronics_ai/hardware.py` coleta inventário, verifica BF16 e amostra RAM, VRAM e temperatura. A telemetria NVIDIA tem escopo global. Os contadores do PyTorch medem o pico do alocador do processo.
+- `electronics_ai/training.py` carrega os pesos via Unsloth e treina com AdamW 8-bit. A loss aplica-se aos tokens da resposta e ao marcador de fim do turno. Cada execução grava a configuração, o SHA-256 do dataset, a telemetria, o resultado e o adaptador local.
+- `tests/` contém verificações de componentes executáveis sem CUDA. O comando `smoke` cobre a integração GPU.
+
+Modelos compatíveis com o carregador podem ser testados trocando o ID, a revisão, os módulos LoRA e os parâmetros no TOML. A formatação textual usa o template do tokenizer e o delimitador de fim de turno da família Qwen. Um modelo de outra família pode exigir adaptação desse delimitador.
+
+A arquitetura reserva as próximas fases para ingestão com procedência, versionamento de datasets e splits, avaliação e benchmarks congelados, além de exportação GGUF e integração Ollama. Os critérios de entrega constam no roadmap.
