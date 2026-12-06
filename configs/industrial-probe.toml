@@ -1,0 +1,10 @@
+[probe]
+seed = 3407
+context = 1024
+steps = 50
+accumulation = 4
+checkpoint_every = 10
+learning_rate = 0.0001
+rank = 8
+alpha = 16
+target_modules = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]

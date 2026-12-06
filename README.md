@@ -26,3 +26,7 @@ O piloto de avaliação textual e multimodal da Fase 2, os comandos de reproduç
 ## Dataset Factory
 
 A fase de preparação de dados entrega um piloto versionado com 80 exemplos de treino e 20 de validação, além de um benchmark local de uso de ferramentas. Veja [DATASET_FACTORY.md](DATASET_FACTORY.md) para operar a CLI e [FASE3_RESULTADOS.md](FASE3_RESULTADOS.md) para os resultados medidos.
+
+## Dataset Factory industrial
+
+A Fase 3.1 versiona a release de 1.000 exemplos e a exportação integral aprovada. Consulte [FASE31_RESULTADOS.md](FASE31_RESULTADOS.md) e [docs/FASE31_OPERACAO.md](docs/FASE31_OPERACAO.md) para as medições, os manifestos e a reprodução.

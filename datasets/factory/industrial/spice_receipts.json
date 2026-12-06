@@ -1,0 +1,244 @@
+{
+  "ngspice": "ngspice-36 : Circuit level simulation program",
+  "binary_sha256": "5d0793e89377619b8ae2895d32464c4900acf3a65f6861e246e00d8e4483f773",
+  "source_report_sha256": "f4e0cd76385a08efda3bedcc574d954e9478c9e29d9c4d262d879e0abe67ed1b",
+  "fixtures": [
+    {
+      "id": "dc-load-disconnected",
+      "analysis": "DC_OP",
+      "scenario": "load-disconnected",
+      "parameters": {
+        "source_V": 12.0,
+        "upper_ohm": 330.0,
+        "lower_ohm": 680.0,
+        "load_ohm": 1000000000000.0
+      },
+      "assumptions": "Fonte ideal e resistências lineares. Os defeitos usam 1 TΩ para aberto e 10 mΩ para quase curto.",
+      "netlist_sha256": "1d70eee7c5ef4bdb97abc68e2130c6324e8ac8338b8b1dd1a66c08ab15787748",
+      "metrics": [
+        {
+          "metric": "v(out)",
+          "simulated": 8.079207918997,
+          "analytical": 8.079207918997055,
+          "unit": "V",
+          "rel_tol": 1E-06,
+          "abs_tol": 1E-09,
+          "passed": true
+        },
+        {
+          "metric": "input_current",
+          "simulated": 0.01188118812425,
+          "analytical": 0.01188118812425135,
+          "unit": "A",
+          "rel_tol": 1E-06,
+          "abs_tol": 1E-12,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "dc-load-nearly-shorted",
+      "analysis": "DC_OP",
+      "scenario": "load-nearly-shorted",
+      "parameters": {
+        "source_V": 12.0,
+        "upper_ohm": 330.0,
+        "lower_ohm": 680.0,
+        "load_ohm": 0.01
+      },
+      "assumptions": "Fonte ideal e resistências lineares. Os defeitos usam 1 TΩ para aberto e 10 mΩ para quase curto.",
+      "netlist_sha256": "ffd6827b63ba68798a1473892f24735413e6bf519a958e1aef7146e0c7180e39",
+      "metrics": [
+        {
+          "metric": "v(out)",
+          "simulated": 0.0003636199974957,
+          "analytical": 0.00036361999749565636,
+          "unit": "V",
+          "rel_tol": 1E-06,
+          "abs_tol": 1E-09,
+          "passed": true
+        },
+        {
+          "metric": "input_current",
+          "simulated": 0.03636253448486,
+          "analytical": 0.036362534484856074,
+          "unit": "A",
+          "rel_tol": 1E-06,
+          "abs_tol": 1E-12,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "dc-lower-resistor-open",
+      "analysis": "DC_OP",
+      "scenario": "lower-resistor-open",
+      "parameters": {
+        "source_V": 12.0,
+        "upper_ohm": 330.0,
+        "lower_ohm": 1000000000000.0,
+        "load_ohm": 1200.0
+      },
+      "assumptions": "Fonte ideal e resistências lineares. Os defeitos usam 1 TΩ para aberto e 10 mΩ para quase curto.",
+      "netlist_sha256": "e8fac97e4735cc995e90a65dd01774835e31acf2824ab2ecad1b1e15050ba052",
+      "metrics": [
+        {
+          "metric": "v(out)",
+          "simulated": 9.411764703446,
+          "analytical": 9.411764703446368,
+          "unit": "V",
+          "rel_tol": 1E-06,
+          "abs_tol": 1E-09,
+          "passed": true
+        },
+        {
+          "metric": "input_current",
+          "simulated": 0.007843137262284,
+          "analytical": 0.007843137262283735,
+          "unit": "A",
+          "rel_tol": 1E-06,
+          "abs_tol": 1E-12,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "ac-nominal-1000",
+      "analysis": "AC",
+      "scenario": "nominal",
+      "parameters": {
+        "frequency_Hz": 1000.0,
+        "l_H": 0.00018,
+        "c_F": 5.6E-07,
+        "source_ohm": 22.0,
+        "load_ohm": 150.0,
+        "esr_ohm": 0.18
+      },
+      "assumptions": "Pequeno sinal, excitação AC unitária, componentes L/C lineares, ESR constante e carga resistiva.",
+      "netlist_sha256": "795b7eb099a7eac527c13d1f37f3b6c42ac4a97b1773e644d7a637133f2748f4",
+      "metrics": [
+        {
+          "metric": "out_real",
+          "simulated": 0.8702829741729,
+          "analytical": 0.8702829741729409,
+          "unit": "V/V",
+          "rel_tol": 2E-06,
+          "abs_tol": 1E-07,
+          "passed": true
+        },
+        {
+          "metric": "out_imag",
+          "simulated": -0.0646969431641,
+          "analytical": -0.06469694316410975,
+          "unit": "V/V",
+          "rel_tol": 2E-06,
+          "abs_tol": 1E-07,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "ac-detuned-90000",
+      "analysis": "AC",
+      "scenario": "detuned",
+      "parameters": {
+        "frequency_Hz": 90000.0,
+        "l_H": 0.000198,
+        "c_F": 5.04E-07,
+        "source_ohm": 22.0,
+        "load_ohm": 150.0,
+        "esr_ohm": 0.18
+      },
+      "assumptions": "Pequeno sinal, excitação AC unitária, componentes L/C lineares, ESR constante e carga resistiva.",
+      "netlist_sha256": "f33e6f387a978dd11dccfb67b26f33284f37fab73a2d7727a559784181e7c553",
+      "metrics": [
+        {
+          "metric": "out_real",
+          "simulated": -0.0304743018388,
+          "analytical": -0.030474301838821542,
+          "unit": "V/V",
+          "rel_tol": 2E-06,
+          "abs_tol": 1E-07,
+          "passed": true
+        },
+        {
+          "metric": "out_imag",
+          "simulated": -0.00866543925067,
+          "analytical": -0.008665439250666342,
+          "unit": "V/V",
+          "rel_tol": 2E-06,
+          "abs_tol": 1E-07,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "tran-82-330-nominal-dcr",
+      "analysis": "TRAN",
+      "scenario": "nominal-dcr",
+      "parameters": {
+        "source_V": 4.0,
+        "driver_ohm": 82.0,
+        "winding_ohm": 0.6,
+        "l_H": 0.00033,
+        "t_sample_s": 1.2985472154963681E-05
+      },
+      "assumptions": "Indutor linear e corrente inicial zero. O cálculo usa degrau ideal; SPICE usa borda de 1 ns.",
+      "netlist_sha256": "9cf777f0536ff0bbf273622e762a3d35faf5a7c5f8f7f6ea8658b1b7938a4c32",
+      "metrics": [
+        {
+          "metric": "t_half",
+          "simulated": 3.769727E-06,
+          "analytical": 3.769232077297602E-06,
+          "unit": "s",
+          "rel_tol": 0.0002,
+          "abs_tol": 6E-09,
+          "passed": true
+        },
+        {
+          "metric": "i_sample",
+          "simulated": 0.04601486,
+          "analytical": 0.04601515407419546,
+          "unit": "A",
+          "rel_tol": 0.0002,
+          "abs_tol": 1E-08,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "tran-82-330-series-degradation",
+      "analysis": "TRAN",
+      "scenario": "series-degradation",
+      "parameters": {
+        "source_V": 4.0,
+        "driver_ohm": 82.0,
+        "winding_ohm": 8.6,
+        "l_H": 0.00033,
+        "t_sample_s": 1.1927152317880796E-05
+      },
+      "assumptions": "Indutor linear e corrente inicial zero. O cálculo usa degrau ideal; SPICE usa borda de 1 ns.",
+      "netlist_sha256": "577a276b5aa7d812a0c24a7ca99b41779f481a5b6c02c10df1f21433c1234ede",
+      "metrics": [
+        {
+          "metric": "t_half",
+          "simulated": 3.525204E-06,
+          "analytical": 3.5247082735627146E-06,
+          "unit": "s",
+          "rel_tol": 0.0002,
+          "abs_tol": 6E-09,
+          "passed": true
+        },
+        {
+          "metric": "i_sample",
+          "simulated": 0.04195171,
+          "analytical": 0.04195200581157334,
+          "unit": "A",
+          "rel_tol": 0.0002,
+          "abs_tol": 1E-08,
+          "passed": true
+        }
+      ]
+    }
+  ]
+}

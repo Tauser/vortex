@@ -1,0 +1,40 @@
+# Protocol proposal for the first specialization experiment.
+# The Phase 3.1 runner does not read this file or launch these experiments.
+[model]
+id = "Qwen/Qwen3.5-4B"
+revision = "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a"
+text_only = true
+
+[control]
+ids = ["post-original", "base-original"]
+base_revision = "1001bb4d826a52d1f399e183466143f4da7b741b"
+
+[dataset]
+release = "runs/factory31-industrial-expanded/release-1000"
+train_sizes = [80, 256, 775]
+subset_policy = "nested-by-family-with-domain-and-length-stratification"
+companion_pool = "runs/factory31-industrial-expanded/release-1789"
+
+[training]
+seed = 3407
+max_context = 1024
+batch_size = 1
+gradient_accumulation = 4
+lora_rank = 8
+lora_alpha = 16
+learning_rate = 0.0001
+precision = "bf16"
+gradient_checkpointing = "unsloth"
+optimizer = "adamw8bit"
+budget_comparison = "matched-supervised-tokens-plus-per-epoch-results"
+
+[evaluation]
+development = ["electrobench-text-dev", "electrobench-agent-dev", "vision-regression"]
+final = ["electrobench-text-final", "electrobench-agent-final", "industrial-final-private"]
+final_policy = "freeze protocol before authorized final evaluation"
+report_metrics = ["accuracy", "domain_coverage", "unit_errors", "tool_selection", "incorrect_arguments", "visual_regression"]
+
+[strategy]
+primary = "mixed-domain-sft-lora"
+ablation = ["curriculum-vs-shuffled", "authorized-general-replay", "agentic-second-stage"]
+continued_pretraining = "separate-corpus-study-only"

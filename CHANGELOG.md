@@ -17,3 +17,10 @@
 - Dataset Factory com registro de direitos, aquisição pontual, geradores e validação técnica, triagem bilíngue e release de 100 exemplos.
 - Validação analítica em SI, checagem de dois circuitos no ngspice, exportação tokenizada do Qwen e catálogo de integrações futuras.
 - ElectroBench-Agent v0.1 com 30 casos congelados e resultados locais dos dois checkpoints.
+
+## 2026-12-05 · Fase 3.1
+
+- Produção industrial com fila/retomada, geradores adicionais, Parquet, JSONL e triagem de grupos.
+- Checkpoint de 1.000 e pool integral de 1.789 exemplos aprovados.
+- Simulações ngspice, testes ERC e DRC do KiCad, contratos de ferramentas e bancada virtual ampliada.
+- Ensaio sustentado com retomada do LoRA BF16 e regressão visual.

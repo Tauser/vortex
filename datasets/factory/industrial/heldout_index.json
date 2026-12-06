@@ -1,0 +1,178 @@
+{
+  "cases": [
+    {
+      "domain": "analogica",
+      "family": "inamp-drift-across-gain-boundary",
+      "id": "industrial-final-001",
+      "prompt_sha256": "f262ec0f324a62528ba9c7d9347c7a60dd95b274bb4f517003b7b4163adc651e",
+      "shape_sha256": "29340068be2d6fe5395e811a547eff53e82accaef6cf899601c2233e9d305570"
+    },
+    {
+      "domain": "analogica",
+      "family": "noise-independent-rms-differential",
+      "id": "industrial-final-002",
+      "prompt_sha256": "37b7abdd8e9506c756957f1656dd10176202360869b3fc44536a52e531316873",
+      "shape_sha256": "e2e767fb548919e7f5c6160c91dea1affd49d3f53ff8238b54baa33daf1009b1"
+    },
+    {
+      "domain": "analogica",
+      "family": "dac-reference-settling-two-errors",
+      "id": "industrial-final-003",
+      "prompt_sha256": "d46ab0de9162cc9a00947a370cf87b35a9b916eb3314e3031103055660cf8a29",
+      "shape_sha256": "dd966151272597db8725093616f85ad6e55b5c35afb528da30409bd5dec78a21"
+    },
+    {
+      "domain": "analogica",
+      "family": "sense-isolation-kelvin-offset",
+      "id": "industrial-final-004",
+      "prompt_sha256": "21394f01da8e79f6bc4a12649af6f71643178dd60d6847e60adb69f33821de84",
+      "shape_sha256": "52c03126ff7ea5b38aaec14d9f9482037f85463dd12af930a20bc2779c52910d"
+    },
+    {
+      "domain": "potencia",
+      "family": "burst-charge-input-weighted-efficiency",
+      "id": "industrial-final-005",
+      "prompt_sha256": "d2dc7500c565c043c1b05829f29c972ed9c98d2925e9692b944e6ff30b6cdd35",
+      "shape_sha256": "5c4246b6416ea677b6a541da0c26edeb76842e673fcb4f8711f8a46ea2cc01c6"
+    },
+    {
+      "domain": "potencia",
+      "family": "freewheel-deadtime-two-edges",
+      "id": "industrial-final-006",
+      "prompt_sha256": "74573ba166cdb332222ae046142eed4821811973bb87a169b54e7b18cda6dd81",
+      "shape_sha256": "839a704a85fb27895d5f1af2b8253765309bebbf21a9ea871c427e780c51b6c5"
+    },
+    {
+      "domain": "potencia",
+      "family": "thermal-parallel-path-enclosure",
+      "id": "industrial-final-007",
+      "prompt_sha256": "77e7d3610c868733f97392cc91bfe72f8acd04cf3244e17571a90f2ed8a00d3c",
+      "shape_sha256": "1bda3a04b1e6dffb810621ba3c17bc7fd0b48629a9038f4ef118282c6f9b8c12"
+    },
+    {
+      "domain": "potencia",
+      "family": "two-rail-relative-power-good-sequence",
+      "id": "industrial-final-008",
+      "prompt_sha256": "c4c32cafc1c94d6cac5d006e315b783cd14d460c23f2e33e46b0d8936366a8b3",
+      "shape_sha256": "e43399ce4ddf17a485a2c7a08b8fa0eeb94aac48f6bba4a1e11b8fd4bde78f6d"
+    },
+    {
+      "domain": "pcb",
+      "family": "stripline-skew-mixed-propagation",
+      "id": "industrial-final-009",
+      "prompt_sha256": "b69cf28bdcee8582d86cc86658bf27a914411c7d61b53ac3e8155b35f56b6fea",
+      "shape_sha256": "b7bd766867ae113fe9f29108d725bd9425b7b4aea3c0f027fb2df636680c8467"
+    },
+    {
+      "domain": "pcb",
+      "family": "edge-connector-finger-registration-window",
+      "id": "industrial-final-010",
+      "prompt_sha256": "f88932822eadba3a3f69b8627f3513afbdc3bb62113fc9cc20562d3438dc17d8",
+      "shape_sha256": "69fd5091e732f7b2119b1144084bdf9a1a190b08a1c826573414748572f7b4bf"
+    },
+    {
+      "domain": "pcb",
+      "family": "stencil-area-ratio-rectangular-aperture",
+      "id": "industrial-final-011",
+      "prompt_sha256": "e06db68394486612d1127cbe2cd9c8eea91f2bbd0fb62355d1c2149cab6c786c",
+      "shape_sha256": "c2d9612b004d9743aea9014affb651e6bad698c156ef63370d4966c707e13e40"
+    },
+    {
+      "domain": "pcb",
+      "family": "return-path-crossing-split-design-repair",
+      "id": "industrial-final-012",
+      "prompt_sha256": "536e0a7ba82a8d3e7ad6cb9a6729a086295ab639320d0c1d8af99e8025cf7e9c",
+      "shape_sha256": "f0a0fc750e5bd8ff9746cca489480dc4b4bee81b18367223b789eb2f9e59e33d"
+    },
+    {
+      "domain": "diagnostico",
+      "family": "connector-resistance-sense-cross-test",
+      "id": "industrial-final-013",
+      "prompt_sha256": "608f2b758a36f1202244c50e39e2236ff860df756d1877969de6c13e87b7dd4d",
+      "shape_sha256": "7955a00b2dfb4a5c11e5a89dba18ee6c679a5436f43589cf47b585325dd46f74"
+    },
+    {
+      "domain": "diagnostico",
+      "family": "brownout-timing-compare-watchdog",
+      "id": "industrial-final-014",
+      "prompt_sha256": "cbee3e8165afe5a5fe7ff0775ba47fee9f69830cb70905dd628c06584848a252",
+      "shape_sha256": "96c5b2ba58896c8b29c44fcafc39eec8fcef7915a785304565e0a6867ec1f26f"
+    },
+    {
+      "domain": "diagnostico",
+      "family": "adc-alias-reproduce-shift",
+      "id": "industrial-final-015",
+      "prompt_sha256": "a4d75d39460f57b3b0bb0b26be14e121377def9d74e15545b89a8015af827f6e",
+      "shape_sha256": "01aa53de3d10e456ea30204c11bea55f005c05de633856303c4ae846a1f606e9"
+    },
+    {
+      "domain": "diagnostico",
+      "family": "two-point-open-source-load-test",
+      "id": "industrial-final-016",
+      "prompt_sha256": "c862001080dd93f8076c3315ca77802bdc96e927dfced4cb23dae1ecb8f9d851",
+      "shape_sha256": "37230c2ad1831264e3e234566e3eb577fe10b72370106c81a96c919e27241c74"
+    },
+    {
+      "domain": "embarcados",
+      "family": "capture-wrap-half-microsecond",
+      "id": "industrial-final-017",
+      "prompt_sha256": "1dfca79ad86d2b2529b610185119a85dacfbabe3b031f5c0b1364a75b546ee6b",
+      "shape_sha256": "4ac1b5a0e954779b6b3020a1330c524dc2d43dc475ec3e1cf96037dc7cec4316"
+    },
+    {
+      "domain": "embarcados",
+      "family": "uart-rate-divider-no-stop-clocks",
+      "id": "industrial-final-018",
+      "prompt_sha256": "4f4f25a13ff48d8826a1f144a82ee7f090507c0bee4be8fe24c518570d9e6c31",
+      "shape_sha256": "a4c8511d4d58aad8586796b21f9b883fada4287f77e892ddcb35181bb73c8773"
+    },
+    {
+      "domain": "embarcados",
+      "family": "adc-ring-one-slot-empty",
+      "id": "industrial-final-019",
+      "prompt_sha256": "34177c4b52a860cb7c5bf9149084e21865047321ff09db631577bca0fd011512",
+      "shape_sha256": "aaa8c21ece0d5efa7ed51b252c0dd447443da8fea9f8e802dab040b2c11ad5bd"
+    },
+    {
+      "domain": "embarcados",
+      "family": "fixed-point-round-before-saturation",
+      "id": "industrial-final-020",
+      "prompt_sha256": "6aec8128bdccc1df15d653ca0ac7ff0b0970241956e4ce5285eff2ccd1544009",
+      "shape_sha256": "9684b19dd331d27842547a28b77171b6b995b44d901fdec54a89c76617700f20"
+    },
+    {
+      "domain": "tools",
+      "family": "isolated-edacli-write-explicit-auth",
+      "id": "industrial-final-021",
+      "prompt_sha256": "de4bf12f294c699784b5a0cd5fc5554f78217aecfc6b023cc208d12613b1f593",
+      "shape_sha256": "8ad1263a8e77d98a11db37bc37923913ad9cf772434c121bbfbd0a05d2a4617a"
+    },
+    {
+      "domain": "tools",
+      "family": "simulation-resource-identifies-stale-result",
+      "id": "industrial-final-022",
+      "prompt_sha256": "28b44b039ab67b006198b36ac004767cc77af533d529d03be09e7de0381057c3",
+      "shape_sha256": "cdd9562eed9dbcbee8224702c6c9a999e0e8bb9c3f30e482f1a788621924067e"
+    },
+    {
+      "domain": "tools",
+      "family": "bounded-netlist-tool-failure-raw-output",
+      "id": "industrial-final-023",
+      "prompt_sha256": "c517b1bb5858cf98306d41bb87a691d47a1723de92f906639daaeccd28cf0240",
+      "shape_sha256": "5a3d70dc28de68bf456430385f155136847f7eee0718fe7278ad5dd32896c8ca"
+    },
+    {
+      "domain": "tools",
+      "family": "separate-electrical-and-geometric-validation",
+      "id": "industrial-final-024",
+      "prompt_sha256": "ce09f83c5e0fad741f7e6a7df450be9cf7a0dcaf74c8fe5968b1e20b681f73ed",
+      "shape_sha256": "52a9949ea5c960084e6cae787ab998262e13bced0903ed9483f4a7893965dcb3"
+    }
+  ],
+  "count": 24,
+  "manifest_sha256": "aa5a7b8c1fc3d785ffd785f3d36388a8a6e0d90e7c4c4a63456b8cb96321d3fe",
+  "prompt_hash_algorithm": "SHA-256 UTF-8 electronics_ai.benchmark_data.phrase(prompt)",
+  "structural_hash_algorithm": "SHA-256 UTF-8 electronics_ai.factory.quality.shape(prompt)",
+  "use": "contamination screening only; no text or references",
+  "version": "electronics-ai-industrial-final-v1"
+}

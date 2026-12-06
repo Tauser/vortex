@@ -19,3 +19,7 @@ O ElectroBench separa questões congeladas, validação de schema, pontuação, 
 `electronics_ai/factory/ingest.py` registra direitos por finalidade e adquire documentos limitados por tamanho, revisão e hash. `engineering.py` avalia receitas em SI e `examples.py` valida e constrói conversas e evidências. `quality.py` e `semantic.py` checam duplicatas, grupos, conjuntos reservados e máscaras. `pipeline.py` publica exportações auditáveis de mensagens e tensores com a fila de revisão sob `datasets/factory/v1/release`. A aceitação futura de amostras multimodais reutiliza o schema de mídia da Fase 2.
 
 `electronics_ai/agent_benchmark.py` usa os casos reservados em `benchmarks/electrobench/agent-v0.1`. `lab_tools.py` oferece cálculos e bancada em memória, sem acesso a arquivos ou execução de comandos a partir de saídas do modelo.
+
+## Produção industrial e desempenho
+
+A Factory industrial separa uma fila SQLite persistente, validação em processos CPU, triagem semântica limitada em lotes e escrita Parquet/JSONL. Os splits são escolhidos por família e preservam as atribuições históricas. A verificação cruza representações e máscaras. Os contratos de ferramenta descrevem integração local, simulada ou planejada. A trilha de capacidade grava estado descartável do LoRA e do otimizador e restaura o ensaio para medir desempenho no checkpoint pós-treinado.

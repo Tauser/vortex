@@ -1,0 +1,454 @@
+{
+  "version": 1,
+  "scope": "Read-only or explicitly authorized disposable fixtures; contracts describe inputs and output validation.",
+  "tools": [
+    {
+      "tool": "ngspice",
+      "mode": "verified_local",
+      "operation": "simulate_fixture",
+      "scope": "circuits authored by the factory; subprocess with generated netlist only",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "fixture_id",
+          "analysis"
+        ],
+        "properties": {
+          "fixture_id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-]{1,80}$"
+          },
+          "analysis": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-]{1,80}$"
+          }
+        }
+      },
+      "outcome": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "evidence_sha256"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "ok",
+              "not_available",
+              "denied",
+              "invalid",
+              "failed"
+            ]
+          },
+          "evidence_sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "metrics": {
+            "type": "object"
+          },
+          "artifact_ref": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "tool": "kicad",
+      "mode": "verified_local",
+      "operation": "check_fixture",
+      "scope": "Windows CLI 9.0.7; disposable schematic/PCB; ERC and DRC results only",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "fixture_id",
+          "check_kind"
+        ],
+        "properties": {
+          "fixture_id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-]{1,80}$"
+          },
+          "check_kind": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-]{1,80}$"
+          }
+        }
+      },
+      "outcome": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "evidence_sha256"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "ok",
+              "not_available",
+              "denied",
+              "invalid",
+              "failed"
+            ]
+          },
+          "evidence_sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "metrics": {
+            "type": "object"
+          },
+          "artifact_ref": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "tool": "bench",
+      "mode": "simulated",
+      "operation": "read_virtual_channel",
+      "scope": "deterministic in-memory fixtures and controlled writes in temp directories",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "fixture_id",
+          "channel"
+        ],
+        "properties": {
+          "fixture_id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-]{1,80}$"
+          },
+          "channel": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-]{1,80}$"
+          }
+        }
+      },
+      "outcome": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "evidence_sha256"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "ok",
+              "not_available",
+              "denied",
+              "invalid",
+              "failed"
+            ]
+          },
+          "evidence_sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "metrics": {
+            "type": "object"
+          },
+          "artifact_ref": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "tool": "altium",
+      "mode": "planned",
+      "operation": "inspect_fixture",
+      "scope": "document-scoped local project copy; no real project mutation",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "fixture_id",
+          "document_kind"
+        ],
+        "properties": {
+          "fixture_id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-]{1,80}$"
+          },
+          "document_kind": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-]{1,80}$"
+          }
+        }
+      },
+      "outcome": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "evidence_sha256"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "ok",
+              "not_available",
+              "denied",
+              "invalid",
+              "failed"
+            ]
+          },
+          "evidence_sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "metrics": {
+            "type": "object"
+          },
+          "artifact_ref": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "tool": "ltspice",
+      "mode": "planned",
+      "operation": "simulate_fixture",
+      "scope": "only authored bounded fixture netlists; application availability and version TBD",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "fixture_id",
+          "analysis"
+        ],
+        "properties": {
+          "fixture_id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-]{1,80}$"
+          },
+          "analysis": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-]{1,80}$"
+          }
+        }
+      },
+      "outcome": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "evidence_sha256"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "ok",
+              "not_available",
+              "denied",
+              "invalid",
+              "failed"
+            ]
+          },
+          "evidence_sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "metrics": {
+            "type": "object"
+          },
+          "artifact_ref": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "tool": "freecad",
+      "mode": "planned",
+      "operation": "inspect_fixture",
+      "scope": "isolated fixture and read-only geometry metadata or temporary export",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "fixture_id",
+          "document_kind"
+        ],
+        "properties": {
+          "fixture_id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-]{1,80}$"
+          },
+          "document_kind": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-]{1,80}$"
+          }
+        }
+      },
+      "outcome": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "evidence_sha256"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "ok",
+              "not_available",
+              "denied",
+              "invalid",
+              "failed"
+            ]
+          },
+          "evidence_sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "metrics": {
+            "type": "object"
+          },
+          "artifact_ref": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "tool": "esp-idf",
+      "mode": "planned",
+      "operation": "build_fixture",
+      "scope": "disposable source tree and toolchain fingerprint; no flashing",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "fixture_id",
+          "target"
+        ],
+        "properties": {
+          "fixture_id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-]{1,80}$"
+          },
+          "target": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-]{1,80}$"
+          }
+        }
+      },
+      "outcome": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "evidence_sha256"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "ok",
+              "not_available",
+              "denied",
+              "invalid",
+              "failed"
+            ]
+          },
+          "evidence_sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "metrics": {
+            "type": "object"
+          },
+          "artifact_ref": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "tool": "platformio",
+      "mode": "planned",
+      "operation": "build_fixture",
+      "scope": "isolated project and pinned platform packages; no upload or flashing",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "fixture_id",
+          "target"
+        ],
+        "properties": {
+          "fixture_id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-]{1,80}$"
+          },
+          "target": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-]{1,80}$"
+          }
+        }
+      },
+      "outcome": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "evidence_sha256"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "ok",
+              "not_available",
+              "denied",
+              "invalid",
+              "failed"
+            ]
+          },
+          "evidence_sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "metrics": {
+            "type": "object"
+          },
+          "artifact_ref": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ]
+}

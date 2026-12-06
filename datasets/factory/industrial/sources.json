@@ -1,0 +1,333 @@
+{
+  "catalog_version": "factory-industrial-sources-v1",
+  "date": "2026-12-05",
+  "metadata_only": true,
+  "active_training_sources": [],
+  "catalog_notes": "candidate é fila para seleção e revisão por artefato. Autorizações de SFT, CPT e RAG não são transferidas entre finalidades. Nenhuma fonte nova foi adicionada ao corpus.",
+  "sources": [
+    {
+      "id": "eda-corpus",
+      "name": "OpenROAD EDA-Corpus",
+      "kind": "dataset-agentic",
+      "url": "https://github.com/OpenROAD-Assistant/EDA-Corpus",
+      "version": "473daeb20677758b612e1a9e30246231c02d133c",
+      "published_revision_at": "2025-01-17T00:22:31Z",
+      "license": "CC-BY-4.0",
+      "state": "catalog_candidate",
+      "uses": {
+        "sft": "candidate",
+        "continued_pretraining": "defer",
+        "rag": "candidate"
+      },
+      "technical_and_provenance_gate": "Separar humanos e dados aumentados, verificar direitos transitivos dos arquivos OpenROAD, executar scripts de uma amostra em workspace descartável e adaptar mensagens ao schema.",
+      "evidence": [
+        "https://github.com/OpenROAD-Assistant/EDA-Corpus#readme",
+        "https://github.com/OpenROAD-Assistant/EDA-Corpus/blob/473daeb20677758b612e1a9e30246231c02d133c/LICENSE"
+      ],
+      "acquired_in_phase": false,
+      "verified_at": "2026-12-05"
+    },
+    {
+      "id": "analoggenie-arrays",
+      "name": "AnalogGenie processed data",
+      "kind": "dataset-analog-netlist",
+      "url": "https://huggingface.co/datasets/JianGao666/AnalogGenie",
+      "version": "4dc2b5c5e6ae186b13ddf80408dce40f1159eeba",
+      "published_revision_at": "2025-03-09T17:16:20.000Z",
+      "license": "MIT (declaração do mantenedor)",
+      "state": "quarantine",
+      "uses": {
+        "sft": "blocked_pending_review",
+        "continued_pretraining": "blocked_pending_review",
+        "rag": "blocked_pending_review"
+      },
+      "technical_and_provenance_gate": "Arrays NumPy de grafos. Inspecionar origens de netlists, vocabulário, dependências e splits; arquivos NumPy somente sem pickle. Arrays por si não têm rótulo de raciocínio nem referência de simulação.",
+      "evidence": [
+        "https://huggingface.co/datasets/JianGao666/AnalogGenie",
+        "https://github.com/xz-group/AnalogGenie#dataset"
+      ],
+      "acquired_in_phase": false,
+      "verified_at": "2026-12-05"
+    },
+    {
+      "id": "analoggym",
+      "name": "AnalogGym",
+      "kind": "benchmark-simulation",
+      "url": "https://github.com/CODA-Team/AnalogGym",
+      "version": "0a9d1390ade361e2b4a2d33181e22367edbb8afc",
+      "published_revision_at": "2025-10-29T12:32:13Z",
+      "license": "BSD-3-Clause no repositório; PDK/modelos requerem auditoria própria",
+      "state": "reserved_external_evaluation",
+      "uses": {
+        "sft": "evaluation_only",
+        "continued_pretraining": "evaluation_only",
+        "rag": "evaluation_only"
+      },
+      "technical_and_provenance_gate": "Separar topologias por família; conferir licença de cada PDK e fixar simulator ≥42 para execuções deste benchmark segundo aviso do projeto. Reusar resultados só com teste independente e histórico separado.",
+      "evidence": [
+        "https://github.com/CODA-Team/AnalogGym#about-analoggym",
+        "https://github.com/CODA-Team/AnalogGym/blob/0a9d1390ade361e2b4a2d33181e22367edbb8afc/LICENSE"
+      ],
+      "acquired_in_phase": false,
+      "verified_at": "2026-12-05"
+    },
+    {
+      "id": "sganalog",
+      "name": "SGAnalog",
+      "kind": "benchmark-schematic-netlist",
+      "url": "https://github.com/Li-Yueting/SGAnalog",
+      "version": "ebd7e694b79cbe8475c42bd41cf4620c5d537a0f",
+      "published_revision_at": "2026-10-01T09:47:48Z",
+      "license": "Apache-2.0 para código e dados redistribuídos segundo mantenedor; índice Tiny Tapeout CC0",
+      "state": "reserved_external_evaluation",
+      "uses": {
+        "sft": "evaluation_only",
+        "continued_pretraining": "evaluation_only",
+        "rag": "evaluation_only"
+      },
+      "technical_and_provenance_gate": "Usar atribuições e commits por circuito; filtrar a saída por simcheck, caminhos absolutos e includes faltantes; não misturar projetos da mesma família. O card reporta cobertura parcial de execução.",
+      "evidence": [
+        "https://github.com/Li-Yueting/SGAnalog#license",
+        "https://github.com/Li-Yueting/SGAnalog/blob/ebd7e694b79cbe8475c42bd41cf4620c5d537a0f/ATTRIBUTION.md"
+      ],
+      "acquired_in_phase": false,
+      "verified_at": "2026-12-05"
+    },
+    {
+      "id": "circuitnet",
+      "name": "CircuitNet",
+      "kind": "dataset-integrated-circuit-layout",
+      "url": "https://huggingface.co/datasets/CircuitNet/CircuitNet",
+      "version": "df74f33e302f927bf0548dc0d7936ca43b634f2a",
+      "published_revision_at": "2026-02-24T01:08:43.000Z",
+      "license": "BSD-3-Clause no card; subset bruto e PDK requerem revisão",
+      "state": "quarantine",
+      "uses": {
+        "sft": "blocked_pending_review",
+        "continued_pretraining": "blocked_pending_review",
+        "rag": "blocked_pending_review"
+      },
+      "technical_and_provenance_gate": "Fixar N14/N28/N45/ISPD por separado. Candidato preferencial a futuro CPT numérico de VLSI, após verificar origem dos PDKs, corrigir problemas DEF reportados e validar features. Não representa roteamento de placas.",
+      "evidence": [
+        "https://huggingface.co/datasets/CircuitNet/CircuitNet",
+        "https://circuitnet.github.io/intro/download.html",
+        "https://github.com/circuitnet/CircuitNet"
+      ],
+      "acquired_in_phase": false,
+      "verified_at": "2026-12-05"
+    },
+    {
+      "id": "pcbench-routing",
+      "name": "PCBench",
+      "kind": "benchmark-pcb-routing",
+      "url": "https://github.com/PCBench/PCBench",
+      "version": "dec3be75cbdef74787625f9043c7391cd473bb64",
+      "published_revision_at": "2024-01-18T04:33:12Z",
+      "license": null,
+      "state": "quarantine",
+      "uses": {
+        "sft": "blocked_pending_review",
+        "continued_pretraining": "blocked_pending_review",
+        "rag": "blocked_pending_review"
+      },
+      "technical_and_provenance_gate": "Contém KiCad, JSON, metadados e imagens de 164 placas. Obter licença por placa e commit upstream; autoria em metadados não substitui autorização. Famílias augmentadas precisam permanecer no mesmo split.",
+      "evidence": [
+        "https://github.com/PCBench/PCBench#dataset"
+      ],
+      "acquired_in_phase": false,
+      "verified_at": "2026-12-05"
+    },
+    {
+      "id": "pcbschemagen",
+      "name": "PCBSchemaGen",
+      "kind": "benchmark-schematic-tools",
+      "url": "https://huggingface.co/datasets/Hzou9/PCBSchemaGen-Benchmarks",
+      "version": "acec44fc5ab45eb4c02e0689f30c11a04c8a872e",
+      "published_revision_at": "2026-11-05T20:37:58.000Z",
+      "license": "MIT (card do benchmark)",
+      "state": "reserved_external_evaluation",
+      "uses": {
+        "sft": "evaluation_only",
+        "continued_pretraining": "evaluation_only",
+        "rag": "evaluation_only"
+      },
+      "technical_and_provenance_gate": "As 227 tarefas publicadas estão no split test. Verificador exige contrato de pinos/topologia e referências de componentes; licenças de datasheets e arquivos terceiros continuam à parte.",
+      "evidence": [
+        "https://huggingface.co/datasets/Hzou9/PCBSchemaGen-Benchmarks#license"
+      ],
+      "acquired_in_phase": false,
+      "verified_at": "2026-12-05"
+    },
+    {
+      "id": "arcadia-analog",
+      "name": "Analog Design Bench",
+      "kind": "benchmark-agentic-simulation",
+      "url": "https://huggingface.co/datasets/Arcadia-2026/analog-design-bench",
+      "version": "fde04406e104064eb66c31c689d6312d4b670dc3",
+      "published_revision_at": "2026-09-26T22:21:08.000Z",
+      "license": "Apache-2.0 software; CC-BY-NC-4.0 conteúdo",
+      "state": "reserved_external_evaluation",
+      "uses": {
+        "sft": "evaluation_only",
+        "continued_pretraining": "evaluation_only",
+        "rag": "evaluation_only"
+      },
+      "technical_and_provenance_gate": "O mantenedor pede exclusão do treino. Uso futuro apenas em avaliação compatível com licença, com canário e teste ngspice SKY130 separado.",
+      "evidence": [
+        "https://huggingface.co/datasets/Arcadia-2026/analog-design-bench"
+      ],
+      "acquired_in_phase": false,
+      "verified_at": "2026-12-05"
+    },
+    {
+      "id": "kicad-netlist-sft",
+      "name": "KiCad Netlist SFT Dataset",
+      "kind": "dataset-agentic-netlist",
+      "url": "https://huggingface.co/datasets/AbijahKaj/kicad-netlist-sft-dataset",
+      "version": "c9afde03747f16c840e31193a6ef31e69c94c22a",
+      "published_revision_at": "2026-09-18T19:07:12.000Z",
+      "license": "Apache-2.0 declarado no dataset; procedência dos exemplos composta",
+      "state": "quarantine",
+      "uses": {
+        "sft": "blocked_pending_review",
+        "continued_pretraining": "blocked_pending_review",
+        "rag": "blocked_pending_review"
+      },
+      "technical_and_provenance_gate": "Inspecionar licença e revisão de source_url por registro, separar circuitos usados em PCBSchemaGen, confirmar execução SKiDL/ERC em sandbox e auditar trajetórias simplesmente aumentadas. Parquet pode adaptar-se ao schema após essas checagens.",
+      "evidence": [
+        "https://huggingface.co/datasets/AbijahKaj/kicad-netlist-sft-dataset"
+      ],
+      "acquired_in_phase": false,
+      "verified_at": "2026-12-05"
+    },
+    {
+      "id": "nvidia-pcb-usd",
+      "name": "NVIDIA CDF PCB USD",
+      "kind": "dataset-pcb-3d",
+      "url": "https://huggingface.co/datasets/nvidia/cdf-pcb-usd-dataset",
+      "version": "17f59ad81c3462b70771b1b2127b041f6f263b9b",
+      "published_revision_at": "2026-10-15T18:18:04.000Z",
+      "license": "CC-BY-4.0 derivados; Apache-2.0 PCB upstream",
+      "state": "catalog_candidate",
+      "uses": {
+        "sft": "candidate_multimodal_after_validation",
+        "continued_pretraining": "defer",
+        "rag": "candidate"
+      },
+      "technical_and_provenance_gate": "Dois projetos raiz, guardar atribuição e notices de ambos; evitar que renderizações do mesmo projeto atravessem splits; valores geométricos derivados não são medidas de componentes. Validação futura de imagem e geometria em AOI, não usar como anotação de desempenho de fabricação.",
+      "evidence": [
+        "https://huggingface.co/datasets/nvidia/cdf-pcb-usd-dataset#licenseterms-of-use"
+      ],
+      "acquired_in_phase": false,
+      "verified_at": "2026-12-05"
+    },
+    {
+      "id": "antmicro-artix-dc-scm",
+      "name": "Antmicro Artix DC-SCM",
+      "kind": "open-hardware-kicad",
+      "url": "https://github.com/antmicro/artix-dc-scm",
+      "version": "b9856f78179fce0739a4955dd4ed5f912619efe6",
+      "published_revision_at": "2025-10-30T10:10:52Z",
+      "license": "Apache-2.0 no repositório",
+      "state": "catalog_candidate",
+      "uses": {
+        "sft": "candidate",
+        "continued_pretraining": "defer",
+        "rag": "candidate"
+      },
+      "technical_and_provenance_gate": "Pinar licença e notices por arquivo, separar símbolos de bibliotecas externas, validar equivalência esquemático/PCB e manter mesmo grupo do Artix derivado no NVIDIA CDF.",
+      "evidence": [
+        "https://github.com/antmicro/artix-dc-scm/blob/b9856f78179fce0739a4955dd4ed5f912619efe6/LICENSE"
+      ],
+      "acquired_in_phase": false,
+      "verified_at": "2026-12-05"
+    },
+    {
+      "id": "raspberry-pi-pico-cad",
+      "name": "Raspberry Pi Pico design original",
+      "kind": "open-hardware-manufacturer",
+      "url": "https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html",
+      "version": null,
+      "published_revision_at": null,
+      "license": "Permissão ampla declarada para os arquivos CAD Pico/Pico H especificados; não cobre o site inteiro",
+      "state": "catalog_candidate",
+      "uses": {
+        "sft": "candidate",
+        "continued_pretraining": "defer",
+        "rag": "candidate"
+      },
+      "technical_and_provenance_gate": "Fixar URL do arquivo CAD e SHA-256 antes de adquirir; preservar versão de placa e separar Pico de outros modelos. A placa original usa Cadence Allegro e requer importador validado para KiCad.",
+      "evidence": [
+        "https://www.raspberrypi.com/licensing/",
+        "https://datasheets.raspberrypi.org/pico/pico_datasheet.pdf#page=6"
+      ],
+      "acquired_in_phase": false,
+      "verified_at": "2026-12-05"
+    },
+    {
+      "id": "raspberry-pi-pico-sdk-examples",
+      "name": "Raspberry Pi Pico C/C++ examples",
+      "kind": "manufacturer-embedded-code",
+      "url": "https://github.com/raspberrypi/pico-examples",
+      "version": "0d62f75bafc2c8120d3276c3343d1a9195e909e9",
+      "published_revision_at": "2026-09-03T14:14:44Z",
+      "license": "BSD-3-Clause no repositório",
+      "state": "catalog_candidate",
+      "uses": {
+        "sft": "candidate",
+        "continued_pretraining": "candidate_after_benchmark_decontamination",
+        "rag": "candidate"
+      },
+      "technical_and_provenance_gate": "Rever cabeçalhos e dependências por arquivo; build isolado com SDK/placa fixados, excluir exemplos externamente avaliados e preservar autoria/avisos.",
+      "evidence": [
+        "https://github.com/raspberrypi/pico-examples/blob/0d62f75bafc2c8120d3276c3343d1a9195e909e9/LICENSE.TXT"
+      ],
+      "acquired_in_phase": false,
+      "verified_at": "2026-12-05"
+    },
+    {
+      "id": "ti-manufacturer-reference",
+      "name": "Texas Instruments documentação e recursos",
+      "kind": "manufacturer-documentation",
+      "url": "https://www.ti.com/en-us/legal/terms-conditions/terms-of-use",
+      "version": null,
+      "published_revision_at": null,
+      "license": "Uso específico sujeito aos termos de TI",
+      "state": "quarantine",
+      "uses": {
+        "sft": "blocked_pending_review",
+        "continued_pretraining": "blocked_pending_review",
+        "rag": "blocked_pending_review"
+      },
+      "technical_and_provenance_gate": "Termos gerais restringem mineração e extração. Catálogo de URLs pode apoiar verificação manual de engenharia sem incorporar materiais; exigir concessão explícita, versão e arquivo para SFT, CPT ou indexação RAG.",
+      "evidence": [
+        "https://www.ti.com/en-us/legal/terms-conditions/terms-of-use",
+        "https://www.ti.com/legal/terms-conditions/copyright.html"
+      ],
+      "acquired_in_phase": false,
+      "verified_at": "2026-12-05"
+    },
+    {
+      "id": "kicad-docs-v9",
+      "name": "KiCad 9 docs e bibliotecas",
+      "kind": "manufacturer-adjacent-documentation",
+      "url": "https://www.kicad.org/about/licenses/",
+      "version": null,
+      "published_revision_at": null,
+      "license": "CC-BY-3.0+ ou GPL-3.0+ na documentação; regime CC-BY-SA-4.0 com exceção nas bibliotecas",
+      "state": "catalog_candidate",
+      "uses": {
+        "sft": "candidate_documentation_only",
+        "continued_pretraining": "defer",
+        "rag": "candidate_documentation_only"
+      },
+      "technical_and_provenance_gate": "Reusar decisão anterior somente no snapshot de manual já verificado. Novas páginas e figuras exigem revisão/hash por arquivo; condições das bibliotecas e conteúdo de terceiros têm escopo próprio.",
+      "evidence": [
+        "https://www.kicad.org/about/licenses/",
+        "https://www.kicad.org/libraries/license/index.html"
+      ],
+      "acquired_in_phase": false,
+      "verified_at": "2026-12-05"
+    }
+  ]
+}

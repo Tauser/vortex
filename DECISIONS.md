@@ -31,3 +31,11 @@ O split é determinístico por grupo, com triagem lexical, estrutural e bilíngu
 ## 008 · Tool calling com executor restrito
 
 O ElectroBench-Agent pontua sequência, argumentos e resposta final usando ferramentas determinísticas, um catálogo por caso e bancada virtual. A rodada sem treino estabelece linha de base separada da avaliação textual sem ferramentas.
+
+## 009 · Fila industrial e exportação reprodutível
+
+O candidato entra em uma fila versionada. Seus resultados e motivos de rejeição são gravados em transações e deduplicados por forma e assinatura antes da exportação. A release limita grupos de origem a um split e registra assinaturas dos conjuntos protegidos, incluindo uma avaliação final privada. Os geradores produzem várias análises distintas por origem; repetição numérica não basta.
+
+## 010 · Ensaio descartável no checkpoint pós-treinado
+
+O ensaio de desempenho para aos três passos iniciais e usa um novo processo para demonstrar retomada, até 50 passos por execução. O checkpoint contém adaptador, otimizador e estados aleatórios. A regressão multimodal continua vinculada ao checkpoint visual original. A especialização definitiva exige protocolo de avaliação e revisão técnica.
