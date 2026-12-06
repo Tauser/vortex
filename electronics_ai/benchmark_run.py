@@ -157,7 +157,8 @@ def generate(output, questions, checkpoint, settings, store, adapter=None):
                 encoded = tokenizer.apply_chat_template(
                     message, tokenize=True, add_generation_prompt=True, enable_thinking=False, return_dict=False,
                 )
-                requested = settings["max_new_tokens"] if q["evaluator"] == "rubric" else min(settings["max_new_tokens"], 32)
+                requested = (settings["max_new_tokens"] if q["evaluator"] == "rubric"
+                             else min(settings["max_new_tokens"], settings.get("objective_max_new_tokens", 32)))
                 envelope = {"id": q["id"], "prompt": prompt, "input_tokens": len(encoded), "raw": "", "new_tokens": 0}
                 if len(encoded) + requested > settings["context"]:
                     envelope["score"] = {"status": "error", "reason": "context_limit", "incomplete": None}
@@ -180,6 +181,12 @@ def generate(output, questions, checkpoint, settings, store, adapter=None):
                 incomplete = len(tokens) == requested and (not tokens or tokens[-1] not in stop_ids)
                 envelope.update(raw=raw, new_tokens=len(tokens), latency_s=latency,
                                 tokens_per_s=len(tokens)/latency, token_limit_reached=incomplete, score=score)
+                if settings.get("record_termination"):
+                    envelope.update(
+                        completion_token_ids=tokens, stop_token_ids=stop_ids,
+                        finish_reason="eos" if tokens and tokens[-1] in stop_ids else "length" if incomplete else "other",
+                        generation_budget=requested,
+                    )
                 store.put(envelope)
                 if index == len(questions) or index % 10 == 0:
                     print(f"{checkpoint['id']} {index}/{len(questions)}", flush=True)

@@ -29,7 +29,7 @@ def read_checkpoint(checkpoint):
     return root, visual_keys
 
 
-def run(dataset, checkpoint, output, adapter, placement, family_template):
+def run(dataset, checkpoint, output, adapter, placement, family_template, *, max_new_tokens=16):
     os.environ["HF_HUB_OFFLINE"] = "1"
     os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
     os.environ.setdefault("PYTORCH_ALLOC_CONF", "expandable_segments:True")
@@ -45,7 +45,7 @@ def run(dataset, checkpoint, output, adapter, placement, family_template):
               "dataset_sha256": file_sha(dataset / "manifest.json"), "visual_checkpoint_tensors": len(visual_keys),
               "adapter": str(adapter) if adapter else None, "dtype": "bf16",
               "grader_sha256": file_sha(Path(__file__).with_name("vision_data.py")),
-              "generation": {"max_new_tokens": 16, "do_sample": False, "enable_thinking": False, "seed": 3407}}
+              "generation": {"max_new_tokens": max_new_tokens, "do_sample": False, "enable_thinking": False, "seed": 3407}}
     torch.cuda.reset_peak_memory_stats()
     set_seed(3407)
     monitor = Monitor(output / "resources.jsonl")
@@ -138,7 +138,7 @@ def run(dataset, checkpoint, output, adapter, placement, family_template):
                     if include_image and ("pixel_values" not in inputs or "image_grid_thw" not in inputs):
                         raise RuntimeError("Processor did not produce visual tensors")
                     with torch.inference_mode():
-                        generated = model.generate(**inputs, max_new_tokens=16, do_sample=False)
+                        generated = model.generate(**inputs, max_new_tokens=max_new_tokens, do_sample=False)
                     torch.cuda.synchronize()
                     seconds = time.perf_counter() - start
                     input_tokens = inputs["input_ids"].shape[1]

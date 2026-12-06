@@ -81,3 +81,5 @@ Use `probe --retry` para preservar os resultados de um teste anterior e repetir 
 | Avaliação automatizada e relatório consolidado | `E0/`, `E1/bench/`, `E1/comparison/`, `E1/report.json` |
 
 Os artefatos da execução e os pesos permanecem em `runs/`. O código e a configuração do protocolo no PR são reprodutíveis com a mesma release e dependências.
+
+O diagnóstico das regressões do E1 e a comparação das configurações com taxas menores estão no relatório da [Fase 4.1](FASE41_CALIBRACAO.md). O início do E2 depende de aprovação explícita.

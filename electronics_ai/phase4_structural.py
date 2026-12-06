@@ -70,23 +70,28 @@ def select(release):
     return result
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("audit", type=Path)
-    parser.add_argument("output", type=Path)
-    parser.add_argument("--adapter", type=Path)
-    args = parser.parse_args()
-    audit = json.loads(args.audit.read_text(encoding="utf-8"))
+def verified_questions(audit_path):
+    audit = json.loads(audit_path.read_text(encoding="utf-8"))
     release = Path(audit["release"])
     manifest = release / "manifest.json"
     if (file_sha(manifest) != audit["verification"]["manifest_sha256"] or not audit["structural"]["passed"]
             or file_sha(release / "approved.jsonl") != json.loads(manifest.read_text())["files_sha256"]["approved.jsonl"]):
         raise ValueError("Release no longer matches the audited structural separation")
     questions = select(release)
+    digest = canonical_hash({"release": file_sha(manifest), "questions": questions, "selector": file_sha(Path(__file__))})
+    return questions, digest
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("audit", type=Path)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--adapter", type=Path)
+    args = parser.parse_args()
+    questions, digest = verified_questions(args.audit)
     args.split = "development"
     cfg = tomllib.loads(Path("configs/electrobench.toml").read_text())
     generation = {**cfg["generation"], "context": 1024}
-    digest = canonical_hash({"release": file_sha(manifest), "questions": questions, "selector": file_sha(Path(__file__))})
     results = run(args, questions, digest, cfg["models"]["post"], generation)
     summarize(args.output, questions, results)
 
