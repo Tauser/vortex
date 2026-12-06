@@ -79,6 +79,8 @@ def run(args, questions, manifest_sha, model, generation):
             "template_policy": "checkpoint_chat_template; enable_thinking=false",
             "packages": {package: version(package) for package in ("torch", "transformers", "unsloth", "sympy")},
         }
+        if adapter := getattr(args, "adapter", None):
+            meta["adapter_sha256"] = adapter_digest(adapter, model)
         store = RunStore(output / "answers.sqlite3", meta)
         try:
             write_json(meta_path, meta)
@@ -86,7 +88,7 @@ def run(args, questions, manifest_sha, model, generation):
             pending = [q for q in questions if q["id"] not in existing]
             if pending:
                 try:
-                    generate(output, pending, model, generation, store)
+                    generate(output, pending, model, generation, store, adapter)
                 finally:
                     export_raw(output, store.rows())
             else:
@@ -104,7 +106,23 @@ def export_raw(output, results):
     partial.replace(output / "answers.jsonl")
 
 
-def generate(output, questions, checkpoint, settings, store):
+def adapter_digest(adapter, checkpoint):
+    evidence = json.loads((adapter.parent / "result.json").read_text(encoding="utf-8"))
+    digest = file_sha(adapter / "adapter_model.safetensors")
+    if (evidence["model"] != {**checkpoint, "text_only": True} or evidence["adapter_sha256"] != digest):
+        raise ValueError("Adapter checkpoint provenance does not match")
+    return {"weights": digest, "configuration": file_sha(adapter / "adapter_config.json")}
+
+
+def attach_adapter(model, adapter, checkpoint):
+    from peft import PeftModel
+
+    adapter_digest(adapter, checkpoint)
+    restored = PeftModel.from_pretrained(model, adapter, is_trainable=False, local_files_only=True)
+    return restored.eval()
+
+
+def generate(output, questions, checkpoint, settings, store, adapter=None):
     from unsloth import FastLanguageModel
     import torch
     from transformers import set_seed
@@ -130,6 +148,8 @@ def generate(output, questions, checkpoint, settings, store):
                 "sha256": hashlib.sha256(template.encode()).hexdigest(), "template": tokenizer.chat_template,
             })
             stop_ids = sorted({tokenizer.eos_token_id, tokenizer.convert_tokens_to_ids("<|im_end|>")} - {None})
+            if adapter is not None:
+                model = attach_adapter(model, adapter, checkpoint)
             FastLanguageModel.for_inference(model)
             for index, q in enumerate(questions, 1):
                 prompt = question_prompt(q)
@@ -137,7 +157,8 @@ def generate(output, questions, checkpoint, settings, store):
                 encoded = tokenizer.apply_chat_template(
                     message, tokenize=True, add_generation_prompt=True, enable_thinking=False, return_dict=False,
                 )
-                requested = settings["max_new_tokens"] if q["evaluator"] == "rubric" else min(settings["max_new_tokens"], 32)
+                requested = (settings["max_new_tokens"] if q["evaluator"] == "rubric"
+                             else min(settings["max_new_tokens"], settings.get("objective_max_new_tokens", 32)))
                 envelope = {"id": q["id"], "prompt": prompt, "input_tokens": len(encoded), "raw": "", "new_tokens": 0}
                 if len(encoded) + requested > settings["context"]:
                     envelope["score"] = {"status": "error", "reason": "context_limit", "incomplete": None}
@@ -160,6 +181,12 @@ def generate(output, questions, checkpoint, settings, store):
                 incomplete = len(tokens) == requested and (not tokens or tokens[-1] not in stop_ids)
                 envelope.update(raw=raw, new_tokens=len(tokens), latency_s=latency,
                                 tokens_per_s=len(tokens)/latency, token_limit_reached=incomplete, score=score)
+                if settings.get("record_termination"):
+                    envelope.update(
+                        completion_token_ids=tokens, stop_token_ids=stop_ids,
+                        finish_reason="eos" if tokens and tokens[-1] in stop_ids else "length" if incomplete else "other",
+                        generation_budget=requested,
+                    )
                 store.put(envelope)
                 if index == len(questions) or index % 10 == 0:
                     print(f"{checkpoint['id']} {index}/{len(questions)}", flush=True)

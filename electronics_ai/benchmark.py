@@ -28,6 +28,7 @@ def main():
     evaluate = commands.add_parser("run", help="Executar ou retomar inferência local")
     evaluate.add_argument("model")
     evaluate.add_argument("output", type=Path)
+    evaluate.add_argument("--adapter", type=Path)
     selectors(evaluate)
     report = commands.add_parser("report", help="Gerar relatórios a partir das respostas locais")
     report.add_argument("output", type=Path)

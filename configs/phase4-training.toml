@@ -1,0 +1,28 @@
+[model]
+id = "Qwen/Qwen3.5-4B"
+revision = "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a"
+
+[dataset]
+manifest_sha256 = "942630b603c2d178b2bec9e4a0d3dc2f9511d72ba41a70e3fa042f2628b5d923"
+validation_sample = 128
+tokenizer_checks_per_split = 128
+
+[training]
+seed = 3407
+context = 1024
+accumulation = 4
+rank = 8
+alpha = 16
+learning_rate = 0.0001
+optimizer = "adamw"
+warmup_fraction = 0.05
+checkpoint_every = 25
+evaluate_every = 50
+early_stopping_patience = 0
+target_modules = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+
+[experiments]
+E1 = 1000
+E2 = 5000
+E3 = 10000
+E4 = 41678

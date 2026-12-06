@@ -47,3 +47,7 @@ O repositório é público. ElectroBench v1, vision-v1 e agent-v0.1, inclusive o
 ## 012 · Manifestos versionados e pesos excluídos
 
 O `.gitignore` deixou de excluir qualquer diretório `checkpoints/`. Os manifestos JSON com hashes em `datasets/**/checkpoints/` agora são versionados. Pesos, adaptadores, estados de otimizador e checkpoints de modelo (`models/`, `/checkpoints/`, `adapter/`, `checkpoint-*/`, `*.safetensors`, `*.bin`, `*.pt`, `*.gguf` e similares) continuam fora do Git.
+
+## 013 · Primeira especialização sobre Forge v2.1
+
+O protocolo fixa a release integral, a revisão pós-treinada do Qwen e subconjuntos de treino aninhados. A primeira rodada reserva uma época ao E1 e usa desenvolvimento separado e regressões públicas pareadas para avaliar o adaptador textual. Os resultados privados permanecem reservados. Depois de divergências nas rodadas de teste com AdamW 8-bit, a configuração aprovada passou a usar AdamW do PyTorch e execução CUDA determinística, mantendo a precisão BF16 e o checkpointing Unsloth. A promoção depende da avaliação após o treino. [Protocolo da Fase 4](docs/FASE4_TREINAMENTO.md)

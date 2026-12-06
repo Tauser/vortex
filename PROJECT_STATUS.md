@@ -1,6 +1,6 @@
 # Estado do projeto · VORTEX
 
-Atualizado em 5 de dezembro de 2026.
+Atualizado em 6 de dezembro de 2026.
 
 | Fase | Estado | Evidência |
 | --- | --- | --- |
@@ -9,8 +9,8 @@ Atualizado em 5 de dezembro de 2026.
 | 2 · ElectroBench e visão | Implementada e medida | Piloto congelado, comparativo textual, capacidade de contexto, smoke visual nativo e aceitação GGUF. |
 | 3 · Dataset Factory e ElectroBench-Agent | Implementada e medida | 100 exemplos aprovados, release reproduzida byte a byte e 30 casos de ferramentas avaliados por checkpoint. |
 | 3.1 · Dataset Factory industrial | A concluído, B pendente | Checkpoint A de 1.000, pool de 1.789 e ensaio LoRA BF16 com retomada. |
-| 3.2 · VORTEX Forge | Meta de 50.000 atingida | `forge-v2`: 51.890 aprovados, com prioridade para potência (7.645), digital (10.290), embarcados (9.210), PCB e roteamento (5.391) e tools (6.123). Releases de 50.000 e 51.890 verificadas. Antes: | 12.152 exemplos aprovados (8.816 procedurais validados contra o ngspice e 1.547 de 9 placas abertas Apache-2.0), releases verificadas e 64 testes. Potência ainda está sub-representada. |
-| 4 · Electronics Core | Aguardando revisão técnica | Revisar a cobertura da release industrial e o protocolo experimental supervisionado. |
+| 3.2 · VORTEX Forge | Forge v2.1 verificado | 52.135 exemplos aprovados, releases de 50.000 e 52.135 verificadas e splits separados por família, projeto, repositório e topologia identificada. |
+| 4 · Electronics Core | E1 iniciado | Release integral auditada, retomada exata validada na RTX 4070 e avaliação E0/E1 automatizada. [Protocolo e execução](docs/FASE4_TREINAMENTO.md). |
 
 Os experimentos da Fase 1 verificam a viabilidade do pipeline para exemplos curtos. O contexto de 512 tokens é o teto configurado. Os dados do ensaio chegaram a 69 tokens por exemplo. Os resultados e as condições de execução estão em [TRAINING_LOG.md](TRAINING_LOG.md).
 

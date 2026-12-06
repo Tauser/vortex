@@ -92,10 +92,61 @@ def run(args):
         train(args, identity, cfg, checkpoint, ordered, limit)
 
 
-def train(args, identity, cfg, checkpoint, ordered, limit):
+def load_training(cfg, checkpoint):
     from unsloth import FastLanguageModel
     import torch
     from bitsandbytes.optim import AdamW8bit
+
+    model, _ = FastLanguageModel.from_pretrained(
+        model_name=checkpoint["id"], revision=checkpoint["revision"], max_seq_length=cfg["context"],
+        dtype=torch.bfloat16, load_in_4bit=False, load_in_16bit=True, full_finetuning=False,
+        use_exact_model_name=True, text_only=True, device_map={"": 0}, local_files_only=True,
+        trust_remote_code=False,
+    )
+    if model.dtype != torch.bfloat16 or not all(p.is_cuda for p in model.parameters()):
+        raise RuntimeError("O checkpoint não está em BF16 CUDA.")
+    model = FastLanguageModel.get_peft_model(
+        model, r=cfg["rank"], lora_alpha=cfg["alpha"], target_modules=cfg["target_modules"],
+        lora_dropout=0, bias="none", random_state=cfg["seed"], max_seq_length=cfg["context"],
+        use_gradient_checkpointing="unsloth",
+    )
+    FastLanguageModel.for_training(model)
+    model.config.use_cache = False
+    trainable = {name: p for name, p in model.named_parameters() if p.requires_grad}
+    if not trainable or any("lora_" not in name or any(part in name.split(".") for part in (
+        "visual", "vision_tower", "vision_model", "vision_encoder", "mm_projector", "multi_modal_projector",
+    )) for name in trainable):
+        raise RuntimeError("O ensaio só admite adaptadores da linguagem.")
+    optimizer_class = torch.optim.AdamW if cfg.get("optimizer") == "adamw" else AdamW8bit
+    optimizer_options = {"foreach": False, "fused": False} if optimizer_class is torch.optim.AdamW else {}
+    optimizer = optimizer_class(trainable.values(), lr=cfg["learning_rate"], **optimizer_options)
+    return model, trainable, optimizer
+
+
+def optimize(torch, model, trainable, optimizer, group):
+    counts = [sum(label != -100 for label in labels[1:]) for _, _, labels in group]
+    total = sum(counts)
+    optimizer.zero_grad(set_to_none=True)
+    step_loss = 0
+    for (_, ids, labels), count in zip(group, counts, strict=True):
+        with torch.autocast("cuda", dtype=torch.bfloat16):
+            loss = model(input_ids=torch.tensor([ids], device="cuda"),
+                         labels=torch.tensor([labels], device="cuda"), use_cache=False).loss
+        scalar = loss.detach().float().item()
+        if not math.isfinite(scalar):
+            raise RuntimeError("Loss de treino inválida.")
+        (loss * count / total).backward()
+        step_loss += scalar * count / total
+    torch.nn.utils.clip_grad_norm_(trainable.values(), 1.0, error_if_nonfinite=True)
+    optimizer.step()
+    torch.cuda.synchronize()
+    return {"loss": step_loss, "tokens": sum(len(ids) for _, ids, _ in group),
+            "supervised_tokens": total}
+
+
+def train(args, identity, cfg, checkpoint, ordered, limit):
+    import unsloth  # Load its patches before PEFT and Transformers.
+    import torch
     from peft import get_peft_model_state_dict, set_peft_model_state_dict
     from transformers import set_seed
 
@@ -110,27 +161,7 @@ def train(args, identity, cfg, checkpoint, ordered, limit):
                 raise RuntimeError("CUDA BF16 nativo indisponível.")
             torch.cuda.reset_peak_memory_stats()
             set_seed(cfg["seed"])
-            model, _ = FastLanguageModel.from_pretrained(
-                model_name=checkpoint["id"], revision=checkpoint["revision"], max_seq_length=cfg["context"],
-                dtype=torch.bfloat16, load_in_4bit=False, load_in_16bit=True, full_finetuning=False,
-                use_exact_model_name=True, text_only=True, device_map={"": 0}, local_files_only=True,
-                trust_remote_code=False,
-            )
-            if model.dtype != torch.bfloat16 or not all(p.is_cuda for p in model.parameters()):
-                raise RuntimeError("O checkpoint não está em BF16 CUDA.")
-            model = FastLanguageModel.get_peft_model(
-                model, r=cfg["rank"], lora_alpha=cfg["alpha"], target_modules=cfg["target_modules"],
-                lora_dropout=0, bias="none", random_state=cfg["seed"], max_seq_length=cfg["context"],
-                use_gradient_checkpointing="unsloth",
-            )
-            FastLanguageModel.for_training(model)
-            model.config.use_cache = False
-            trainable = {name: p for name, p in model.named_parameters() if p.requires_grad}
-            if not trainable or any("lora_" not in name or any(part in name.split(".") for part in (
-                "visual", "vision_tower", "vision_model", "vision_encoder", "mm_projector", "multi_modal_projector",
-            )) for name in trainable):
-                raise RuntimeError("O ensaio só admite adaptadores da linguagem.")
-            optimizer = AdamW8bit(trainable.values(), lr=cfg["learning_rate"])
+            model, trainable, optimizer = load_training(cfg, checkpoint)
             if args.resume:
                 restored = torch.load(state_path, map_location="cpu", weights_only=True)
                 if restored["identity"] != identity or len(restored["history"]) < 3:
@@ -156,24 +187,8 @@ def train(args, identity, cfg, checkpoint, ordered, limit):
                 torch.cuda.synchronize()
                 started = time.perf_counter()
                 group = ordered[step * cfg["accumulation"]:(step + 1) * cfg["accumulation"]]
-                counts = [sum(label != -100 for label in labels[1:]) for _, _, labels in group]
-                total = sum(counts)
-                optimizer.zero_grad(set_to_none=True)
-                step_loss = 0
-                for (_, ids, labels), count in zip(group, counts, strict=True):
-                    with torch.autocast("cuda", dtype=torch.bfloat16):
-                        loss = model(input_ids=torch.tensor([ids], device="cuda"),
-                                     labels=torch.tensor([labels], device="cuda"), use_cache=False).loss
-                    scalar = loss.detach().float().item()
-                    if not math.isfinite(scalar):
-                        raise RuntimeError(f"Loss inválida no passo {step + 1}.")
-                    (loss * count / total).backward()
-                    step_loss += scalar * count / total
-                torch.nn.utils.clip_grad_norm_(trainable.values(), 1.0, error_if_nonfinite=True)
-                optimizer.step()
-                torch.cuda.synchronize()
-                row = {"step": step + 1, "loss": step_loss, "tokens": sum(len(ids) for _, ids, _ in group),
-                       "supervised_tokens": total, "seconds": time.perf_counter() - started}
+                row = {"step": step + 1, **optimize(torch, model, trainable, optimizer, group),
+                       "seconds": time.perf_counter() - started}
                 history.append(row)
                 if (step + 1) % cfg["checkpoint_every"] == 0 or step + 1 == limit:
                     begin = time.perf_counter()
