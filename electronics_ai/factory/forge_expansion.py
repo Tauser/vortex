@@ -65,7 +65,7 @@ def tool_schema(name, description, properties, required):
 # ------------------------------------------------------------------ power
 
 def gen_pdn(index, rng, with_diode=False):
-    n_free = rng.randint(2, 6)
+    n_free = rng.randint(2, 7)
     names = rng.sample(LETTERS, n_free)
     vin = float(rng.choice((3.3, 5, 12, 24)))
     el = [Element("V1", "V", ("vin", GROUND), vin)]
@@ -80,17 +80,21 @@ def gen_pdn(index, rng, with_diode=False):
     loads = rng.sample(names, rng.randint(1, min(4, len(names))))
     for k, node in enumerate(loads, 1):
         el.append(Element(f"IL{k}", "I", (node, GROUND), float(f"{rng.uniform(0.1, 3.0):.2g}")))
+    for k, node in enumerate(rng.sample(names, rng.randint(0, 2)), 1):
+        el.append(Element(f"RL{k}", "R", (node, GROUND), float(f"{rng.uniform(2, 40):.2g}")))
     v = dc_solve(el)
     if min(v[n] for n in names) < 0.6 * vin:
         raise ValueError("Unrealistic drop")
     i_in = (v[entry] - v[names[0]]) / el[1 + with_diode].value
     p_in = vin * i_in
-    p_loads = sum(v[e.nodes[0]] * e.value for e in el if e.kind == "I")
-    p_traces = sum((v[e.nodes[0]] - v[e.nodes[1]]) ** 2 / e.value for e in el if e.kind == "R")
+    p_loads = sum(v[e.nodes[0]] * e.value for e in el if e.kind == "I") + \
+        sum(v[e.nodes[0]] ** 2 / e.value for e in el if e.kind == "R" and e.name.startswith("RL"))
+    p_traces = sum((v[e.nodes[0]] - v[e.nodes[1]]) ** 2 / e.value for e in el if e.kind == "R" and not e.name.startswith("RL"))
     p_diode = p_in - p_loads - p_traces
     worst = min(loads, key=lambda n: v[n])
     lang = "pt" if index % 2 else "en"
-    q = rng.choice(("worst", "loss", "eff"))
+    q = rng.choice(("worst", "loss", "eff", "node"))
+    target = rng.choice(names)
     pt = lang == "pt"
     desc = "; ".join(
         (f"fonte {vin:g} V em vin" if pt else f"{vin:g} V supply at vin") if e.kind == "V" else
@@ -98,6 +102,8 @@ def gen_pdn(index, rng, with_diode=False):
          f"protection diode D1 from vin to k (IS = {e.p('IS'):.3g} A, N = {e.p('N'):g})") if e.kind == "D" else
         (f"carga de corrente constante {fmt(e.value, 'A', lang)} em {e.nodes[0]}" if pt else
          f"constant-current load {fmt(e.value, 'A', lang)} at {e.nodes[0]}") if e.kind == "I" else
+        (f"carga resistiva {fmt(e.value, 'Ω', lang)} de {e.nodes[0]} ao GND" if pt else
+         f"resistive load {fmt(e.value, 'Ω', lang)} from {e.nodes[0]} to GND") if e.name.startswith("RL") else
         f"{e.name} {e.nodes[0]}–{e.nodes[1]} = {fmt(e.value, 'Ω', lang)}" for e in el)
     head = (("Rede de distribuição de energia (PDN) em DC: " if pt else "DC power distribution network (PDN): ") + desc + ". ")
     nodes = "; ".join(f"V({n}) = {fmt(v[n], 'V', lang)}" for n in names)
@@ -105,6 +111,10 @@ def gen_pdn(index, rng, with_diode=False):
         ask = "Qual carga recebe a menor tensão e qual é a queda em relação à fonte?" if pt else "Which load sees the lowest voltage, and what is its drop from the supply?"
         final = (f"A pior carga está em {worst}: V = {fmt(v[worst], 'V', lang)}, queda de {fmt(vin - v[worst], 'V', lang)}." if pt else
                  f"The worst load is at {worst}: V = {fmt(v[worst], 'V', lang)}, a drop of {fmt(vin - v[worst], 'V', lang)}.")
+    elif q == "node":
+        ask = (f"Qual é a tensão no nó {target} e a queda em relação à fonte?" if pt else
+               f"What is the voltage at node {target}, and its drop from the supply?")
+        final = f"V({target}) = {fmt(v[target], 'V', lang)}; " + (f"queda {fmt(vin - v[target], 'V', lang)}." if pt else f"drop {fmt(vin - v[target], 'V', lang)}.")
     elif q == "loss":
         ask = "Qual é a potência total dissipada nas trilhas e na resistência da fonte?" if pt else "What total power is dissipated in the traces and the source resistance?"
         final = f"P(trilhas) = ΣI²R = {fmt(p_traces, 'W', lang)}." if pt else f"P(traces) = ΣI²R = {fmt(p_traces, 'W', lang)}."
@@ -124,7 +134,10 @@ def gen_pdn(index, rng, with_diode=False):
                 "passed": got.get(k) is not None and math.isclose(got[k], e, rel_tol=r, abs_tol=a)} for k, e, r, a in checks]
     if not all(m["passed"] for m in metrics):
         raise ArithmeticError("python/ngspice disagreement")
-    sig = signature_of(el, {"vin": "vin", **({"k": "k"} if with_diode else {})}, ["pdn", q, with_diode])
+    roles = {"vin": "vin", **({"k": "k"} if with_diode else {})}
+    if q == "node":
+        roles[target] = "target"
+    sig = signature_of(el, roles, ["pdn", q, with_diode])
     return text_row(f"forge-pdn{'d' if with_diode else ''}-{index:05d}", "pdn", "potencia", lang, head + ask, answer,
                     "Trilhas como resistências DC; cargas de corrente constante; regime permanente." if pt else
                     "Traces as DC resistances; constant-current loads; steady state.",
@@ -148,13 +161,26 @@ DELAY = {"AND": 0.12, "OR": 0.12, "NAND": 0.08, "NOR": 0.09, "XOR": 0.15, "XNOR"
 
 def gen_logic(index, rng):
     inputs = sorted(rng.sample(list("abcdefgh"), rng.randint(2, 4)))
-    signals, gates = list(inputs), []
-    for k in range(rng.randint(2, 6)):
+    signals, gates, unused = list(inputs), [], list(inputs)
+    for _ in range(rng.randint(max(2, len(inputs) - 1), 7)):
         kind = rng.choice(list(GATES) + ["NOT"])
-        out = f"n{k + 1}"
-        args = [rng.choice(signals)] if kind == "NOT" else rng.sample(signals, 2)
+        out = f"n{len(gates) + 1}"
+        first = rng.choice(unused or signals)
+        if kind == "NOT":
+            args = [first]
+        else:
+            others = [x for x in (unused if len(unused) > 1 else signals) if x != first]
+            if not others:
+                continue
+            args = [first, rng.choice(others)]
+        for a in args:
+            if a in unused:
+                unused.remove(a)
         gates.append((out, kind, args))
         signals.append(out)
+        unused.append(out)
+    if len(unused) != 1 or len(gates) < 2:
+        raise ValueError("Unused input or dangling gate")
     out, kind, args = gates[-1]
     gates[-1] = ("y", kind, args)
     used = {a for _, _, args in gates for a in args}
