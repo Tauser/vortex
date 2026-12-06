@@ -79,6 +79,8 @@ def run(args, questions, manifest_sha, model, generation):
             "template_policy": "checkpoint_chat_template; enable_thinking=false",
             "packages": {package: version(package) for package in ("torch", "transformers", "unsloth", "sympy")},
         }
+        if adapter := getattr(args, "adapter", None):
+            meta["adapter_sha256"] = adapter_digest(adapter, model)
         store = RunStore(output / "answers.sqlite3", meta)
         try:
             write_json(meta_path, meta)
@@ -86,7 +88,7 @@ def run(args, questions, manifest_sha, model, generation):
             pending = [q for q in questions if q["id"] not in existing]
             if pending:
                 try:
-                    generate(output, pending, model, generation, store)
+                    generate(output, pending, model, generation, store, adapter)
                 finally:
                     export_raw(output, store.rows())
             else:
@@ -104,7 +106,23 @@ def export_raw(output, results):
     partial.replace(output / "answers.jsonl")
 
 
-def generate(output, questions, checkpoint, settings, store):
+def adapter_digest(adapter, checkpoint):
+    evidence = json.loads((adapter.parent / "result.json").read_text(encoding="utf-8"))
+    digest = file_sha(adapter / "adapter_model.safetensors")
+    if (evidence["model"] != {**checkpoint, "text_only": True} or evidence["adapter_sha256"] != digest):
+        raise ValueError("Adapter checkpoint provenance does not match")
+    return {"weights": digest, "configuration": file_sha(adapter / "adapter_config.json")}
+
+
+def attach_adapter(model, adapter, checkpoint):
+    from peft import PeftModel
+
+    adapter_digest(adapter, checkpoint)
+    restored = PeftModel.from_pretrained(model, adapter, is_trainable=False, local_files_only=True)
+    return restored.eval()
+
+
+def generate(output, questions, checkpoint, settings, store, adapter=None):
     from unsloth import FastLanguageModel
     import torch
     from transformers import set_seed
@@ -130,6 +148,8 @@ def generate(output, questions, checkpoint, settings, store):
                 "sha256": hashlib.sha256(template.encode()).hexdigest(), "template": tokenizer.chat_template,
             })
             stop_ids = sorted({tokenizer.eos_token_id, tokenizer.convert_tokens_to_ids("<|im_end|>")} - {None})
+            if adapter is not None:
+                model = attach_adapter(model, adapter, checkpoint)
             FastLanguageModel.for_inference(model)
             for index, q in enumerate(questions, 1):
                 prompt = question_prompt(q)

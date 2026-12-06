@@ -16,7 +16,7 @@ from pydantic import Field, model_validator
 
 from .benchmark_data import StrictModel, file_sha, phrase, write_json
 from .benchmark_grade import NUMBER
-from .benchmark_run import RunStore, export_raw
+from .benchmark_run import RunStore, adapter_digest, attach_adapter, export_raw
 from .hardware import Monitor
 from .lab_tools import TOOLS, dispatch, parse_call, specifications
 
@@ -154,7 +154,7 @@ def metrics(rows):
             "median_latency_s": median([r["latency_s"] for r in rows]) if rows else None}
 
 
-def load_generator(checkpoint):
+def load_generator(checkpoint, adapter=None):
     from unsloth import FastLanguageModel
     import torch
     from transformers import set_seed
@@ -167,6 +167,8 @@ def load_generator(checkpoint):
         device_map={"": 0}, local_files_only=True, trust_remote_code=False,
     )
     tokenizer = getattr(tokenizer, "tokenizer", tokenizer)
+    if adapter is not None:
+        model = attach_adapter(model, adapter, checkpoint)
     FastLanguageModel.for_inference(model)
     ending = sorted({tokenizer.eos_token_id, tokenizer.convert_tokens_to_ids("<|im_end|>")} - {None})
 
@@ -190,7 +192,7 @@ def load_generator(checkpoint):
     return generate
 
 
-def run(root, model_name, output):
+def run(root, model_name, output, adapter=None):
     os.environ["HF_HUB_OFFLINE"] = "1"
     os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
     os.environ.setdefault("PYTORCH_ALLOC_CONF", "expandable_segments:True")
@@ -200,7 +202,8 @@ def run(root, model_name, output):
     output.mkdir(exist_ok=True, parents=True)
     info = {"checkpoint": checkpoint, "manifest_sha256": digest, "generation": GENERATION,
             "code_sha256": {name: file_sha(Path(__file__).with_name(name)) for name in (
-                "agent_benchmark.py", "lab_tools.py")}, "dtype": "bf16", "adapter": None}
+                "agent_benchmark.py", "lab_tools.py")}, "dtype": "bf16",
+            "adapter": adapter_digest(adapter, checkpoint) if adapter else None}
     store = RunStore(output / "answers.sqlite3", info)
     monitor = Monitor(output / f"resources-{time.time_ns()}.jsonl")
     try:
@@ -208,7 +211,7 @@ def run(root, model_name, output):
         pending = [case for case in cases if case.id not in previous]
         if pending:
             with monitor:
-                generate = load_generator(checkpoint)
+                generate = load_generator(checkpoint, adapter)
                 for i, case in enumerate(pending, 1):
                     result = evaluate_case(case, generate)
                     store.put(result)
@@ -235,9 +238,10 @@ def main():
     infer = actions.add_parser("run")
     infer.add_argument("model", choices=("base", "post"))
     infer.add_argument("output", type=Path)
+    infer.add_argument("--adapter", type=Path)
     args = parser.parse_args()
     if args.action == "run":
-        run(args.dataset, args.model, args.output)
+        run(args.dataset, args.model, args.output, args.adapter)
     else:
         cases, digest = dataset(args.dataset, freeze=args.action == "freeze")
         print(f"{len(cases)} cases verified, SHA-256 {digest}")
