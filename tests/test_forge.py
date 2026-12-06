@@ -133,6 +133,31 @@ class OshwTests(unittest.TestCase):
             bad = json.loads(json.dumps(rows[0]))
             bad["evidence"][0]["artifacts"][0]["license"] = "CC-BY-SA-4.0"
             self.assertIn("artifact-level", forge.validate_candidate(bad)[-1])
+
+    def test_excerpt_is_sized_by_e5_tokenizer(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            comps, nets = self.build(root)
+            source = {"id": "oshw-test", "repo": "https://example.invalid/o/r"}
+            receipt = {"spdx": "Apache-2.0", "commit": "a" * 40}
+            real = forge_oshw.e5_tokens("Pino 1 → +3V3")
+            self.assertGreater(real, 3)  # the pinned E5 tokenizer is used, not a character heuristic
+            stats = {}
+            rows, _ = forge_oshw.candidates_for(source, "a" * 40, "Apache-2.0", root / "b.kicad_sch", comps, nets,
+                                                receipt, 0, stats=stats)
+            self.assertTrue(all(forge_oshw.e5_tokens(r["messages"][0]["content"]) <= forge_oshw.E5_BUDGET for r in rows))
+            self.assertEqual(stats, {"neighbour_limit_6": 1})
+            self.assertEqual({r["origin_group"] for r in rows}, {"oshw-test"})  # repository-level split group
+            # A tight budget drops neighbours first and skips the IC only when its own pins cannot fit.
+            count = lambda text: len(text.split())
+            small = {}
+            shrunk, _ = forge_oshw.candidates_for(source, "a" * 40, "Apache-2.0", root / "b.kicad_sch", comps, nets,
+                                                  receipt, 0, measure=count, budget=60, stats=small)
+            self.assertTrue(all(count(r["messages"][0]["content"]) <= 60 for r in shrunk))
+            none = {}
+            self.assertEqual(forge_oshw.candidates_for(source, "a" * 40, "Apache-2.0", root / "b.kicad_sch", comps, nets,
+                                                       receipt, 0, measure=count, budget=5, stats=none)[0], [])
+            self.assertEqual(none, {"ic_over_e5_budget": 1})
             forge.init_validator([])
 
     def test_artifact_audit_flags_conflicts(self):

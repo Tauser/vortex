@@ -319,7 +319,51 @@ QUESTIONS = {
 }
 
 
-def candidates_for(source, commit, spdx, sch, comps, nets, receipt, start, max_chars=1500):
+E5_BUDGET = 500  # multilingual-e5-small accepts 512 tokens including "query: " and specials; keep a margin
+NEIGHBOUR_LIMITS = (6, 4, 3, 2, 1, 0)
+_E5 = None
+
+
+def e5_tokens(text):
+    """Exact token count of the screening input as the pinned E5 encoder will see it."""
+    global _E5
+    if _E5 is None:
+        from transformers import AutoTokenizer
+
+        from .semantic import ENCODER
+        _E5 = AutoTokenizer.from_pretrained(ENCODER["id"], revision=ENCODER["revision"],
+                                            local_files_only=True, trust_remote_code=False)
+    return len(_E5("query: " + text)["input_ids"])
+
+
+def header_for(owner_repo, project, commit, spdx, ic, value, lang):
+    if lang == "pt":
+        return (f"Trecho de netlist KiCad do projeto aberto {owner_repo} (folha {project}, commit {commit[:12]}, {spdx}), "
+                f"centrado em {ic} ({value}). Formato: \"rede\": REF.pino(função); '+N' indica nós omitidos.\n")
+    return (f"KiCad netlist excerpt from the open hardware project {owner_repo} (sheet {project}, commit {commit[:12]}, {spdx}), "
+            f"centred on {ic} ({value}). Format: \"net\": REF.pin(function); '+N' marks omitted nodes.\n")
+
+
+def fitted_excerpt(ic, comps, by_ref, nets_by_name, header, questions, measure, budget):
+    """Largest excerpt whose every prompt fits the E5 budget, measured with the real tokenizer.
+
+    Returns (limit, context, values, parsed, answers) or None if even the IC pins alone do not fit."""
+    for limit in NEIGHBOUR_LIMITS:
+        context = excerpt(ic, comps, by_ref, nets_by_name, limit=limit)
+        try:
+            values, parsed = parse_excerpt(context)
+        except ValueError:
+            return None
+        ans = answers_from(ic, values, parsed)
+        kinds = [k for k in questions if ans[k]]
+        if kinds and max(measure(header + context + "\n" + questions[k]) for k in kinds) <= budget:
+            return limit, context, values, parsed, ans
+    return None
+
+
+def candidates_for(source, commit, spdx, sch, comps, nets, receipt, start, measure=None, budget=E5_BUDGET, stats=None):
+    measure = measure or e5_tokens
+    stats = stats if stats is not None else {}
     owner_repo = "/".join(source["repo"].rstrip("/").split("/")[-2:])
     project = sch.stem
     cite = f"{owner_repo} @ {commit[:12]}, {spdx}"
@@ -336,43 +380,36 @@ def candidates_for(source, commit, spdx, sch, comps, nets, receipt, start, max_c
             continue
         if any(not net or '"' in net for _, net in by_ref[ic]):
             continue  # net names that would make the quoted excerpt ambiguous
-        context = excerpt(ic, comps, by_ref, nets_by_name)
-        if len(context) > max_chars:
-            context = excerpt(ic, comps, by_ref, nets_by_name, limit=2)
-        if len(context) > max_chars:
+        lang = "pt" if int(hashlib.sha256(f"{source['id']}{ic}".encode()).hexdigest(), 16) % 2 else "en"
+        header = header_for(owner_repo, project, commit, spdx, ic, comps.get(ic, {}).get("value", "?"), lang)
+        questions = {k: QUESTIONS[k][0 if lang == "pt" else 1].format(ic=ic) for k in QUESTIONS}
+        fitted = fitted_excerpt(ic, comps, by_ref, nets_by_name, header, questions, measure, budget)
+        if fitted is None:
+            stats["ic_over_e5_budget"] = stats.get("ic_over_e5_budget", 0) + 1
             continue
-        try:
-            values, parsed = parse_excerpt(context)
-        except ValueError:
-            continue
-        ans = answers_from(ic, values, parsed)
+        limit, context, values, parsed, ans = fitted
+        stats[f"neighbour_limit_{limit}"] = stats.get(f"neighbour_limit_{limit}", 0) + 1
         # First implementation: the structured netlist restricted to the shown nodes.
         direct = sorted(((node["pin"], net) for node, net in by_ref[ic]), key=lambda x: (len(x[0]), x[0]))
         if direct != ans["pinout"]:
             raise ValueError(f"Excerpt re-parse disagrees with netlist for {ic}")
-        lang = "pt" if int(hashlib.sha256(f"{source['id']}{ic}".encode()).hexdigest(), 16) % 2 else "en"
-        header = (f"Trecho de netlist KiCad do projeto aberto {owner_repo} (folha {project}, commit {commit[:12]}, {spdx}), "
-                  f"centrado em {ic} ({comps.get(ic, {}).get('value', '?')}). Formato: \"rede\": REF.pino(função); "
-                  f"'+N' indica nós omitidos.\n" if lang == "pt" else
-                  f"KiCad netlist excerpt from the open hardware project {owner_repo} (sheet {project}, commit {commit[:12]}, {spdx}), "
-                  f"centred on {ic} ({comps.get(ic, {}).get('value', '?')}). Format: \"net\": REF.pin(function); "
-                  f"'+N' marks omitted nodes.\n")
         for kind in ("pinout", "attached", "decoupling", "pullups"):
             if not ans[kind]:
                 continue
             body = render(kind, ic, ans, values, lang)
-            question = QUESTIONS[kind][0 if lang == "pt" else 1].format(ic=ic)
+            question = questions[kind]
             answer = (("Lendo o trecho: " if lang == "pt" else "Reading the excerpt: ") + body +
                       (f". Fonte: {cite}." if lang == "pt" else f". Source: {cite}."))
             identifier = f"forge-oshw-{n:06d}"
             n += 1
             row = kickoff(identifier, "pcb", lang, "intermediate", "calculation", header + context + "\n" + question,
-                          answer, [source["id"]], f"{source['id']}:{project}")
+                          answer, [source["id"]], source["id"])
             row.update(base, subdomain=f"oshw-{kind}", assumptions=[
                 "Resposta restrita ao trecho fornecido; conectividade lógica do esquemático." if lang == "pt"
                 else "Answer restricted to the given excerpt; logical schematic connectivity."],
                 evidence=[{**receipt, "question": kind, "target": ic,
-                           "context_sha256": hashlib.sha256(context.encode()).hexdigest()}],
+                           "context_sha256": hashlib.sha256(context.encode()).hexdigest(),
+                           "neighbour_limit": limit, "e5_budget": budget}],
                 industrial_signature=hashlib.sha256(json.dumps([source["id"], project, kind, ic]).encode()).hexdigest())
             out.append(row)
     return out, n
@@ -426,9 +463,10 @@ def run(output: Path, only=None, min_crosscheck=0.95):
                                    "schematic": project["root"], "netlist_sha256": hashlib.sha256(netfile.read_bytes()).hexdigest(),
                                    "kicad_cli": version, "crosscheck_ref_value_agreement": round(ratio, 4),
                                    "artifacts": [{k: a[k] for k in ("path", "sha256", "license", "license_sha256")} for a in artifacts]}
-                        made, n = candidates_for(source, commit, spdx, sch, comps, nets, receipt, n)
+                        sizing = {}
+                        made, n = candidates_for(source, commit, spdx, sch, comps, nets, receipt, n, stats=sizing)
                         rows += made
-                        project.update(status="approved", examples=len(made))
+                        project.update(status="approved", examples=len(made), e5_sizing=sizing)
                 except (RuntimeError, IndexError, ValueError, KeyError, subprocess.TimeoutExpired) as error:
                     project["status"] = f"error: {str(error)[:200]}"
                 record["projects"].append(project)
@@ -443,6 +481,7 @@ def run(output: Path, only=None, min_crosscheck=0.95):
             stream.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
     approved = sorted({r["id"] for r in receipts if r.get("status") == "approved"})
     report = {"registry_sha256": hashlib.sha256(REGISTRY.read_bytes()).hexdigest(), "examples": len(rows),
+              "e5_budget": E5_BUDGET,
               "approved_sources": approved, "receipts": receipts}
     (output / "oshw-report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False))
     return report

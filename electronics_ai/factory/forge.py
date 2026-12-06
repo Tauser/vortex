@@ -39,10 +39,11 @@ from ..benchmark_data import file_sha, phrase, write_json
 from ..hardware import Monitor
 from . import industrial as ind
 from .examples import ORIGINAL, numerical
+from .forge_audit import topology_group
 from .industrial_screen import ProtectedEncoder, normalize_prompt
 from .quality import Screening, canonical_hash, holdouts, shape, tokenizer_audit
 
-FORGE_CODE = ("forge.py", "forge_procedural.py", "forge_solvers.py", "forge_oshw.py", "forge_expansion.py")
+FORGE_CODE = ("forge.py", "forge_procedural.py", "forge_solvers.py", "forge_oshw.py", "forge_expansion.py", "forge_audit.py")
 ALLOWLIST = {"Apache-2.0", "MIT", "BSD-2-Clause", "BSD-3-Clause", "CC-BY-4.0", "CC0-1.0", "CERN-OHL-P-2.0"}
 _APPROVED: frozenset = frozenset()
 
@@ -104,11 +105,24 @@ def validate_candidate(raw):
         return None, original, None, None, f"{type(error).__name__}: {error}"
 
 
+def regroup(row):
+    """Put every circuit with the same topology (per domain) in one split group.
+
+    Generator families differ by values, question or element placement, so isomorphic circuits
+    from different families could land on both sides of the split. The generator family is
+    kept in the evidence for diversity accounting."""
+    group = topology_group(row) if row["id"].startswith("forge-") else None
+    if group:
+        row["evidence"][0]["generator_family"] = row["origin_group"]
+        row["origin_group"] = group
+    return row
+
+
 def forge_rows(candidates: Path):
     for path in sorted(candidates.glob("*.jsonl")):
         with path.open(encoding="utf-8") as stream:
             for line in stream:
-                yield json.loads(line)
+                yield regroup(json.loads(line))
 
 
 def stage(db, tier, candidates):
@@ -239,7 +253,7 @@ def _run_locked(args, out):
     protected, digests = holdouts(ind.PILOT)
     identity = ind.identities(args.tier, index, private, digests)
     here = Path(__file__).parent
-    identity.update(factory="vortex-forge-v1", forge_code_sha256={n: file_sha(here / n) for n in FORGE_CODE},
+    identity.update(factory="vortex-forge-v1", split_grouping="topology-wl3-per-domain", forge_code_sha256={n: file_sha(here / n) for n in FORGE_CODE},
                     forge_candidates_sha256={p.name: file_sha(p) for p in sorted(candidates.glob("*.jsonl"))},
                     forge_approved_sources=approved_sources)
     db = ind.open_queue(out / "queue.sqlite3", identity)
