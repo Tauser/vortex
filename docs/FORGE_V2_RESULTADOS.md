@@ -43,7 +43,7 @@ Foram gravadas as releases `release-10000`, `release-25000`, `release-50000` e `
 
 ## Limitações
 
-- **Netlists reais: só 117 aprovadas.** 335 trechos ultrapassaram 512 tokens do encoder E5 e ficaram em quarentena rotulada (`encoder-context-exceeded`), sem derrubar a fila. O próximo passo é limitar o trecho pelo tokenizer do E5 em vez de caracteres.
+- **Netlists reais: só 117 aprovadas.** 335 trechos ultrapassaram 512 tokens do encoder E5 e ficaram em quarentena rotulada (`encoder-context-exceeded`), sem derrubar a fila. **Corrigido na `forge-v2.1`** (362 aprovadas, quarentena zerada). A auditoria posterior também encontrou 1.246 topologias em treino e validação nesta execução. Ver [FORGE_V21_CONSOLIDACAO.md](FORGE_V21_CONSOLIDACAO.md).
 - As ferramentas (`spice_simulate`, `register_encode`, `grid_route`) são executores locais determinísticos. Ainda não há trajetórias com servidores MCP reais nem com o KiCad interativo.
 - As famílias de topologia fixa (térmica, Cauer, NPN, buck) continuam pequenas. O volume de potência vem das PDNs.
 - O roteamento usa grade uniforme sem regras de espaçamento, impedância ou DRC. Os problemas digitais são combinacionais pequenos (até 4 entradas e 7 portas) e máquinas de Moore de até 5 estados.

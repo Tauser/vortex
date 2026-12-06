@@ -36,3 +36,10 @@
 - Correções da revisão: meta e releases configuráveis, bloqueio antes da geração, isolamento da GPU, licença por artefato, netlists com contexto, `{{PROBE}}` preenchido com medições e `.gitignore` para manifestos.
 - Famílias de expansão: PDN, lógica combinacional, FSM, registradores, operações de bit, roteamento em grade e trajetórias de ferramentas.
 - Execução `forge-v2` com 51.890 exemplos aprovados e releases de 10.000, 25.000, 50.000 e 51.890.
+
+## 2026-12-06 · VORTEX Forge v2.1 (consolidação)
+
+- Trechos de netlist dimensionados pelo tokenizer real do E5 (orçamento de 500 tokens, encolhimento progressivo). Os 335 exemplos em quarentena foram recuperados: 362 netlists reais aprovadas, contra 117.
+- `forge_audit.py`: diversidade por subdomínio e cruzamento treino/validação por família, projeto, repositório, topologia (Weisfeiler-Lehman) e template.
+- A auditoria encontrou 1.246 topologias nos dois splits da `forge-v2`. O reagrupamento por topologia e por repositório zerou o vazamento na `forge-v2.1`, que tem 52.135 aprovados e releases de 50.000 e 52.135 verificadas.
+
