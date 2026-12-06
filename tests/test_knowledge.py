@@ -6,7 +6,7 @@ import zlib
 from pathlib import Path
 from unittest import mock
 
-from electronics_ai.knowledge import analyze, catalog, extract, pdf
+from electronics_ai.knowledge import analyze, catalog, extract, pdf, poppler
 from electronics_ai.knowledge.fetch import Client, Disallowed
 from electronics_ai.knowledge import pipeline
 
@@ -64,7 +64,7 @@ PAGE1 = [b"SLVA999A - Buck converter layout guide", b"1 Introduction",
          (560, [(72, b"Parameter"), (250, b"Min"), (400, b"Max")]),
          (546, [(72, b"VIN"), (250, b"4.5"), (400, b"17")]),
          (532, [(72, b"IOUT"), (250, b"0"), (400, b"3")])]
-PAGE2 = [b"2 Layout", b"Place the input capacitor close to the switch node and keep the ground plane solid. " * 4,
+PAGE2 = [b"2 Layout"] + [b"Place the input capacitor close to the switch node and keep the ground plane solid."] * 4 + [
          b"Other reproduction and display of these resources is prohibited."]
 
 
@@ -102,6 +102,33 @@ class PdfTests(unittest.TestCase):
                                           b"1 beginbfrange <0020> <0021> [<03BC> <2126>] endbfrange")
         self.assertEqual((mapping[b"\x00\x11"], mapping[b"\x00\x20"], mapping[b"\x00\x21"]), ("B", "μ", "\u2126"))
         self.assertEqual(lengths, [2])
+
+
+@unittest.skipUnless(poppler.available(), "portable poppler not installed in .cache/poppler")
+class PopplerTests(unittest.TestCase):
+    def test_backend_matches_pure_python_essentials(self):
+        data = build_pdf([PAGE1, PAGE2])
+        result = extract.extract(data, "application/pdf")
+        self.assertTrue(result["backend"].startswith("pdftotext"))
+        self.assertIn("Ω", result["pages"][0]["text"])
+        self.assertEqual([f["label"] for f in result["figures"]], ["Figure 1-1"])
+        self.assertEqual(result["tables"][0]["rows"][1], ["VIN", "4.5", "17"])
+        self.assertIn("ground plane", result["pages"][1]["text"])
+
+    def test_subscripts_and_stacked_equations(self):
+        words = [(0, 0, 10, 10, "V"), (10.2, 3, 16, 10, "IN"), (20, 0, 30, 10, "=")]
+        self.assertEqual(extract.join_words(words), "V_IN =")
+        lines = [[(0, 0, 90, 10, "Duty: D =")], [(40, 0, 60, 10, "V_OUT")], [(40, 0, 60, 10, "V_IN")],
+                 [(200, 0, 215, 10, "(1)")]]
+        found = extract.block_formulas([lines], 2)
+        self.assertEqual(found[0]["text"], "Duty: D = ⏎ V_OUT ⏎ V_IN ⏎ (1)")
+
+    def test_page_render(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pdf_path = Path(tmp) / "a.pdf"
+            pdf_path.write_bytes(build_pdf([PAGE1]))
+            png = poppler.render_page(pdf_path, 1, Path(tmp) / "p1.png", dpi=40)
+            self.assertEqual(png.read_bytes()[:8], b"\x89PNG\r\n\x1a\n")
 
 
 class IdentifyTests(unittest.TestCase):
@@ -263,6 +290,23 @@ class FetchTests(unittest.TestCase):
                                       "https://s3.test/book.pdf": FakeResponse(200, b"%PDF", {"Content-Type": "application/pdf"})})
         self.assertEqual(client.get("https://s3.test/book.pdf")["status"], 200)  # explicit per-host RFC 9309 reading
 
+    def test_sitemap_with_and_without_namespace_and_hash_sampling(self):
+        from electronics_ai.knowledge import discover
+        plain = b"<urlset>" + b"".join(b"<url><loc>https://t.test/lit/pdf/slva%03d</loc></url>" % i for i in range(50)) + b"</urlset>"
+        spaced = (b'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://t.test/lit/pdf/sloa001</loc>'
+                  b"</url><url><loc>https://t.test/other</loc></url></urlset>")
+        routes = {"https://t.test/a.xml": FakeResponse(200, plain, {"Content-Type": "application/xml"}),
+                  "https://t.test/b.xml": FakeResponse(200, spaced, {"Content-Type": "application/xml"})}
+        source = {"id": "t", "adapter": {"type": "sitemap", "sitemaps": ["https://t.test/a.xml", "https://t.test/b.xml"],
+                                         "include": r"/lit/pdf/", "sample": "hash", "max_candidates": 10}}
+        urls = lambda: [i["url"] for i in discover.discover(source, self.client(routes), lambda e: None)]
+        first = urls()
+        self.assertEqual(len(first), 10)
+        self.assertNotEqual(first, sorted(first))  # hash sample, not the first N alphabetically
+        self.assertEqual(first, urls())  # deterministic
+        source["adapter"]["max_candidates"] = 100
+        self.assertEqual(len(urls()), 51)  # un-namespaced (TI) and namespaced sitemaps both parsed
+
     def test_conditional_get_size_cap_and_types(self):
         routes = {"https://c.test/robots.txt": FakeResponse(404),
                   "https://c.test/a.pdf": lambda h: FakeResponse(304) if h.get("If-None-Match") == "e1" else
@@ -278,8 +322,8 @@ class FetchTests(unittest.TestCase):
 class PipelineTests(unittest.TestCase):
     def test_end_to_end_offline(self):
         note = build_pdf([PAGE1, PAGE2])
-        open_doc = build_pdf([[b"Ohm's law and Kirchhoff current law for circuit analysis. " * 6,
-                               b"Licensed under the Creative Commons Attribution License."]] * 3, "Open Notes")
+        open_doc = build_pdf([[b"Ohm's law and Kirchhoff current law for circuit analysis."] * 6 +
+                              [b"Licensed under the Creative Commons Attribution License."]] * 3, "Open Notes")
         routes = {"https://v.test/robots.txt": FakeResponse(200, b"User-agent: *\nCrawl-delay: 0\n"),
                   "https://v.test/an1.pdf": FakeResponse(200, note, {"Content-Type": "application/pdf"}),
                   "https://v.test/an1-copy.pdf": FakeResponse(200, note, {"Content-Type": "application/pdf"}),

@@ -32,16 +32,17 @@ Os estágios são `discover → select → fetch → extract → dedup → route
 | --- | --- |
 | `knowledge/catalog.py` | Carrega `datasets/knowledge/sources.json` e `decisions.json`, valida o esquema e resolve a permissão de cada fonte por finalidade (`store`, `rag`, `cpt`, `sft`, `multimodal`, `redistribute`). Avisos encontrados no documento só restringem |
 | `knowledge/fetch.py` | Cliente HTTP educado: robots.txt (403 = proibido, salvo hosts listados no catálogo com a leitura da RFC 9309; falha = proibido), `Crawl-delay`, intervalo mínimo por host, `Retry-After`, redirecionamentos conferidos salto a salto, `ETag`/`If-Modified-Since`, limite de bytes e tipos aceitos. User-Agent genérico, sem dados pessoais |
-| `knowledge/discover.py` | Adaptadores: `seeds` (lista fixa), `sitemap` (índices e `.xml.gz`, filtros de inclusão/exclusão), `links` (página índice, com salto opcional até o PDF) e `openstax` (API do CMS, com a licença declarada por livro) |
-| `knowledge/pdf.py` | Leitor de PDF em Python puro (só `zlib`): objetos com precedência de atualização incremental, object streams, filtros Flate/LZW/ASCII85/ASCIIHex/RunLength com preditores PNG, criptografia padrão com senha vazia (RC4, AES-128 e AES-256 R5), fontes simples e compostas com CMaps ToUnicode, interpretador de texto com posições e Form XObjects |
-| `knowledge/extract.py` | Linhas, colunas (detecção de calhas), tabelas por alinhamento, fórmulas, legendas de figuras e tabelas com página, classificação de figura (esquemático, diagrama de blocos, figura), sumário (bookmarks) com página, HTML (títulos, tabelas, legendas, `alt`) e identificação de número de documento, revisão e ano |
+| `knowledge/discover.py` | Adaptadores: `seeds` (lista fixa), `sitemap` (índices e `.xml.gz`, com ou sem namespace, filtros de inclusão/exclusão e amostragem determinística por hash `sample: "hash"` em vez dos primeiros N em ordem alfabética), `links` (página índice, com salto opcional até o PDF) e `openstax` (API do CMS, com a licença declarada por livro) |
+| `knowledge/poppler.py` | Backend principal de PDF: poppler-utils 22.02 portátil em `.cache/poppler` (ou `$VORTEX_POPPLER`), nunca instalado no sistema. `pdftotext -bbox-layout` (ordem de leitura e caixas de palavras), `pdfinfo`, `pdfimages -list` e `pdftoppm`, cada chamada em subprocesso com timeout e limites de memória (3 GB) e CPU (600 s), porque os PDFs não são confiáveis |
+| `knowledge/pdf.py` | Leitor de PDF em Python puro, mantido como fallback (`VORTEX_PDF_BACKEND=pure` ou poppler ausente; o registro guarda `backend_fallback`) (só `zlib`): objetos com precedência de atualização incremental, object streams, filtros Flate/LZW/ASCII85/ASCIIHex/RunLength com preditores PNG, criptografia padrão com senha vazia (RC4, AES-128 e AES-256 R5), fontes simples e compostas com CMaps ToUnicode, interpretador de texto com posições e Form XObjects |
+| `knowledge/extract.py` | Linhas, colunas (detecção de calhas), tabelas por alinhamento, fórmulas (inclusive equações empilhadas numeradas e subscritos reconstruídos pelas caixas de palavras), legendas de figuras e tabelas com página, classificação de figura (esquemático, diagrama de blocos, figura), sumário (bookmarks) com página, HTML (títulos, tabelas, legendas, `alt`) e identificação de número de documento, revisão e ano |
 | `knowledge/analyze.py` | Idioma, domínio técnico (14 domínios por densidade de termos), tipo de documento, controle de qualidade com sinalizadores, SimHash de 64 bits com bandas para quase-duplicatas |
 | `knowledge/store.py` | Estado SQLite (WAL) e armazenamento endereçado por conteúdo (`blobs/ab/cd/<sha256>`), extrações comprimidas ao lado do blob e log de eventos `events.jsonl` |
 | `knowledge/pipeline.py` | Orquestração, seleção diversificada, roteamento para coleções, exportação em shards JSONL com manifesto de hashes e relatório |
 
 Os resultados do piloto estão em [KNOWLEDGE_PILOT.md](KNOWLEDGE_PILOT.md).
 
-O leitor de PDF é próprio porque a `.venv` não tem `pypdf`, `pdfminer` nem PyMuPDF e as dependências não devem ser alteradas. A instalação de um poppler portátil foi bloqueada pelo controle de permissões desta sessão. As limitações estão em [KNOWLEDGE_PILOT.md](KNOWLEDGE_PILOT.md#limitações).
+A `.venv` não tem `pypdf`, `pdfminer` nem PyMuPDF, e as dependências não mudam. Por isso o backend principal é um poppler portátil (pacotes `poppler-utils`, `libpoppler118`, `libopenjp2-7`, `libnss3` e `libnspr4` do Ubuntu 22.04, extraídos em `.cache/poppler`, fora do Git), autorizado pelo usuário em 6/12/2026. A versão do poppler fica em cada extração (`backend`). A comparação com o leitor próprio e os resultados da expansão estão em [KNOWLEDGE_PILOT.md](KNOWLEDGE_PILOT.md).
 
 ## Procedência e versão
 
@@ -67,7 +68,7 @@ O roteamento grava cinco coleções independentes em `runs/<run>/collections/`:
 | `rag/` | `documents-*.jsonl` e `chunks-*.jsonl` (≈1.600 caracteres, com páginas e seção do sumário) | qualidade aprovada, `store` e `rag` permitidos |
 | `cpt/` | `documents-*.jsonl` e `text-*.jsonl` (texto por página) | idem, com `cpt` permitido. Revisões superadas ficam fora |
 | `sft/` | `documents-*.jsonl` e `units-*.jsonl` (fórmulas e tabelas ancoradas em página, insumo para geradores determinísticos) | `sft` permitido. Nenhum exemplo é escrito à mão nem por IA |
-| `multimodal/` | `documents-*.jsonl` e `figures-*.jsonl` (rótulo, legenda, tipo, página) | `multimodal` permitido e figuras presentes |
+| `multimodal/` | `documents-*.jsonl`, `figures-*.jsonl` (rótulo, legenda, tipo, página) e `renders/<sha16>-pNNNN.png` (até 8 páginas por documento com esquemático ou diagrama de blocos, 110 dpi) | `multimodal` permitido e figuras presentes |
 | `quarantine/` | `documents-*.jsonl` com os motivos | qualidade reprovada, `store` não permitido ou nenhuma finalidade permitida |
 
 Documentos com `store = denied` têm o arquivo bruto apagado após a extração e ficam só como metadados. Documentos em revisão continuam no cache local para a decisão humana e não são exportados para fora da pasta da execução.
@@ -83,7 +84,7 @@ Documentos com `store = denied` têm o arquivo bruto apagado após a extração 
 - A busca de quase-duplicatas usa bandas de SimHash indexadas (4 × 16 bits): o custo por documento é constante, sem comparação par a par.
 - A rede roda uma thread por host, com intervalo próprio. A extração usa processos (`spawn`) e a quantidade é configurável.
 - As exportações são em shards de 50.000 registros com manifesto de hashes.
-- A seleção é cumulativa (`--limit`): ampliar de 100 para 1.000 só busca, extrai e roteia o que é novo.
+- A seleção é cumulativa (`--limit`): ampliar de 100 para 1.000 só busca, extrai e roteia o que é novo. As cotas do catálogo são proporções. Depois delas, uma fase de preenchimento em rodízio completa o limite com no máximo 30 % por fonte (`max_share`), para que uma fonte grande (NXP, TI) não domine o acervo.
 
 ## Integração futura com o VORTEX Memory
 
@@ -93,5 +94,5 @@ O Memory (RAG) não foi implementado nesta missão. O contrato de entrada já es
 2. **Indexação.** Os embeddings serão gerados em CPU com o encoder fixado do projeto (`intfloat/multilingual-e5-small`, revisão travada, limite de 512 tokens medido pelo tokenizer real) no prefixo `passage:`. Isso exige subdividir os chunks maiores pelo tokenizer, como o Forge já faz nos trechos de netlist. Um índice léxico (BM25) complementa para números de peça e parâmetros.
 3. **Atualização.** Quando um documento ganha revisão nova (`superseded_by`), o Memory mantém as duas, prioriza a mais nova e cita a revisão usada. Quando o catálogo ou as decisões mudam, o `catalog_sha256` do manifesto muda, e chunks cuja permissão caiu precisam ser removidos.
 4. **Citação.** A resposta do VORTEX Agent cita `publisher · doc_number rev · página`, reconstruída do chunk, e o caminho até o blob permite abrir a página original localmente.
-5. **Multimodal.** `figures-*.jsonl` aponta página e legenda dos esquemáticos. A renderização das páginas para o VORTEX Vision fica para quando houver um rasterizador aprovado.
+5. **Multimodal.** `figures-*.jsonl` aponta página e legenda dos esquemáticos, e `renders/` traz a página rasterizada pelo poppler para o VORTEX Vision. Só documentos com `multimodal` permitido são renderizados.
 6. **Isolamento das avaliações.** Antes de indexar, os chunks passam pela mesma triagem de holdouts da Forge (hash, forma e E5), para que o Memory não vaze questões do ElectroBench.

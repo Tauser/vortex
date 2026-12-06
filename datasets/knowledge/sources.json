@@ -14,109 +14,15 @@
     "book"
    ],
    "adapter": {
-    "type": "seeds",
-    "seeds": [
-     {
-      "url": "https://www.ti.com/lit/pdf/slva477",
-      "kind": "application_note"
-     },
-     {
-      "url": "https://www.ti.com/lit/pdf/slva372",
-      "kind": "application_note"
-     },
-     {
-      "url": "https://www.ti.com/lit/pdf/slva057",
-      "kind": "application_note"
-     },
-     {
-      "url": "https://www.ti.com/lit/pdf/slva079",
-      "kind": "application_note"
-     },
-     {
-      "url": "https://www.ti.com/lit/pdf/sloa011",
-      "kind": "application_note"
-     },
-     {
-      "url": "https://www.ti.com/lit/pdf/sloa093",
-      "kind": "application_note"
-     },
-     {
-      "url": "https://www.ti.com/lit/pdf/slod006",
-      "kind": "book"
-     },
-     {
-      "url": "https://www.ti.com/lit/pdf/snva021",
-      "kind": "application_note"
-     },
-     {
-      "url": "https://www.ti.com/lit/pdf/snva559",
-      "kind": "application_note"
-     },
-     {
-      "url": "https://www.ti.com/lit/pdf/slua618",
-      "kind": "application_note"
-     },
-     {
-      "url": "https://www.ti.com/lit/pdf/spra953",
-      "kind": "application_note"
-     },
-     {
-      "url": "https://www.ti.com/lit/pdf/slla272",
-      "kind": "application_note"
-     },
-     {
-      "url": "https://www.ti.com/lit/pdf/slyt166",
-      "kind": "application_note"
-     },
-     {
-      "url": "https://www.ti.com/lit/pdf/sloa058",
-      "kind": "application_note"
-     },
-     {
-      "url": "https://www.ti.com/lit/pdf/slaa322",
-      "kind": "application_note"
-     },
-     {
-      "url": "https://www.ti.com/lit/pdf/sbaa042",
-      "kind": "application_note"
-     },
-     {
-      "url": "https://www.ti.com/lit/pdf/slva301",
-      "kind": "application_note"
-     },
-     {
-      "url": "https://www.ti.com/lit/pdf/snva558",
-      "kind": "application_note"
-     },
-     {
-      "url": "https://www.ti.com/lit/pdf/slua341",
-      "kind": "application_note"
-     },
-     {
-      "url": "https://www.ti.com/lit/pdf/slyt413",
-      "kind": "application_note"
-     },
-     {
-      "url": "https://www.ti.com/lit/pdf/slva959",
-      "kind": "application_note"
-     },
-     {
-      "url": "https://www.ti.com/lit/pdf/sboa092",
-      "kind": "application_note"
-     },
-     {
-      "url": "https://www.ti.com/lit/pdf/sdya009",
-      "kind": "application_note"
-     },
-     {
-      "url": "https://www.ti.com/lit/pdf/szza036",
-      "kind": "application_note"
-     },
-     {
-      "url": "https://www.ti.com/lit/pdf/tidu187",
-      "kind": "reference_design"
-     }
-    ]
+    "type": "sitemap",
+    "sitemaps": [
+     "https://www.ti.com/lit/pdf/sitemap-other-lits-standard.xml"
+    ],
+    "include": "/lit/pdf/(sbaa|sboa|scaa|slaa|slla|sloa|slua|slup|slva|slyt|snaa|snla|snoa|snva|spra|swra|szza|sdya|slyy)\\d{3}",
+    "kind": "application_note",
+    "sample": "hash",
+    "max_candidates": 2000,
+    "seeds_previous": "25 hand-picked literature numbers (pilot)"
    },
    "license": {
     "spdx": null,
@@ -130,7 +36,71 @@
    "rate": {
     "min_interval_s": 3
    },
-   "pilot_quota": 25,
+   "pilot_quota": 18,
+   "max_mb": 60
+  },
+  {
+   "id": "ti-reference-designs",
+   "publisher": "Texas Instruments",
+   "homepage": "https://www.ti.com",
+   "kinds": [
+    "reference_design"
+   ],
+   "adapter": {
+    "type": "sitemap",
+    "sitemaps": [
+     "https://www.ti.com/lit/pdf/sitemap-other-lits-standard.xml"
+    ],
+    "include": "/lit/pdf/tidu[a-z0-9]{3,5}$",
+    "kind": "reference_design",
+    "sample": "hash",
+    "max_candidates": 1000
+   },
+   "license": {
+    "spdx": null,
+    "verified": false,
+    "notes": "Documents carry TI's IMPORTANT NOTICE: use limited to developing applications with TI products; other reproduction and display prohibited."
+   },
+   "terms": {
+    "url": "https://www.ti.com/legal/terms-conditions/terms-of-use.html",
+    "summary": "Vendor website terms; training and redistribution rights are not granted by publication."
+   },
+   "rate": {
+    "min_interval_s": 3
+   },
+   "pilot_quota": 6,
+   "max_mb": 60
+  },
+  {
+   "id": "ti-datasheets",
+   "publisher": "Texas Instruments",
+   "homepage": "https://www.ti.com",
+   "kinds": [
+    "datasheet"
+   ],
+   "adapter": {
+    "type": "sitemap",
+    "sitemaps": [
+     "https://www.ti.com/lit/gpn/sitemap-datasheets-standard.xml"
+    ],
+    "include": "/lit/gpn/[A-Za-z0-9-]+$",
+    "kind": "datasheet",
+    "sample": "hash",
+    "max_candidates": 1000
+   },
+   "license": {
+    "spdx": null,
+    "verified": false,
+    "notes": "Documents carry TI's IMPORTANT NOTICE: use limited to developing applications with TI products; other reproduction and display prohibited."
+   },
+   "terms": {
+    "url": "https://www.ti.com/legal/terms-conditions/terms-of-use.html",
+    "summary": "Vendor website terms; training and redistribution rights are not granted by publication."
+   },
+   "rate": {
+    "min_interval_s": 3
+   },
+   "pilot_quota": 8,
    "max_mb": 60
   },
   {
@@ -199,7 +169,7 @@
    "rate": {
     "min_interval_s": 10
    },
-   "pilot_quota": 10,
+   "pilot_quota": 1,
    "max_mb": 60
   },
   {
@@ -213,11 +183,15 @@
    "adapter": {
     "type": "sitemap",
     "sitemaps": [
-     "https://www.onsemi.com/sitemap_com_documents_1.xml"
+     "https://www.onsemi.com/sitemap_com_documents_1.xml",
+     "https://www.onsemi.com/sitemap_com_documents_2.xml",
+     "https://www.onsemi.com/sitemap_com_documents_3.xml",
+     "https://www.onsemi.com/sitemap_com_documents_4.xml"
     ],
     "include": "/download/application-notes/pdf/an[d]?-?\\d+\\.pdf$",
     "kind": "application_note",
-    "max_candidates": 300
+    "max_candidates": 1500,
+    "sample": "hash"
    },
    "license": {
     "spdx": null,
@@ -231,7 +205,7 @@
    "rate": {
     "min_interval_s": 10
    },
-   "pilot_quota": 15,
+   "pilot_quota": 12,
    "max_mb": 60
   },
   {
@@ -251,7 +225,8 @@
     ],
     "include": "/docs/en/(application-note|data-sheet|user-guide|reference-manual)/[^/]+\\.pdf$",
     "kind": "application_note",
-    "max_candidates": 300
+    "max_candidates": 1500,
+    "sample": "hash"
    },
    "license": {
     "spdx": null,
@@ -293,7 +268,7 @@
    "rate": {
     "min_interval_s": 3
    },
-   "pilot_quota": 4,
+   "pilot_quota": 1,
    "max_mb": 250,
    "robots": {
     "rfc9309_hosts": [
@@ -310,16 +285,36 @@
     "course_material"
    ],
    "adapter": {
-    "type": "links",
-    "pages": [
-     "https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/pages/lecture-notes/",
-     "https://ocw.mit.edu/courses/6-012-microelectronic-devices-and-circuits-fall-2009/pages/lecture-notes/"
+    "type": "sitemap",
+    "sitemaps": [
+     "https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/sitemap.xml",
+     "https://ocw.mit.edu/courses/6-003-signals-and-systems-fall-2011/sitemap.xml",
+     "https://ocw.mit.edu/courses/6-007-electromagnetic-energy-from-motors-to-lasers-spring-2011/sitemap.xml",
+     "https://ocw.mit.edu/courses/6-012-microelectronic-devices-and-circuits-fall-2009/sitemap.xml",
+     "https://ocw.mit.edu/courses/6-013-electromagnetics-and-applications-spring-2009/sitemap.xml",
+     "https://ocw.mit.edu/courses/6-061-introduction-to-electric-power-systems-spring-2011/sitemap.xml",
+     "https://ocw.mit.edu/courses/6-071j-introduction-to-electronics-signals-and-measurement-spring-2006/sitemap.xml",
+     "https://ocw.mit.edu/courses/6-101-introductory-analog-electronics-laboratory-spring-2007/sitemap.xml",
+     "https://ocw.mit.edu/courses/6-111-introductory-digital-systems-laboratory-spring-2006/sitemap.xml",
+     "https://ocw.mit.edu/courses/6-301-solid-state-circuits-fall-2010/sitemap.xml",
+     "https://ocw.mit.edu/courses/6-302-feedback-systems-spring-2007/sitemap.xml",
+     "https://ocw.mit.edu/courses/6-331-advanced-circuit-techniques-spring-2002/sitemap.xml",
+     "https://ocw.mit.edu/courses/6-334-power-electronics-spring-2007/sitemap.xml",
+     "https://ocw.mit.edu/courses/6-374-analysis-and-design-of-digital-integrated-circuits-fall-2003/sitemap.xml",
+     "https://ocw.mit.edu/courses/6-630-electromagnetics-fall-2006/sitemap.xml",
+     "https://ocw.mit.edu/courses/6-641-electromagnetic-fields-forces-and-motion-spring-2009/sitemap.xml",
+     "https://ocw.mit.edu/courses/6-661-receivers-antennas-and-signals-spring-2003/sitemap.xml",
+     "https://ocw.mit.edu/courses/6-701-introduction-to-nanoelectronics-spring-2010/sitemap.xml",
+     "https://ocw.mit.edu/courses/6-720j-integrated-microelectronic-devices-spring-2007/sitemap.xml",
+     "https://ocw.mit.edu/courses/6-776-high-speed-communication-circuits-spring-2005/sitemap.xml",
+     "https://ocw.mit.edu/courses/6-622-power-electronics-spring-2023/sitemap.xml"
     ],
-    "include": "/resources/[^/]+/$",
+    "include": "/resources/[^/]*(lec|note|chapter|ch\\d|_l\\d|handout|reading|tutorial|lab|recitation)[^/]*/$",
     "resolve": "\\.pdf$",
+    "landing_license": "(?i)creativecommons\\.org/licenses/by-nc-sa/4\\.0|Creative Commons",
     "kind": "course_material",
-    "max_candidates": 60,
-    "landing_license": "(?i)creativecommons\\.org/licenses/by-nc-sa/4\\.0|Creative Commons"
+    "sample": "hash",
+    "max_candidates": 450
    },
    "license": {
     "spdx": "CC-BY-NC-SA-4.0",
@@ -334,7 +329,7 @@
    "rate": {
     "min_interval_s": 3
    },
-   "pilot_quota": 12,
+   "pilot_quota": 22,
    "max_mb": 60
   },
   {
@@ -399,7 +394,7 @@
    "rate": {
     "min_interval_s": 3
    },
-   "pilot_quota": 9,
+   "pilot_quota": 1,
    "max_mb": 30
   },
   {
@@ -417,7 +412,8 @@
     ],
     "include": "^https://www\\.altium\\.com/documentation/altium-designer/[a-z0-9-]+$",
     "kind": "eda_documentation",
-    "max_candidates": 200
+    "max_candidates": 400,
+    "sample": "hash"
    },
    "license": {
     "spdx": null,
@@ -431,7 +427,7 @@
    "rate": {
     "min_interval_s": 5
    },
-   "pilot_quota": 10,
+   "pilot_quota": 8,
    "max_mb": 20
   },
   {
@@ -466,7 +462,7 @@
    "rate": {
     "min_interval_s": 10
    },
-   "pilot_quota": 2,
+   "pilot_quota": 0,
    "max_mb": 60
   },
   {
@@ -500,7 +496,7 @@
    "rate": {
     "min_interval_s": 10
    },
-   "pilot_quota": 2,
+   "pilot_quota": 0,
    "max_mb": 60
   },
   {
@@ -535,7 +531,7 @@
    "rate": {
     "min_interval_s": 10
    },
-   "pilot_quota": 2,
+   "pilot_quota": 0,
    "max_mb": 60
   },
   {

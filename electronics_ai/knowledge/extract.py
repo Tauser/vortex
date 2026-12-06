@@ -7,13 +7,16 @@ cite "document sha256 + version + page" for any fact.
 from __future__ import annotations
 
 import html
+import os
 import re
+import subprocess
+import tempfile
 import unicodedata
 from html.parser import HTMLParser
 
-from . import pdf
+from . import pdf, poppler
 
-EXTRACTOR_VERSION = "vortex-knowledge-extract-1"
+EXTRACTOR_VERSION = "vortex-knowledge-extract-2"
 
 CAPTION = re.compile(r"^\s*(Figure|Fig\.|Figura|Table|Tabela|Tab\.)\s*([A-Z]?\d+(?:[-.]\d+)*)\s*[.:\-–—]?\s*(.{0,160})", re.I)
 SCHEMATIC = re.compile(r"(?i)schematic|esquem[aá]tic|circuit|application\s+(?:circuit|diagram)|typical\s+application|"
@@ -181,6 +184,91 @@ def extract_pdf(data: bytes, max_pages=2000):
             "errors": {"pages_failed": errors, "unmapped_glyphs": unmapped}}
 
 
+def join_words(words):
+    """Join poppler words; glue touching words and mark smaller, touching words as subscripts (V_IN)."""
+    out = ""
+    for i, w in enumerate(words):
+        if i:
+            prev = words[i - 1]
+            gap, h, ph = w[0] - prev[2], w[3] - w[1], prev[3] - prev[1]
+            if gap < 0.8 and h < 0.85 * ph and w[3] > prev[3] - 0.15 * ph:
+                out += "_"
+            elif gap >= 0.8 or not (prev[4][-1:].isalnum() and w[4][:1].isalnum()):
+                out += " " if gap >= 0.8 else ""
+        out += w[4]
+    return out
+
+
+def block_formulas(blocks, page):
+    """A numbered equation whose numerator/denominator sit on separate lines is kept as one formula."""
+    out = []
+    for texts in [[join_words(line) for block in blocks for line in block]]:  # page reading order
+        for i, text in enumerate(texts):
+            if not EQ_NUMBER.search(text):
+                continue
+            start = i
+            while start > 0 and i - start < 5 and (len(texts[start - 1]) <= 40 or "=" in texts[start - 1]):
+                start -= 1
+                if "=" in texts[start]:
+                    break  # the line with "=" opens the equation
+            if start < i and any(MATHY.search(t) for t in texts[start:i + 1]):
+                out.append({"page": page, "text": " ⏎ ".join(texts[start:i + 1])[:300], "numbered": True,
+                            "lines": i + 1 - start})
+    return out
+
+
+class _PLine:
+    """A poppler text line, shaped like ``Line`` for the caption and formula detectors."""
+    __slots__ = ("words",)
+
+    def __init__(self, words):
+        self.words = words
+
+    def text(self, sep=" "):
+        return join_words(self.words)
+
+
+def extract_pdf_poppler(data: bytes, max_pages=2000):
+    with tempfile.NamedTemporaryFile(suffix=".pdf") as handle:
+        handle.write(data)
+        handle.flush()
+        path = handle.name
+        meta = poppler.info(path)
+        try:
+            raster = poppler.images(path)
+        except (RuntimeError, subprocess.TimeoutExpired):
+            raster = {}
+        out_pages, tables, formulas, figures, table_captions = [], [], [], [], []
+        for number, width, height, blocks in poppler.bbox_pages(path, 1, min(max_pages, int(meta.get("Pages", max_pages) or max_pages))):
+            text = "\n".join("\n".join(join_words(line) for line in block) for block in blocks)
+            plines = [_PLine(line) for block in blocks for line in block]
+            spans = [pdf.Span(w[0], height - w[3], w[2], max(1.0, w[3] - w[1]), w[4], "") for line in
+                     (l for block in blocks for l in block) for w in line]
+            figs, tcaps = captions_of(plines, number)
+            figures += figs
+            table_captions += tcaps
+            tables += tables_of(lines_of(spans), number)
+            stacked = block_formulas(blocks, number)
+            numbered = {f["text"].split(" ⏎ ")[-1] for f in stacked}
+            formulas += stacked + [f for f in formulas_of(plines, number) if f["text"] not in numbered]
+            big = [im for im in raster.get(number, []) if im[0] * im[1] >= 10000 and im[2] != "smask"]
+            out_pages.append({"page": number, "text": normalize(text), "chars": len(text), "images": len(big),
+                              "vector_paths": 0, "lines": len(plines)})
+    outline, info = [], {k: meta[k] for k in ("Title", "Author", "Subject", "Keywords", "Creator", "Producer",
+                                               "CreationDate", "ModDate") if meta.get(k)}
+    try:
+        doc = pdf.Document(data)
+        outline = doc.outline()
+    except (pdf.PDFError, RecursionError, ValueError, TypeError, KeyError, IndexError, AttributeError):
+        pass
+    replacement = sum(p["text"].count("\ufffd") for p in out_pages)
+    return {"format": "pdf", "extractor": EXTRACTOR_VERSION, "backend": poppler.version(), "info": info,
+            "page_count": int(meta.get("Pages") or len(out_pages)), "pages": out_pages, "tables": tables,
+            "table_captions": table_captions, "formulas": formulas, "figures": figures, "outline": outline,
+            "encrypted": meta.get("Encrypted", "no").startswith("yes"),
+            "errors": {"pages_failed": 0, "unmapped_glyphs": replacement}}
+
+
 # ---------------------------------------------------------------- HTML
 
 class _HTML(HTMLParser):
@@ -286,7 +374,16 @@ def extract_html(data: bytes, encoding=None):
 
 def extract(data: bytes, content_type: str):
     if data[:5] == b"%PDF-" or "pdf" in (content_type or ""):
-        return extract_pdf(data)
+        if poppler.available() and os.environ.get("VORTEX_PDF_BACKEND", "poppler") == "poppler":
+            try:
+                return extract_pdf_poppler(data)
+            except (RuntimeError, subprocess.TimeoutExpired, OSError) as error:
+                result = extract_pdf(data)  # pure-Python fallback, recorded in the result
+                result["backend_fallback"] = f"{type(error).__name__}: {str(error)[:200]}"
+                return result
+        result = extract_pdf(data)
+        result["backend"] = "vortex-pure-python"
+        return result
     if "html" in (content_type or "") or data.lstrip()[:1] == b"<":
         charset = re.search(r"charset=([\w-]+)", content_type or "")
         return extract_html(data, charset.group(1) if charset else None)

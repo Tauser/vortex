@@ -7,6 +7,7 @@ publisher-declared license of an OpenStax book.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import xml.etree.ElementTree as ET
@@ -15,7 +16,6 @@ from urllib.parse import urljoin, urlsplit
 
 from .fetch import Disallowed
 
-SM = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
 
 
 class _Links(HTMLParser):
@@ -58,11 +58,32 @@ def seeds(source, client, log):
         yield {"url": entry["url"], "hint": entry.get("kind"), "meta": {k: v for k, v in entry.items() if k != "url"}}
 
 
+def finalize(url, extra, source, client, log):
+    """Resolve a landing page to its document (optional) and attach landing title and license evidence."""
+    adapter = source["adapter"]
+    meta = dict(extra)
+    target, landing = (url, None)
+    if adapter.get("resolve"):
+        target, landing = resolve(url, adapter["resolve"], client)
+        if not target:
+            log({"event": "discover-unresolved", "source": source["id"], "url": url})
+            return None
+        meta["landing"] = url
+        title = re.search(r"(?is)<title[^>]*>(.*?)</title>", landing or "")
+        if title:
+            meta["landing_title"] = " ".join(title.group(1).split())[:200]
+        if adapter.get("landing_license"):
+            hit = re.search(adapter["landing_license"], landing or "")
+            if hit:  # the license statement lives on the publisher's landing page, not inside the file
+                meta["license_evidence"] = {"url": url, "match": landing[max(0, hit.start() - 80):hit.end() + 80]}
+    return {"url": target, "hint": adapter.get("kind"), "meta": meta}
+
+
 def sitemap(source, client, log):
     adapter = source["adapter"]
-    queue, seen, found = list(adapter["sitemaps"]), set(), 0
+    queue, seen, found, pool = list(adapter["sitemaps"]), set(), 0, []
     limit = adapter.get("max_candidates", 500)
-    while queue and found < limit:
+    while queue and (adapter.get("sample") or len(pool) < limit):
         url = queue.pop(0)
         if url in seen or len(seen) > adapter.get("max_sitemaps", 40):
             continue
@@ -79,17 +100,27 @@ def sitemap(source, client, log):
             root = ET.fromstring(response["body"])
         except ET.ParseError:
             continue
-        for node in root.iter(f"{SM}sitemap"):
-            loc = node.findtext(f"{SM}loc")
+        tag = lambda n: n.tag.rsplit("}", 1)[-1]  # some publishers (TI) omit the sitemap namespace
+        loc_of = lambda n: next((c.text for c in n if tag(c) == "loc"), None)
+        for node in (n for n in root.iter() if tag(n) == "sitemap"):
+            loc = loc_of(node)
             if loc and re.search(adapter.get("follow", "."), loc):
                 queue.append(loc.strip())
-        for node in root.iter(f"{SM}url"):
-            loc = (node.findtext(f"{SM}loc") or "").strip()
+        for node in (n for n in root.iter() if tag(n) == "url"):
+            loc = (loc_of(node) or "").strip()
             if loc and matches(loc, adapter):
-                found += 1
-                yield {"url": loc, "hint": adapter.get("kind"), "meta": {"lastmod": node.findtext(f"{SM}lastmod")}}
-                if found >= limit:
+                pool.append((loc, next((c.text for c in node if tag(c) == "lastmod"), None)))
+                if not adapter.get("sample") and len(pool) >= limit:
                     break
+    if adapter.get("sample") == "hash":  # deterministic, unbiased subset instead of the first N alphabetically
+        pool.sort(key=lambda item: hashlib.sha256(f"{source['id']}:{item[0]}".encode()).hexdigest())
+    for loc, lastmod in pool:
+        if found >= limit:
+            break
+        item = finalize(loc, {"lastmod": lastmod}, source, client, log)
+        if item:
+            found += 1
+            yield item
 
 
 def link_pages(source, client, log):
@@ -111,20 +142,11 @@ def link_pages(source, client, log):
             if adapter.get("same_host", True) and urlsplit(url).netloc != urlsplit(index).netloc:
                 continue
             seen.add(url)
-            target, landing = resolve(url, adapter["resolve"], client) if adapter.get("resolve") else (url, html)
-            if not target:
-                log({"event": "discover-unresolved", "source": source["id"], "url": url})
+            item = finalize(url, {"anchor": text, "index": index}, source, client, log)
+            if not item:
                 continue
-            meta = {"anchor": text, "index": index, "landing": url}
-            title = re.search(r"(?is)<title[^>]*>(.*?)</title>", landing or "") if adapter.get("resolve") else None
-            if title:
-                meta["landing_title"] = " ".join(title.group(1).split())[:200]
-            if adapter.get("landing_license"):
-                hit = re.search(adapter["landing_license"], landing or "")
-                if hit:  # the license statement lives on the publisher's landing page, not inside the file
-                    meta["license_evidence"] = {"url": url, "match": landing[max(0, hit.start() - 80):hit.end() + 80]}
             found += 1
-            yield {"url": target, "hint": adapter.get("kind"), "meta": meta}
+            yield item
             if found >= adapter.get("max_candidates", 200):
                 return
 

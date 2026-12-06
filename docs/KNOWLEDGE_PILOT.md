@@ -1,4 +1,4 @@
-# VORTEX Knowledge Pipeline · piloto de 100 documentos
+# VORTEX Knowledge Pipeline · piloto de 100 e expansão para 1.000 documentos
 
 Execução local no WSL2 em 6 de dezembro de 2026, em processo independente (`setsid`/`nohup`), só em CPU, com 6 processos de extração e uma thread por host. Os dados ficam em `runs/knowledge-pilot`, fora do Git. O comando e a arquitetura estão em [KNOWLEDGE_PIPELINE.md](KNOWLEDGE_PIPELINE.md).
 
@@ -78,11 +78,66 @@ A primeira execução (preservada em `runs/knowledge-pilot-r1`) expôs problemas
 - Uma segunda execução de `run` sobre a mesma pasta não faz nenhuma requisição de documento: tudo já está no checkpoint. Isso é coberto por `tests/test_knowledge.py`.
 - `events.jsonl` guarda 1.424 eventos (descoberta, download, robots, extração, duplicatas, estágios).
 
+## Extração profissional com poppler
+
+O piloto foi reprocessado (`--reextract`, sem rede) com o backend poppler 22.02 portátil, autorizado em 6/12/2026, para comparar com o leitor próprio. Os relatórios ficam em `runs/knowledge-pilot/report-purepython.json` e `report-poppler-100.json`.
+
+| Indicador (91 documentos) | Python puro | Poppler |
+| --- | ---: | ---: |
+| Tempo de CPU de extração | 103,1 s | 43,8 s |
+| Maior documento | 20,7 s | 6,8 s |
+| Tabelas | 1.175 | 1.468 |
+| Fórmulas | 3.618 | 3.853 |
+| Figuras com legenda e página | 3.641 | 3.864 |
+| Documentos com mais de 0,5 % de glifos sem Unicode | 6 | 0 |
+
+O roteamento não mudou (RAG 24, CPT 10, SFT 10, quarentena 67). A ordem de leitura do poppler junta as equações empilhadas numeradas. Na SLVA477, por exemplo, sai `I_MAXOUT = I_LIM(min) - ⏎ ΔI_L ⏎ 2 ⏎ (3)`, e os subscritos são reconstruídos pelas caixas de palavras. O leitor próprio continua como fallback.
+
+## Expansão para 1.000 documentos
+
+Mesma pasta, seleção cumulativa, 8 processos de extração. A execução foi independente da sessão, com log em `runs/knowledge-1000b.log` e relatório em `runs/knowledge-pilot/report-1000.json`.
+
+```sh
+.venv/bin/python -m electronics_ai.knowledge.pipeline runs/knowledge-pilot discover --refresh
+.venv/bin/python -m electronics_ai.knowledge.pipeline runs/knowledge-pilot run --limit 1000 --workers 8
+```
+
+| Indicador | Valor |
+| --- | ---: |
+| Candidatos descobertos | 6.466 |
+| Selecionados / baixados | 1.000 / 989 (1,2 GB) |
+| Bloqueados por robots.txt / rejeitados / conteúdo duplicado | 6 / 3 / 2 |
+| Páginas / caracteres | 29.548 / 52,8 milhões |
+| CPU de extração | 291 s no total, 8,4 s no maior documento |
+| Tempo de relógio | 38 min, limitado pelos intervalos por host |
+| Erros de download ou extração | 0 |
+
+A TI passou a ser descoberta pelos sitemaps oficiais de literatura e datasheets. Eles não declaram o namespace XML, o que exigiu ajustar o parser. A amostragem por hash evita pegar só os primeiros documentos em ordem alfabética.
+
+| Fonte | Documentos | Coleções |
+| --- | ---: | --- |
+| MIT OCW (21 cursos de EE) | 246 | 228 RAG, 3 quarentena, 15 duplicatas |
+| TI application notes | 203 | quarentena |
+| onsemi | 146 | quarentena |
+| NXP | 125 | quarentena |
+| TI datasheets | 104 | quarentena |
+| TI reference designs | 85 | quarentena |
+| Altium | 58 | quarentena |
+| Espressif | 10 | quarentena |
+| KiCad docs | 9 | RAG, CPT, SFT |
+| OpenStax | 3 | RAG (1 também CPT e SFT) |
+
+Tipos: 419 application notes, 245 materiais de curso, 127 datasheets, 89 reference designs, 67 documentações de EDA, 27 manuais e 15 livros. Domínios: analógica 227, potência 161, embarcados 150, fundamentos 86, passivos e magnéticos 83, EDA 54, layout 47, interfaces 35, motores 31, RF 29, térmica 19, conversão de dados 17, sensores 16, EMC 14 e 20 não classificados.
+
+Coleções exportadas: RAG 240 documentos e 6.073 chunks; CPT 10; SFT 10 (728 unidades); multimodal 0; quarentena 732. Motivos da quarentena: licença (729 sem `store` permitido), 17 duplicatas e 11 por qualidade (22 com `needs-ocr` e 20 com `too-little-text`, sobretudo slides escaneados do OCW).
+
+O acervo cresceu 11 vezes, mas a parte utilizável para treino não mudou: CPT e SFT dependem de licenças abertas que permitam essas finalidades, e o OCW (CC BY-NC-SA) libera só RAG. Os 729 documentos de fabricantes estão baixados, extraídos e prontos. Para liberá-los, basta registrar decisões em `decisions.json` e rodar `route`/`export`, sem baixar nada de novo.
+
 ## Limitações
 
-- **Leitor de PDF próprio.** Cobre o que apareceu no piloto (Flate, object streams, ToUnicode, CID, Form XObjects), mas não faz OCR, não renderiza páginas nem extrai imagens, e não suporta AES-256 revisão 6. Seis documentos têm mais de 0,5 % de glifos sem mapeamento Unicode. Fórmulas em linhas separadas (frações empilhadas) saem quebradas. Instalar um poppler-utils portátil ou o PyMuPDF melhoraria a fidelidade. A instalação foi bloqueada pelo controle de permissões desta sessão e depende de autorização.
+- **Sem OCR.** O poppler resolve texto, imagens e renderização, mas 22 documentos escaneados (`needs-ocr`) ficam em quarentena. O OCR (Tesseract portátil) exigiria uma nova autorização.
 - **Tabelas por alinhamento de texto.** Detecta tabelas de parâmetros e pinagem, mas células com várias linhas viram linhas separadas.
-- **Multimodal vazio.** Nenhuma fonte tem multimodal liberado, e as figuras são só referências (página e legenda). Ainda não há imagem extraída.
+- **Multimodal vazio.** A renderização das páginas com esquemáticos já funciona, mas nenhuma fonte tem multimodal liberado.
 - **Fontes pendentes.** ADI e ST (robots.txt sem resposta desta rede), Infineon e Murata (sem sitemap nem índice estático) e modelos SPICE (licença por modelo) estão catalogados como `disabled` com o motivo. Microchip, Nexperia e Würth proíbem robôs no robots.txt.
-- **Seleção de TI por lista de literatura.** A TI não publica sitemap de documentos. Dois números da lista não existem e foram registrados como 404.
-- **Volume de fabricantes em quarentena.** Ampliar para 1.000 ou 10.000 documentos antes de decidir as licenças aumenta sobretudo a quarentena. A expansão é tecnicamente pronta (`--limit 1000`), mas o ganho para RAG, CPT e SFT depende de `decisions.json`.
+- **Idioma.** 12 documentos foram marcados como polonês e 24 como desconhecido. A maioria são slides e tabelas com pouco texto corrido, e a detecção por palavras funcionais é frágil nesses casos.
+- **Volume de fabricantes em quarentena.** A escala de 10.000 é tecnicamente pronta (`--limit 10000`, cerca de 6 h a 7 h pelos intervalos por host), mas sem decisões de licença ela aumentaria sobretudo a quarentena.

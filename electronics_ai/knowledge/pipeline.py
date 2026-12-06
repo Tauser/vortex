@@ -23,6 +23,7 @@ import fcntl
 import hashlib
 import json
 import re
+import subprocess
 import sys
 import threading
 import time
@@ -32,12 +33,13 @@ from multiprocessing import get_context
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from . import analyze, catalog
+from . import analyze, catalog, poppler
 from .store import Store
 
 PIPELINE_VERSION = "vortex-knowledge-pipeline-1"
 COLLECTIONS = ("rag", "cpt", "sft", "multimodal", "quarantine")
 CHUNK_CHARS = 1600
+RENDERS_PER_DOC = 8
 
 
 # ---------------------------------------------------------------- discover / select
@@ -66,7 +68,7 @@ def stage_discover(store, sources, client, refresh=False):
         print(f"discover {source['id']}: {count} new candidates", flush=True)
 
 
-def stage_select(store, sources, limit, per_source=None):
+def stage_select(store, sources, limit, per_source=None, max_share=0.3):
     """Diversified, cumulative selection: round-robin over sources, then over kinds inside a source."""
     already = store.db.execute("SELECT COUNT(*) FROM urls WHERE selected=1").fetchone()[0]
     want = max(0, limit - already)
@@ -95,6 +97,19 @@ def stage_select(store, sources, limit, per_source=None):
         for sid in sorted(pools):
             if pools[sid] and len(chosen) < want:
                 chosen.append(pools[sid].pop(0))
+    # fill: quotas are shares, not hard caps; leftovers go round-robin, no source above max_share of the target
+    counts = Counter(sid for sid, in store.db.execute("SELECT source FROM urls WHERE selected=1"))
+    picked = set(chosen)
+    for url in chosen:
+        counts[store.db.execute("SELECT source FROM urls WHERE url=?", (url,)).fetchone()[0]] += 1
+    rest = {s["id"]: [u for (u,) in store.db.execute("SELECT url FROM urls WHERE source=? AND selected=0 ORDER BY "
+                                                     "discovered,url", (s["id"],)) if u not in picked] for s in sources}
+    cap = max(1, int(max_share * limit))
+    while len(chosen) < want and any(rest[s] and counts[s] < cap for s in rest):
+        for sid in sorted(rest):
+            if rest[sid] and counts[sid] < cap and len(chosen) < want:
+                chosen.append(rest[sid].pop(0))
+                counts[sid] += 1
     with store.db:
         store.db.executemany("UPDATE urls SET selected=1 WHERE url=?", [(u,) for u in chosen])
     store.log({"event": "selected", "count": len(chosen), "target": limit})
@@ -490,8 +505,22 @@ def stage_export(store, sources, catalog_digest):
             for table in result["tables"]:
                 sft_units.write({**anchor, "type": "table", **table})
         if "multimodal" in chosen:
+            rendered = {}
             for figure in result["figures"]:
-                mm_refs.write({**anchor, **figure})
+                record = {**anchor, **figure}
+                page = figure.get("page")
+                if poppler.available() and page and figure.get("kind") in ("schematic", "block-diagram") \
+                        and (page in rendered or len(rendered) < RENDERS_PER_DOC):
+                    if page not in rendered:
+                        target = out / "multimodal" / "renders" / f"{digest[:16]}-p{page:04d}.png"
+                        target.parent.mkdir(parents=True, exist_ok=True)
+                        try:
+                            poppler.render_page(store.blob_path(digest), page, target)
+                            rendered[page] = str(target.relative_to(out))
+                        except (RuntimeError, OSError, subprocess.TimeoutExpired):
+                            rendered[page] = None
+                    record["render"] = rendered[page]
+                mm_refs.write(record)
         with store.db:
             store.db.execute("UPDATE documents SET status='exported' WHERE sha256=?", (digest,))
     totals = {name: w.total for name, w in writers.items()}
