@@ -368,6 +368,13 @@ class PipelineTests(unittest.TestCase):
                 calls = len(session.calls)
                 pipeline.main(argv)  # resumable: a second run fetches nothing again
                 self.assertEqual(len(session.calls), calls)
+                # a new license decision re-routes documents that were already exported
+                (tmp / "decisions.json").write_text(json.dumps({"decisions": [
+                    {"source": "open", "purpose": "cpt", "level": "denied", "decided_by": "owner", "rationale": "test"}]}))
+                for stage in ("route", "export", "report"):
+                    pipeline.main([argv[0], stage] + argv[2:])
+                report = json.loads((tmp / "run" / "report.json").read_text())
+                self.assertEqual(report["collections"], {"quarantine": 1, "rag": 1, "sft": 1})
 
 
 if __name__ == "__main__":

@@ -629,6 +629,11 @@ def main(argv=None):
     try:
         stages = ["discover", "select", "fetch", "extract", "dedup", "route", "export", "report"] \
             if args.stage == "run" else [args.stage]
+        if "route" in stages and store.meta("routed_catalog_sha256") != digest:
+            # catalog or license decisions changed: every routed document must be re-evaluated, not only new ones
+            with store.db:
+                store.db.execute("UPDATE documents SET status='routed' WHERE status='exported'")
+            store.log({"event": "reroute-all", "catalog_sha256": digest})
         for name in stages:
             if name == "discover":
                 stage_discover(store, sources, client, args.refresh)
@@ -642,6 +647,7 @@ def main(argv=None):
                 stage_dedup(store, data["sources"])
             elif name == "route":
                 stage_route(store, data["sources"], human)
+                store.meta("routed_catalog_sha256", digest)
             elif name == "export":
                 stage_export(store, data["sources"], digest)
             elif name == "report":

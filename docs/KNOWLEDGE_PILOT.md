@@ -170,6 +170,19 @@ Os PDFs de cronograma de curso (`ietti*`) e os esquemáticos avulsos (`apps/`) f
 
 O acervo tem 1.165 documentos e 58.808 páginas, e o relatório fica em `runs/knowledge-pilot/report-open.json`. A política ganhou a entrada `CC-BY-1.0`, equivalente às outras versões CC BY, e um teste garante que só CC BY e Apache liberam CPT e SFT, ao contrário de CC BY-SA e CC BY-NC-SA.
 
+### MIT OCW liberado para treinamento (uso pessoal)
+
+O OCW é CC BY-NC-SA 4.0, e a política padrão o limita a RAG. Com o uso pessoal declarado, o responsável liberou `cpt` e `sft` em `decisions.json`. A justificativa registrada diz que o modelo e os dados derivados não são distribuídos. Se isso mudar, o "compartilha igual" exige publicar as adaptações sob a mesma licença, e a decisão precisa ser revista.
+
+| Coleção | Antes | Agora |
+| --- | ---: | ---: |
+| CPT | 186 | **399** |
+| SFT | 186 documentos, 35.625 unidades | **399 documentos, 42.537 unidades** |
+
+Entraram 213 dos 228 documentos do OCW. Os outros 15 trazem "all rights reserved" no próprio arquivo (material de terceiros nas notas de aula) e continuam só no RAG, porque um aviso no documento só pode restringir.
+
+Essa decisão expôs um defeito: mudar o catálogo ou as decisões e rodar `route` não reavaliava documentos já exportados. Agora o pipeline guarda o hash do catálogo e das decisões usado no último roteamento (`routed_catalog_sha256`). Quando o hash muda, todos os documentos são reavaliados. O teste de ponta a ponta cobre esse caso.
+
 ## Limitações
 
 - **Sem OCR.** O poppler resolve texto, imagens e renderização, mas 22 documentos escaneados (`needs-ocr`) ficam em quarentena. O OCR (Tesseract portátil) exigiria uma nova autorização.

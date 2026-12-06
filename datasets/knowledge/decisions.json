@@ -129,6 +129,26 @@
    "date": "2026-12-06",
    "rationale": "VORTEX is for the owner's personal, non-commercial use; local storage and retrieval (RAG) only, no training or redistribution. Terms: 'printing or storing one copy of the Content for non-commercial personal use'.",
    "evidence": "https://www.onsemi.com/terms-of-use"
+  },
+  {
+   "source": "mit-ocw",
+   "version": null,
+   "purpose": "cpt",
+   "level": "allowed",
+   "decided_by": "project owner",
+   "date": "2026-12-06",
+   "rationale": "CC BY-NC-SA 4.0: VORTEX is for the owner's personal, non-commercial use. The model and any derived data are not distributed; if that changes, ShareAlike would require releasing adaptations under the same license and this decision must be revisited.",
+   "evidence": "https://ocw.mit.edu/pages/privacy-and-terms-of-use/"
+  },
+  {
+   "source": "mit-ocw",
+   "version": null,
+   "purpose": "sft",
+   "level": "allowed",
+   "decided_by": "project owner",
+   "date": "2026-12-06",
+   "rationale": "CC BY-NC-SA 4.0: VORTEX is for the owner's personal, non-commercial use. The model and any derived data are not distributed; if that changes, ShareAlike would require releasing adaptations under the same license and this decision must be revisited.",
+   "evidence": "https://ocw.mit.edu/pages/privacy-and-terms-of-use/"
   }
  ]
 }

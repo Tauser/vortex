@@ -56,3 +56,4 @@
 - Expansão para 1.000: 989 documentos, 29.548 páginas e zero erros. RAG cresceu para 240 documentos (6.073 chunks). Os 729 documentos de fabricantes aguardam decisão de licença.
 - Revisão de licenças: os termos da TI, da Altium e da Espressif proíbem scraping, e essas fontes foram pausadas (documentos mantidos em revisão). NXP e onsemi tiveram CPT, SFT, multimodal e redistribuição negados em `decisions.json`.
 - Fontes abertas: ModEL, *Lessons In Electric Circuits* e *Lessons In Industrial Instrumentation* (Kuphaldt, CC BY 4.0, 176 documentos). Com o uso pessoal declarado, NXP e onsemi entram no RAG, mas não no treinamento. Coleções: RAG 682 documentos (47.533 chunks), CPT 186, SFT 186 (35.625 unidades).
+- MIT OCW liberado para CPT e SFT por decisão de uso pessoal: CPT e SFT com 399 documentos (42.537 unidades de SFT). Mudanças no catálogo ou nas decisões agora reavaliam também os documentos já exportados.
