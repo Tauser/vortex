@@ -133,6 +133,20 @@ Coleções exportadas: RAG 240 documentos e 6.073 chunks; CPT 10; SFT 10 (728 un
 
 O acervo cresceu 11 vezes, mas a parte utilizável para treino não mudou: CPT e SFT dependem de licenças abertas que permitam essas finalidades, e o OCW (CC BY-NC-SA) libera só RAG. Os 729 documentos de fabricantes estão baixados, extraídos e prontos. Para liberá-los, basta registrar decisões em `decisions.json` e rodar `route`/`export`, sem baixar nada de novo.
 
+## Revisão de licenças dos fabricantes (6/12/2026)
+
+Os termos de uso dos sites foram lidos (URLs e trechos em `datasets/knowledge/sources.json`, campo `terms`), e as decisões do responsável pelo projeto foram registradas:
+
+| Fonte | O que os termos dizem | Decisão |
+| --- | --- | --- |
+| TI (3 fontes, 392 documentos) | Só uso pessoal ou não comercial, sem modificação; proíbe "data mining, robots, or similar data scraping" | Fontes pausadas (`adapter.type = disabled`, configuração anterior guardada em `previous`). Documentos mantidos em quarentena para análise jurídica |
+| Altium (58) | Proíbe cópia, espelhamento e "data scraping" sem consentimento | Pausada, documentos mantidos em revisão |
+| Espressif (10) | Proíbe "scraping the Services without our prior consent" e uso comercial | Pausada, documentos mantidos em revisão |
+| NXP (125) | Reprodução só para uso pessoal não comercial; os termos do servidor MCP proíbem usar a documentação "to train AI systems or models" | `cpt`, `sft`, `multimodal` e `redistribute` negados em `decisions.json`; `store` e `rag` em revisão |
+| onsemi (144) | Só uma cópia para uso pessoal não comercial | Idem NXP |
+
+O uso do VORTEX foi classificado como comercial ou incerto, por isso nada novo foi liberado: as coleções continuam com RAG 240, CPT 10, SFT 10 e quarentena 732. Na escala de 10.000, as fontes pausadas não recebem novas requisições. O robots.txt sozinho não basta para autorizar coleta, e os termos de cada nova fonte precisam ser lidos antes de ativá-la.
+
 ## Limitações
 
 - **Sem OCR.** O poppler resolve texto, imagens e renderização, mas 22 documentos escaneados (`needs-ocr`) ficam em quarentena. O OCR (Tesseract portátil) exigiria uma nova autorização.
@@ -140,4 +154,4 @@ O acervo cresceu 11 vezes, mas a parte utilizável para treino não mudou: CPT e
 - **Multimodal vazio.** A renderização das páginas com esquemáticos já funciona, mas nenhuma fonte tem multimodal liberado.
 - **Fontes pendentes.** ADI e ST (robots.txt sem resposta desta rede), Infineon e Murata (sem sitemap nem índice estático) e modelos SPICE (licença por modelo) estão catalogados como `disabled` com o motivo. Microchip, Nexperia e Würth proíbem robôs no robots.txt.
 - **Idioma.** 12 documentos foram marcados como polonês e 24 como desconhecido. A maioria são slides e tabelas com pouco texto corrido, e a detecção por palavras funcionais é frágil nesses casos.
-- **Volume de fabricantes em quarentena.** A escala de 10.000 é tecnicamente pronta (`--limit 10000`, cerca de 6 h a 7 h pelos intervalos por host), mas sem decisões de licença ela aumentaria sobretudo a quarentena.
+- **Escala de 10.000.** Tecnicamente pronta (`--limit 10000`), mas, com TI, Altium e Espressif pausadas e NXP e onsemi restritas, as fontes que de fato alimentam RAG, CPT e SFT são as abertas (OCW, OpenStax, KiCad). Ampliar exige novas fontes com licença aberta, como outros cursos e livros CC BY.

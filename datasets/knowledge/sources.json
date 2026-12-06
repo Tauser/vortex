@@ -14,15 +14,19 @@
     "book"
    ],
    "adapter": {
-    "type": "sitemap",
-    "sitemaps": [
-     "https://www.ti.com/lit/pdf/sitemap-other-lits-standard.xml"
-    ],
-    "include": "/lit/pdf/(sbaa|sboa|scaa|slaa|slla|sloa|slua|slup|slva|slyt|snaa|snla|snoa|snva|spra|swra|szza|sdya|slyy)\\d{3}",
-    "kind": "application_note",
-    "sample": "hash",
-    "max_candidates": 2000,
-    "seeds_previous": "25 hand-picked literature numbers (pilot)"
+    "type": "disabled",
+    "reason": "Paused 2026-12-06 by the project owner: the publisher's terms of use prohibit scraping/robots. Documents already fetched stay in quarantine under review; no further acquisition.",
+    "previous": {
+     "type": "sitemap",
+     "sitemaps": [
+      "https://www.ti.com/lit/pdf/sitemap-other-lits-standard.xml"
+     ],
+     "include": "/lit/pdf/(sbaa|sboa|scaa|slaa|slla|sloa|slua|slup|slva|slyt|snaa|snla|snoa|snva|spra|swra|szza|sdya|slyy)\\d{3}",
+     "kind": "application_note",
+     "sample": "hash",
+     "max_candidates": 2000,
+     "seeds_previous": "25 hand-picked literature numbers (pilot)"
+    }
    },
    "license": {
     "spdx": null,
@@ -31,7 +35,7 @@
    },
    "terms": {
     "url": "https://www.ti.com/legal/terms-conditions/terms-of-use.html",
-    "summary": "Vendor website terms; training and redistribution rights are not granted by publication."
+    "summary": "Terms effective 2025-03-27: permission only 'solely for non-commercial or personal use' without modification; prohibits 'data mining, robots, or similar data scraping or extraction methods'. Reviewed 2026-12-06."
    },
    "rate": {
     "min_interval_s": 3
@@ -47,14 +51,18 @@
     "reference_design"
    ],
    "adapter": {
-    "type": "sitemap",
-    "sitemaps": [
-     "https://www.ti.com/lit/pdf/sitemap-other-lits-standard.xml"
-    ],
-    "include": "/lit/pdf/tidu[a-z0-9]{3,5}$",
-    "kind": "reference_design",
-    "sample": "hash",
-    "max_candidates": 1000
+    "type": "disabled",
+    "reason": "Paused 2026-12-06 by the project owner: the publisher's terms of use prohibit scraping/robots. Documents already fetched stay in quarantine under review; no further acquisition.",
+    "previous": {
+     "type": "sitemap",
+     "sitemaps": [
+      "https://www.ti.com/lit/pdf/sitemap-other-lits-standard.xml"
+     ],
+     "include": "/lit/pdf/tidu[a-z0-9]{3,5}$",
+     "kind": "reference_design",
+     "sample": "hash",
+     "max_candidates": 1000
+    }
    },
    "license": {
     "spdx": null,
@@ -63,7 +71,7 @@
    },
    "terms": {
     "url": "https://www.ti.com/legal/terms-conditions/terms-of-use.html",
-    "summary": "Vendor website terms; training and redistribution rights are not granted by publication."
+    "summary": "Terms effective 2025-03-27: permission only 'solely for non-commercial or personal use' without modification; prohibits 'data mining, robots, or similar data scraping or extraction methods'. Reviewed 2026-12-06."
    },
    "rate": {
     "min_interval_s": 3
@@ -79,14 +87,18 @@
     "datasheet"
    ],
    "adapter": {
-    "type": "sitemap",
-    "sitemaps": [
-     "https://www.ti.com/lit/gpn/sitemap-datasheets-standard.xml"
-    ],
-    "include": "/lit/gpn/[A-Za-z0-9-]+$",
-    "kind": "datasheet",
-    "sample": "hash",
-    "max_candidates": 1000
+    "type": "disabled",
+    "reason": "Paused 2026-12-06 by the project owner: the publisher's terms of use prohibit scraping/robots. Documents already fetched stay in quarantine under review; no further acquisition.",
+    "previous": {
+     "type": "sitemap",
+     "sitemaps": [
+      "https://www.ti.com/lit/gpn/sitemap-datasheets-standard.xml"
+     ],
+     "include": "/lit/gpn/[A-Za-z0-9-]+$",
+     "kind": "datasheet",
+     "sample": "hash",
+     "max_candidates": 1000
+    }
    },
    "license": {
     "spdx": null,
@@ -95,7 +107,7 @@
    },
    "terms": {
     "url": "https://www.ti.com/legal/terms-conditions/terms-of-use.html",
-    "summary": "Vendor website terms; training and redistribution rights are not granted by publication."
+    "summary": "Terms effective 2025-03-27: permission only 'solely for non-commercial or personal use' without modification; prohibits 'data mining, robots, or similar data scraping or extraction methods'. Reviewed 2026-12-06."
    },
    "rate": {
     "min_interval_s": 3
@@ -113,49 +125,53 @@
     "manual"
    ],
    "adapter": {
-    "type": "seeds",
-    "seeds": [
-     {
-      "url": "https://documentation.espressif.com/esp32_datasheet_en.pdf",
-      "kind": "datasheet"
-     },
-     {
-      "url": "https://documentation.espressif.com/esp32-c3_datasheet_en.pdf",
-      "kind": "datasheet"
-     },
-     {
-      "url": "https://documentation.espressif.com/esp32-s3_datasheet_en.pdf",
-      "kind": "datasheet"
-     },
-     {
-      "url": "https://documentation.espressif.com/esp32-c6_datasheet_en.pdf",
-      "kind": "datasheet"
-     },
-     {
-      "url": "https://documentation.espressif.com/esp32-wroom-32e_esp32-wroom-32ue_datasheet_en.pdf",
-      "kind": "datasheet"
-     },
-     {
-      "url": "https://documentation.espressif.com/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf",
-      "kind": "datasheet"
-     },
-     {
-      "url": "https://documentation.espressif.com/esp32_technical_reference_manual_en.pdf",
-      "kind": "manual"
-     },
-     {
-      "url": "https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32/esp-hardware-design-guidelines-en-master-esp32.pdf",
-      "kind": "design_guide"
-     },
-     {
-      "url": "https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/esp-hardware-design-guidelines-en-master-esp32s3.pdf",
-      "kind": "design_guide"
-     },
-     {
-      "url": "https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32c3/esp-hardware-design-guidelines-en-master-esp32c3.pdf",
-      "kind": "design_guide"
-     }
-    ]
+    "type": "disabled",
+    "reason": "Paused 2026-12-06 by the project owner: the publisher's terms of use prohibit scraping/robots. Documents already fetched stay in quarantine under review; no further acquisition.",
+    "previous": {
+     "type": "seeds",
+     "seeds": [
+      {
+       "url": "https://documentation.espressif.com/esp32_datasheet_en.pdf",
+       "kind": "datasheet"
+      },
+      {
+       "url": "https://documentation.espressif.com/esp32-c3_datasheet_en.pdf",
+       "kind": "datasheet"
+      },
+      {
+       "url": "https://documentation.espressif.com/esp32-s3_datasheet_en.pdf",
+       "kind": "datasheet"
+      },
+      {
+       "url": "https://documentation.espressif.com/esp32-c6_datasheet_en.pdf",
+       "kind": "datasheet"
+      },
+      {
+       "url": "https://documentation.espressif.com/esp32-wroom-32e_esp32-wroom-32ue_datasheet_en.pdf",
+       "kind": "datasheet"
+      },
+      {
+       "url": "https://documentation.espressif.com/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf",
+       "kind": "datasheet"
+      },
+      {
+       "url": "https://documentation.espressif.com/esp32_technical_reference_manual_en.pdf",
+       "kind": "manual"
+      },
+      {
+       "url": "https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32/esp-hardware-design-guidelines-en-master-esp32.pdf",
+       "kind": "design_guide"
+      },
+      {
+       "url": "https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/esp-hardware-design-guidelines-en-master-esp32s3.pdf",
+       "kind": "design_guide"
+      },
+      {
+       "url": "https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32c3/esp-hardware-design-guidelines-en-master-esp32c3.pdf",
+       "kind": "design_guide"
+      }
+     ]
+    }
    },
    "license": {
     "spdx": null,
@@ -163,8 +179,8 @@
     "notes": "Espressif copyright; documentation terms not reviewed."
    },
    "terms": {
-    "url": "https://www.espressif.com/en/legal",
-    "summary": "Vendor website terms; training and redistribution rights are not granted by publication."
+    "url": "https://www.espressif.com/en/content/terms-use",
+    "summary": "Terms last updated 2023-02-26: 'scraping the Services without our prior consent is expressly prohibited'; no reproduction, derivative works or commercial use without consent. Reviewed 2026-12-06."
    },
    "rate": {
     "min_interval_s": 10
@@ -199,8 +215,8 @@
     "notes": "onsemi copyright; terms not reviewed."
    },
    "terms": {
-    "url": "https://www.onsemi.com/site-terms",
-    "summary": "Vendor website terms; training and redistribution rights are not granted by publication."
+    "url": "https://www.onsemi.com/terms-of-use",
+    "summary": "No reproduction except 'printing or storing one copy of the Content for non-commercial personal use'; no AI or crawler clause. Reviewed 2026-12-06."
    },
    "rate": {
     "min_interval_s": 10
@@ -235,7 +251,7 @@
    },
    "terms": {
     "url": "https://www.nxp.com/company/about-nxp/terms-of-use:TERMSOFUSE",
-    "summary": "Vendor website terms; training and redistribution rights are not granted by publication."
+    "summary": "Content may be reproduced unmodified 'for personal non-commercial use only'; MCP documentation terms forbid using NXP documentation 'to train AI systems or models'. Reviewed 2026-12-06."
    },
    "rate": {
     "min_interval_s": 5
@@ -406,14 +422,18 @@
     "manual"
    ],
    "adapter": {
-    "type": "sitemap",
-    "sitemaps": [
-     "https://www.altium.com/documentation/sitemaps/altium-designer/sitemap.xml"
-    ],
-    "include": "^https://www\\.altium\\.com/documentation/altium-designer/[a-z0-9-]+$",
-    "kind": "eda_documentation",
-    "max_candidates": 400,
-    "sample": "hash"
+    "type": "disabled",
+    "reason": "Paused 2026-12-06 by the project owner: the publisher's terms of use prohibit scraping/robots. Documents already fetched stay in quarantine under review; no further acquisition.",
+    "previous": {
+     "type": "sitemap",
+     "sitemaps": [
+      "https://www.altium.com/documentation/sitemaps/altium-designer/sitemap.xml"
+     ],
+     "include": "^https://www\\.altium\\.com/documentation/altium-designer/[a-z0-9-]+$",
+     "kind": "eda_documentation",
+     "max_candidates": 400,
+     "sample": "hash"
+    }
    },
    "license": {
     "spdx": null,
@@ -421,8 +441,8 @@
     "notes": "Altium copyright; terms not reviewed."
    },
    "terms": {
-    "url": "https://www.altium.com/legal",
-    "summary": "Vendor website terms; training and redistribution rights are not granted by publication."
+    "url": "https://www.altium.com/terms-of-service",
+    "summary": "Terms last updated 2025-10-02: no copying, reproduction or mirroring without written consent; prohibits 'data scraping' and automated scanning. Reviewed 2026-12-06."
    },
    "rate": {
     "min_interval_s": 5
