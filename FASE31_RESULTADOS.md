@@ -1,4 +1,4 @@
-# Electronics AI · Resultados da Fase 3.1
+# VORTEX · Resultados da Fase 3.1
 
 Execução local no WSL2 em 5 de dezembro de 2026. A Fase 3.1 ampliou a produção, verificou a escala da fila e mediu LoRA BF16 no checkpoint pós-treinado. Os adaptadores de desempenho são descartáveis.
 
@@ -9,7 +9,7 @@ Execução local no WSL2 em 5 de dezembro de 2026. A Fase 3.1 ampliou a produç�
 | Checkpoint A final | 1.000 | 775 | 225 | 290 |
 | Exportação integral verificada | 1.789 | 1.411 | 378 | 290 |
 
-A segunda expansão processou 1.826 candidatos, aprovou 1.789 e descartou 37 duplicatas após normalização dos valores ou comparação da assinatura técnica. A fila esgotou os candidatos desta versão. O Checkpoint B continua **pendente**, a 8.211 exemplos aprovados da meta. Há cobertura menor em fundamentos, componentes e potência, com respectivamente 10, 10 e 62 exemplos no pool integral. Isso limita a especialização pretendida mesmo que se amplie apenas a quantidade de variações analógicas e digitais. As fontes externas pesquisadas ainda dependem de decisão e verificação no nível do artefato para entrar na produção industrial.
+A segunda expansão processou 1.826 candidatos, aprovou 1.789 e descartou 37 duplicatas após normalização dos valores ou comparação da assinatura técnica. A fila esgotou os candidatos desta versão. O Checkpoint B ficou pendente ao encerrar a Fase 3.1, a 8.211 exemplos aprovados da meta. A expansão posterior está registrada na [Fase 3.2](PROJECT_STATUS.md). Há cobertura menor em fundamentos, componentes e potência, com respectivamente 10, 10 e 62 exemplos no pool integral. Isso limita a especialização pretendida mesmo que se amplie apenas a quantidade de variações analógicas e digitais. As fontes externas pesquisadas ainda dependem de decisão e verificação no nível do artefato para entrar na produção industrial.
 
 A exportação integral inclui 894 exemplos em português, 895 em inglês e sequências de 57 a 771 tokens. A rodada ampliada adicionou 137 casos de diagnóstico e 14 com medições ngspice. A distribuição de validação do pool está registrada abaixo.
 
@@ -42,7 +42,18 @@ Dois ensaios descartáveis rodaram no `Qwen/Qwen3.5-4B` pós-treinado (revisão 
 | Checkpoint A final | `56ce2163…` (release-1000) | passo 3 → 50 | 928,5 | 285,2 | 0,593 s | 10.965 MiB | 61 °C |
 | Release do pool expandido | `dff87290…` (release-1000) | passo 3 → 50 | 929,6 | 273,9 | 0,659 s | 10.902 MiB | 62 °C |
 
-A loss média de treino caiu de 1,84 para 0,61 no primeiro ensaio e de 1,97 para 0,72 no segundo, comparando os 10 primeiros com os 10 últimos passos. Essa loss foi medida no próprio split de treino e **não mede qualidade**. A projeção de tempo por época a partir do segundo ensaio é de cerca de 2.317 s para 10.000 exemplos e 11.586 s para 50.000.
+A loss média de treino caiu de 1,84 para 0,61 no primeiro ensaio e de 1,97 para 0,72 no segundo, comparando os 10 primeiros com os 10 últimos passos. Essa loss foi medida no próprio split de treino e **não mede qualidade**. No segundo ensaio, a mediana de gravação do checkpoint foi de 0,285 s. A retomada observou 17,59 GiB de RAM disponível no ponto mínimo. O PyTorch atingiu 8,48 GiB alocados e 8,61 GiB reservados.
+
+| Exemplos | Tempo projetado por época |
+| ---: | ---: |
+| 1.000 | 3 min 52 s |
+| 10.000 | 38 min 37 s |
+| 50.000 | 3 h 13 min |
+| 100.000 | 6 h 26 min |
+| 250.000 | 16 h 05 min |
+| 500.000 | 32 h 11 min |
+
+A projeção usa 215,4 tokens por sequência e 929,6 tokens/s, medidos no segundo ensaio com 200 microbatches do split de treino. O tempo total depende também da distribuição real de comprimentos, da carga do modelo, dos checkpoints e da avaliação.
 
 Na regressão visual, com o adaptador aplicado só ao backbone de linguagem, o primeiro ensaio manteve 7 de 8 acertos da linha de base e o segundo chegou a 8 de 8, sem perder nenhum caso. Os quatro controles sem imagem do segundo ensaio erraram, como esperado. Com oito casos, o teste detecta apenas regressão grosseira. Os adaptadores continuam experimentais e não foram promovidos.
 
