@@ -42,7 +42,7 @@ from .examples import ORIGINAL, numerical
 from .industrial_screen import ProtectedEncoder, normalize_prompt
 from .quality import Screening, canonical_hash, holdouts, shape, tokenizer_audit
 
-FORGE_CODE = ("forge.py", "forge_procedural.py", "forge_solvers.py", "forge_oshw.py")
+FORGE_CODE = ("forge.py", "forge_procedural.py", "forge_solvers.py", "forge_oshw.py", "forge_expansion.py")
 ALLOWLIST = {"Apache-2.0", "MIT", "BSD-2-Clause", "BSD-3-Clause", "CC-BY-4.0", "CC0-1.0", "CERN-OHL-P-2.0"}
 _APPROVED: frozenset = frozenset()
 
@@ -69,6 +69,15 @@ def check_forge_evidence(row):
                 or len(receipt["commit"]) != 40 or not artifacts
                 or any(a["license"] != receipt["spdx"] for a in artifacts)):
             raise ValueError("Open-hardware receipt does not satisfy the artifact-level source policy")
+    elif method == "forge-dual-implementation":
+        evidence = row["evidence"][0]
+        if evidence.get("agree") is not True or len(evidence.get("implementations", [])) != 2:
+            raise ValueError("Dual-implementation evidence missing or disagreeing")
+    elif method == "forge-executed-tool-with-crosscheck":
+        evidence = row["evidence"][0]
+        tool_outputs = [json.loads(m["content"]) for m in row["messages"] if m["role"] == "tool"]
+        if not evidence.get("crosscheck") or evidence.get("result") not in tool_outputs:
+            raise ValueError("Tool trajectory does not carry the recorded tool output")
     elif row["id"].startswith("forge-"):
         raise ValueError(f"Unknown Forge validation method: {method}")
 
@@ -215,6 +224,11 @@ def _run_locked(args, out):
     base = {**forge_procedural.PLAN, **(json.loads(args.plan.read_text()) if getattr(args, "plan", None) else {})}
     plan = {k: max(1, int(v * args.scale)) for k, v in base.items() if k in forge_procedural.GENERATORS}
     procedural = forge_procedural.produce(candidates, plan, args.workers)
+    from . import forge_expansion
+    extra = {**forge_expansion.PLAN, **(json.loads(args.expansion_plan.read_text()) if args.expansion_plan else {})}
+    expansion = forge_expansion.produce(candidates, {k: max(1, int(v * args.expansion_scale)) for k, v in extra.items()
+                                                     if k in forge_expansion.GENERATORS and v > 0}, args.workers) \
+        if args.expansion_scale > 0 else {}
     oshw_report = candidates / "oshw-report.json"
     if not args.skip_oshw and not oshw_report.exists():
         forge_oshw.run(candidates)
@@ -262,7 +276,7 @@ def _run_locked(args, out):
         summary = {"approved": count, "goal": args.goal, "remaining_to_goal": max(0, args.goal - count),
                    "status": status, "domains": domains, "splits": splits, "methods": methods,
                    "languages": languages, "rejection_reasons": reasons, "releases": releases,
-                   "procedural": procedural["families"], "oshw_sources": approved_sources,
+                   "procedural": procedural["families"], "expansion": expansion, "oshw_sources": approved_sources,
                    "identity_sha256": canonical_hash(identity)}
         write_json(out / "summary.json", summary)
         print(json.dumps({k: summary[k] for k in ("approved", "remaining_to_goal", "domains", "splits")}), flush=True)
@@ -282,6 +296,8 @@ def main(argv=None):
     parser.add_argument("--releases", type=int, nargs="*", default=[1000, 5000, 10000],
                         help="Release sizes to export once enough examples are approved")
     parser.add_argument("--plan", type=Path, help="JSON object overriding per-family procedural counts")
+    parser.add_argument("--expansion-plan", type=Path, help="JSON object overriding expansion family counts")
+    parser.add_argument("--expansion-scale", type=float, default=1.0, help="Multiply the expansion plan; 0 disables it")
     args = parser.parse_args(argv)
     if args.goal < 1 or any(r < 1 for r in args.releases):
         parser.error("--goal and --releases must be positive")
