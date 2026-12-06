@@ -1,4 +1,6 @@
-# Roadmap
+# Roadmap do VORTEX
+
+Os componentes de cada fase estão em [VORTEX.md](VORTEX.md).
 
 | Fase | Entrega e critério de conclusão |
 | --- | --- |
@@ -12,4 +14,4 @@
 | 6 · PCB Engineer | Avaliar posicionamento, roteamento, integridade de sinais, fabricação e montagem. |
 | 7 · Engineering Agent | Integrar ferramentas locais de engenharia, incluindo KiCad, Altium, skills e MCPs. |
 | 8 · Multimodal Engineer | Avaliar entradas visuais e fluxos de revisão de esquemáticos e placas. |
-| 9 · Electronics AI 1.0 | Consolidar qualidade, reprodutibilidade, exportação GGUF e integração Ollama. |
+| 9 · VORTEX 1.0 | Consolidar qualidade, reprodutibilidade, exportação GGUF e integração Ollama. |

@@ -1,4 +1,6 @@
-# ElectroBench
+# VORTEX Bench · ElectroBench
+
+> **Situação:** como o repositório é público, os conjuntos versionados aqui (v1, vision-v1 e agent-v0.1) são benchmarks públicos de regressão. Avaliações reservadas ficam fora do Git, conforme a decisão 011.
 
 O piloto v1 tem 100 questões autorais em 10 domínios, com textos em português e inglês. O conjunto de desenvolvimento tem 20 questões e o de avaliação final tem 80. O schema, as questões, o catálogo de fontes e o manifesto ficam em `benchmarks/electrobench/v1`. Casos em quarentena ficam fora das execuções.
 

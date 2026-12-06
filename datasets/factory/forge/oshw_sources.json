@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "policy": "Repositories are fetched at a recorded commit. A project enters production only when its root LICENSE text is detected as an allowlisted permissive license equal to the expected SPDX id. Derived examples carry attribution and stay in ignored run directories; redistribution of derived data requires a separate decision.",
+  "allowlist": ["Apache-2.0", "MIT", "BSD-2-Clause", "BSD-3-Clause", "CC-BY-4.0", "CC0-1.0", "CERN-OHL-P-2.0"],
+  "purpose": "training",
+  "sources": [
+    {"id": "oshw-antmicro-jetson-nano-baseboard", "repo": "https://github.com/antmicro/jetson-nano-baseboard", "expected_spdx": "Apache-2.0"},
+    {"id": "oshw-antmicro-artix-dc-scm", "repo": "https://github.com/antmicro/artix-dc-scm", "expected_spdx": "Apache-2.0"},
+    {"id": "oshw-antmicro-sdi-mipi-bridge", "repo": "https://github.com/antmicro/sdi-mipi-bridge", "expected_spdx": "Apache-2.0"},
+    {"id": "oshw-antmicro-hdmi-mipi-bridge", "repo": "https://github.com/antmicro/hdmi-mipi-bridge", "expected_spdx": "Apache-2.0"},
+    {"id": "oshw-antmicro-kria-k26-devboard", "repo": "https://github.com/antmicro/kria-k26-devboard", "expected_spdx": "Apache-2.0"},
+    {"id": "oshw-antmicro-lpddr4-test-board", "repo": "https://github.com/antmicro/lpddr4-test-board", "expected_spdx": "Apache-2.0"},
+    {"id": "oshw-antmicro-jetson-orin-baseboard", "repo": "https://github.com/antmicro/jetson-orin-baseboard", "expected_spdx": "Apache-2.0"},
+    {"id": "oshw-antmicro-ddr4-tester", "repo": "https://github.com/antmicro/ddr4-tester", "expected_spdx": "Apache-2.0"},
+    {"id": "oshw-antmicro-rdimm-ddr4-tester", "repo": "https://github.com/antmicro/rdimm-ddr4-tester", "expected_spdx": "Apache-2.0"},
+    {"id": "oshw-antmicro-ov5640-dual-camera-board", "repo": "https://github.com/antmicro/ov5640-dual-camera-board", "expected_spdx": "Apache-2.0"},
+    {"id": "oshw-antmicro-usb-c-power-adapter", "repo": "https://github.com/antmicro/usb-c-power-adapter", "expected_spdx": "Apache-2.0"},
+    {"id": "oshw-antmicro-arty-expansion-board", "repo": "https://github.com/antmicro/arty-expansion-board", "expected_spdx": "Apache-2.0"}
+  ]
+}

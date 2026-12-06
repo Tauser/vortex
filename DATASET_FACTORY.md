@@ -1,4 +1,4 @@
-# Dataset Factory v1
+# VORTEX Forge · Dataset Factory v1
 
 A Factory registra fontes, verifica permissões, adquire documentos selecionados, prepara receitas de engenharia, valida referências e exporta exemplos reproduzíveis. Use o Python da `.venv` no Ubuntu WSL2.
 
@@ -62,3 +62,7 @@ A exportação aplica o template oficial com raciocínio desativado e limite de 
 ```
 
 O benchmark usa 10 casos de desenvolvimento e 20 reservados. As chamadas seguem o formato nativo do Qwen e passam por um schema e uma autorização por caso. As ferramentas atuam sobre cálculos e uma bancada virtual em memória. Pontuação estrita exige sequência de chamadas, argumentos e resposta final corretos. A comparação mede o comportamento sem fine-tuning e mantém os resultados separados da avaliação textual sem assistência.
+
+## VORTEX Forge
+
+A produção autônoma em escala, os importadores e a geração procedural estão em [docs/FORGE.md](docs/FORGE.md).

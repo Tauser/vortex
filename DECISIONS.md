@@ -39,3 +39,11 @@ O candidato entra em uma fila versionada. Seus resultados e motivos de rejeiçã
 ## 010 · Ensaio descartável no checkpoint pós-treinado
 
 O ensaio de desempenho para aos três passos iniciais e usa um novo processo para demonstrar retomada, até 50 passos por execução. O checkpoint contém adaptador, otimizador e estados aleatórios. A regressão multimodal continua vinculada ao checkpoint visual original. A especialização definitiva exige protocolo de avaliação e revisão técnica.
+
+## 011 · Benchmarks públicos e conjuntos reservados
+
+O repositório é público. ElectroBench v1, vision-v1 e agent-v0.1, inclusive os splits antes chamados de avaliação final, passam a ser **benchmarks públicos de regressão**. Eles continuam congelados e protegidos contra entrada no treino, mas não servem mais para estimar desempenho em dados não vistos. A avaliação privada da Fase 3.1 (24 casos em `runs/factory31-heldout/`, nunca versionados) continua reservada. O Git contém só o índice de hashes `heldout_index.json`. Conjuntos reservados futuros ficam fora do Git, em `runs/` ou em diretórios `benchmarks/**/private/` e `benchmarks/**/reserved/`, que o `.gitignore` bloqueia. Apenas os hashes entram no repositório.
+
+## 012 · Manifestos versionados e pesos excluídos
+
+O `.gitignore` deixou de excluir qualquer diretório `checkpoints/`. Os manifestos JSON com hashes em `datasets/**/checkpoints/` agora são versionados. Pesos, adaptadores, estados de otimizador e checkpoints de modelo (`models/`, `/checkpoints/`, `adapter/`, `checkpoint-*/`, `*.safetensors`, `*.bin`, `*.pt`, `*.gguf` e similares) continuam fora do Git.

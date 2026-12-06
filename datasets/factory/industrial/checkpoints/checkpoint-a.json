@@ -1,0 +1,52 @@
+{
+  "identity": {
+    "factory": "industrial-v1",
+    "tier": 2,
+    "seed": 3407,
+    "protected": {
+      "text": "a7fdeff0139fa49b81e17119348a186200ef817fc28cda52d544de9dd0c66cd4",
+      "agent": "ef17e548a06e8ad54ec716d23dd6884c3cf29547572ddda1df4fcae4b9f781c5",
+      "vision": "5878c0ab1bb206bcd0e5d9bd20963edd323443f4b9045305fbe1f00f9281e9f0",
+      "protected_families": "c929285fe496890cab1fc0b9c26e89c9c5b73ae10065cdfd0d01126676a86e87"
+    },
+    "private_index_sha256": "b9afae878aa22186584156b7ae2c1973da4697fad9e76e3df3bf6da4243f680e",
+    "private_manifest_sha256": "aa5a7b8c1fc3d785ffd785f3d36388a8a6e0d90e7c4c4a63456b8cb96321d3fe",
+    "pilot_sha256": "d4614db7b6c3485451f5f6638c513ff62f5d1672c894ce71efa498f537f09656",
+    "semantic_encoder": {
+      "id": "intfloat/multilingual-e5-small",
+      "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3"
+    },
+    "semantic_block_at": 0.955,
+    "source_catalog_sha256": "53754a8d41a447951b77a8121ba8d37fb1728b280b606f325374213014b15883",
+    "spice_receipts_sha256": "aae0808b6a0a6444c50943cb68d79875c32f029426177e1c8307f6ba27cd8a75",
+    "code_sha256": {
+      "industrial.py": "f58b2a71e99ae3dcedd5c576dda9867d639471330ad258957a2b73b5da456eef",
+      "industrial_circuits.py": "016501dc83c64da1e4b87dbaa89ff496e39f1797e9115c27695f1c868af36295",
+      "industrial_logic.py": "c864aa130be069f9a5f16446b06abb2f7e6af22a9e880b8612692e1e2e1085db",
+      "industrial_embedded.py": "e23df8ea45b1b58922a4c6316e78cd0314d99cc8820a27f57971d1ec0a9eb20b",
+      "industrial_workflows.py": "e401ab70ff1e31d73806963bfcffb639263ca1bc7ca150afbb306e40d20b5167",
+      "industrial_diagnostics.py": "0d8a758bbb1e784d4bcc3f90cedb19cc5961cee7e119b7e809f32741f1969434",
+      "industrial_simulated.py": "3c38885caac1b30dd9aed38cea9e71a666bb4c46fd648f847b9a0a3d4589d35d",
+      "industrial_screen.py": "6ee4620b329735cf88cb5c22034658c69a9dc6c097459bd4c666baf7c5b482ee",
+      "industrial_spice.py": "5294ca733d2ccfc462075704baec8c10049f981922ca5f2f2066290f5ef895a9",
+      "engineering.py": "2b65edacd77a5a8440cf8b07e4539cba37ea3cd8eb45a7b50f1b0ca9369f6e58",
+      "quality.py": "8f4441251fd50bec8d0186fb586de0a6841c88a1aa5f1a6b37dbe3e59d096a80",
+      "semantic.py": "2ec422596c0cf904d29b0d49f72b91402bcf003aec071299bf5c81bd5be17810",
+      "examples.py": "ed3f4e8f51ebde6f37b2e35af9d4accfda40610813e8ad520875c15250cee37b",
+      "pipeline.py": "a74e0f8f652ea5c82d88baeb28a738236374a212ebd64c51329307e880e39ad3"
+    },
+    "tokenizer": {
+      "id": "Qwen/Qwen3.5-4B",
+      "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a"
+    }
+  },
+  "target": 1000,
+  "domain_filter": null,
+  "files_sha256": {
+    "approved.jsonl": "393970842fb52affabd6c19a22e14af34be5f03d6733ad177d281270ee301e79",
+    "records.parquet": "bc88e985c9183888d26cdb829012e0b9bca1d9a12b994fe562435e8e89144f19",
+    "report.json": "1f7bea4e3a8e3d73e9d4ecaae4afc21a2e00caaf584b38a6c749cdfa7add0cbc",
+    "train.tokens.jsonl": "dff87290382a03d3e372fa897d130a2fc1152e25369cc5daab4b40cdbc9d44be",
+    "validation.tokens.jsonl": "ee96946432e15d035ccd94fc72fa119c17dec42b981c140b96b663e41b6e54bd"
+  }
+}

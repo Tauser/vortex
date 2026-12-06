@@ -1,0 +1,13 @@
+{
+  "oshw-antmicro-jetson-nano-baseboard": "d8d0b2d71ab4cc4bcdb204a09f78be40d4c8cda3",
+  "oshw-antmicro-artix-dc-scm": "b9856f78179fce0739a4955dd4ed5f912619efe6",
+  "oshw-antmicro-sdi-mipi-bridge": "0ee4fb382c105459187c432268055f4e17f37759",
+  "oshw-antmicro-hdmi-mipi-bridge": "6c683289a3191ee6c92cf4f9065ca9b6cb2c0784",
+  "oshw-antmicro-kria-k26-devboard": "9ead4dfc5b29fa9308206ccdfe013dd8f6d93b67",
+  "oshw-antmicro-lpddr4-test-board": "5c8b5d3c27d6f3e802dc2d9022a1b1e87b725e5b",
+  "oshw-antmicro-jetson-orin-baseboard": "34f0e7f5fbca441191e20ed55d93cf8614e12bed",
+  "oshw-antmicro-rdimm-ddr4-tester": "e7c85ebc9eb35645a6c467b0362270a5792d2726",
+  "oshw-antmicro-ov5640-dual-camera-board": "055001427fade37ac5752579b36f8737d5baf7dd",
+  "oshw-antmicro-usb-c-power-adapter": "4d3e9e289a294f7953bf48dde6c96af8327a0611",
+  "oshw-antmicro-arty-expansion-board": "715431bdda7c410146e381fa4a3a8fe375c77611"
+}

@@ -24,3 +24,22 @@
 - Checkpoint de 1.000 e pool integral de 1.789 exemplos aprovados.
 - Simulações ngspice, testes ERC e DRC do KiCad, contratos de ferramentas e bancada virtual ampliada.
 - Ensaio sustentado com retomada do LoRA BF16 e regressão visual.
+
+## 2026-12-05 · VORTEX e VORTEX Forge
+
+- Projeto renomeado para VORTEX — Engineering Intelligence, com o mapa do ecossistema em `VORTEX.md`. O pacote e os diretórios continuam com os nomes anteriores.
+- VORTEX Forge com geradores procedurais validados por solver Python e ngspice, importador de hardware aberto KiCad com controle de licença e orquestrador autônomo sobre a fila industrial.
+- Execução `forge-v1` com 12.152 exemplos aprovados e releases de 1.000, 5.000, 10.000 e 12.152 verificadas.
+
+## 2026-12-06 · VORTEX Forge v2
+
+- Correções da revisão: meta e releases configuráveis, bloqueio antes da geração, isolamento da GPU, licença por artefato, netlists com contexto, `{{PROBE}}` preenchido com medições e `.gitignore` para manifestos.
+- Famílias de expansão: PDN, lógica combinacional, FSM, registradores, operações de bit, roteamento em grade e trajetórias de ferramentas.
+- Execução `forge-v2` com 51.890 exemplos aprovados e releases de 10.000, 25.000, 50.000 e 51.890.
+
+## 2026-12-06 · VORTEX Forge v2.1 (consolidação)
+
+- Trechos de netlist dimensionados pelo tokenizer real do E5 (orçamento de 500 tokens, encolhimento progressivo). Os 335 exemplos em quarentena foram recuperados: 362 netlists reais aprovadas, contra 117.
+- `forge_audit.py`: diversidade por subdomínio e cruzamento treino/validação por família, projeto, repositório, topologia (Weisfeiler-Lehman) e template.
+- A auditoria encontrou 1.246 topologias nos dois splits da `forge-v2`. O reagrupamento por topologia e por repositório zerou o vazamento na `forge-v2.1`, que tem 52.135 aprovados e releases de 50.000 e 52.135 verificadas.
+
