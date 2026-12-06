@@ -55,3 +55,4 @@
 - Sitemaps sem namespace (TI), amostragem determinística por hash e seleção com teto de 30 % por fonte. Novas fontes: TI reference designs, TI datasheets e 21 cursos de EE do MIT OCW.
 - Expansão para 1.000: 989 documentos, 29.548 páginas e zero erros. RAG cresceu para 240 documentos (6.073 chunks). Os 729 documentos de fabricantes aguardam decisão de licença.
 - Revisão de licenças: os termos da TI, da Altium e da Espressif proíbem scraping, e essas fontes foram pausadas (documentos mantidos em revisão). NXP e onsemi tiveram CPT, SFT, multimodal e redistribuição negados em `decisions.json`.
+- Fontes abertas: ModEL, *Lessons In Electric Circuits* e *Lessons In Industrial Instrumentation* (Kuphaldt, CC BY 4.0, 176 documentos). Com o uso pessoal declarado, NXP e onsemi entram no RAG, mas não no treinamento. Coleções: RAG 682 documentos (47.533 chunks), CPT 186, SFT 186 (35.625 unidades).

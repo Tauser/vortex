@@ -17,7 +17,7 @@
    "level": "denied",
    "decided_by": "project owner",
    "date": "2026-12-06",
-   "rationale": "Terms allow only personal, non-commercial use; VORTEX use is commercial or uncertain, and NXP forbids training AI on its documentation. store/rag stay under review.",
+   "rationale": "Terms allow only personal, non-commercial use; training is outside the personal-use grant, and NXP forbids training AI on its documentation. store/rag decided separately.",
    "evidence": "https://www.nxp.com/company/about-nxp/terms-of-use:TERMSOFUSE"
   },
   {
@@ -27,7 +27,7 @@
    "level": "denied",
    "decided_by": "project owner",
    "date": "2026-12-06",
-   "rationale": "Terms allow only personal, non-commercial use; VORTEX use is commercial or uncertain, and NXP forbids training AI on its documentation. store/rag stay under review.",
+   "rationale": "Terms allow only personal, non-commercial use; training is outside the personal-use grant, and NXP forbids training AI on its documentation. store/rag decided separately.",
    "evidence": "https://www.nxp.com/company/about-nxp/terms-of-use:TERMSOFUSE"
   },
   {
@@ -37,7 +37,7 @@
    "level": "denied",
    "decided_by": "project owner",
    "date": "2026-12-06",
-   "rationale": "Terms allow only personal, non-commercial use; VORTEX use is commercial or uncertain, and NXP forbids training AI on its documentation. store/rag stay under review.",
+   "rationale": "Terms allow only personal, non-commercial use; training is outside the personal-use grant, and NXP forbids training AI on its documentation. store/rag decided separately.",
    "evidence": "https://www.nxp.com/company/about-nxp/terms-of-use:TERMSOFUSE"
   },
   {
@@ -47,7 +47,7 @@
    "level": "denied",
    "decided_by": "project owner",
    "date": "2026-12-06",
-   "rationale": "Terms allow only personal, non-commercial use; VORTEX use is commercial or uncertain, and NXP forbids training AI on its documentation. store/rag stay under review.",
+   "rationale": "Terms allow only personal, non-commercial use; training is outside the personal-use grant, and NXP forbids training AI on its documentation. store/rag decided separately.",
    "evidence": "https://www.nxp.com/company/about-nxp/terms-of-use:TERMSOFUSE"
   },
   {
@@ -57,7 +57,7 @@
    "level": "denied",
    "decided_by": "project owner",
    "date": "2026-12-06",
-   "rationale": "Terms allow only personal, non-commercial use; VORTEX use is commercial or uncertain. store/rag stay under review.",
+   "rationale": "Terms allow only personal, non-commercial use; training is outside the personal-use grant. store/rag decided separately.",
    "evidence": "https://www.onsemi.com/terms-of-use"
   },
   {
@@ -67,7 +67,7 @@
    "level": "denied",
    "decided_by": "project owner",
    "date": "2026-12-06",
-   "rationale": "Terms allow only personal, non-commercial use; VORTEX use is commercial or uncertain. store/rag stay under review.",
+   "rationale": "Terms allow only personal, non-commercial use; training is outside the personal-use grant. store/rag decided separately.",
    "evidence": "https://www.onsemi.com/terms-of-use"
   },
   {
@@ -77,7 +77,7 @@
    "level": "denied",
    "decided_by": "project owner",
    "date": "2026-12-06",
-   "rationale": "Terms allow only personal, non-commercial use; VORTEX use is commercial or uncertain. store/rag stay under review.",
+   "rationale": "Terms allow only personal, non-commercial use; training is outside the personal-use grant. store/rag decided separately.",
    "evidence": "https://www.onsemi.com/terms-of-use"
   },
   {
@@ -87,7 +87,47 @@
    "level": "denied",
    "decided_by": "project owner",
    "date": "2026-12-06",
-   "rationale": "Terms allow only personal, non-commercial use; VORTEX use is commercial or uncertain. store/rag stay under review.",
+   "rationale": "Terms allow only personal, non-commercial use; training is outside the personal-use grant. store/rag decided separately.",
+   "evidence": "https://www.onsemi.com/terms-of-use"
+  },
+  {
+   "source": "nxp",
+   "version": null,
+   "purpose": "store",
+   "level": "allowed",
+   "decided_by": "project owner",
+   "date": "2026-12-06",
+   "rationale": "VORTEX is for the owner's personal, non-commercial use; local storage and retrieval (RAG) only, no training or redistribution. Terms: 'may be reproduced or distributed in unmodified form for personal non-commercial use only'.",
+   "evidence": "https://www.nxp.com/company/about-nxp/terms-of-use:TERMSOFUSE"
+  },
+  {
+   "source": "nxp",
+   "version": null,
+   "purpose": "rag",
+   "level": "allowed",
+   "decided_by": "project owner",
+   "date": "2026-12-06",
+   "rationale": "VORTEX is for the owner's personal, non-commercial use; local storage and retrieval (RAG) only, no training or redistribution. Terms: 'may be reproduced or distributed in unmodified form for personal non-commercial use only'.",
+   "evidence": "https://www.nxp.com/company/about-nxp/terms-of-use:TERMSOFUSE"
+  },
+  {
+   "source": "onsemi",
+   "version": null,
+   "purpose": "store",
+   "level": "allowed",
+   "decided_by": "project owner",
+   "date": "2026-12-06",
+   "rationale": "VORTEX is for the owner's personal, non-commercial use; local storage and retrieval (RAG) only, no training or redistribution. Terms: 'printing or storing one copy of the Content for non-commercial personal use'.",
+   "evidence": "https://www.onsemi.com/terms-of-use"
+  },
+  {
+   "source": "onsemi",
+   "version": null,
+   "purpose": "rag",
+   "level": "allowed",
+   "decided_by": "project owner",
+   "date": "2026-12-06",
+   "rationale": "VORTEX is for the owner's personal, non-commercial use; local storage and retrieval (RAG) only, no training or redistribution. Terms: 'printing or storing one copy of the Content for non-commercial personal use'.",
    "evidence": "https://www.onsemi.com/terms-of-use"
   }
  ]

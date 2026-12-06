@@ -662,6 +662,107 @@
     "url": "https://www.ti.com",
     "summary": "Vendor website terms; training and redistribution rights are not granted by publication."
    }
+  },
+  {
+   "id": "kuphaldt-model",
+   "publisher": "Tony R. Kuphaldt (ModEL project)",
+   "homepage": "https://www.ibiblio.org/kuphaldt/socratic/model/",
+   "kinds": [
+    "course_material"
+   ],
+   "adapter": {
+    "type": "links",
+    "pages": [
+     "https://www.ibiblio.org/kuphaldt/socratic/model/"
+    ],
+    "include": "/socratic/model/mod_[^/]+\\.pdf$",
+    "kind": "course_material",
+    "max_candidates": 400
+   },
+   "license": {
+    "spdx": "CC-BY-4.0",
+    "verified": true,
+    "verify_pattern": "(?i)creative commons attribution 4\\.0|creativecommons\\.org/licenses/by/4\\.0",
+    "notes": "Modular Electronics Learning modules: 'licensed under the Creative Commons Attribution 4.0 International Public License'; a copy is in the last appendix of every module."
+   },
+   "terms": {
+    "url": "https://www.ibiblio.org/robots.txt",
+    "summary": "Author-hosted on ibiblio (public digital library); robots.txt allows /kuphaldt/ with Crawl-delay 2. License stated by the author on each index page and inside each document. Reviewed 2026-12-06."
+   },
+   "rate": {
+    "min_interval_s": 3
+   },
+   "pilot_quota": null,
+   "max_mb": 60
+  },
+  {
+   "id": "kuphaldt-liec",
+   "publisher": "Tony R. Kuphaldt (Lessons In Electric Circuits)",
+   "homepage": "https://www.ibiblio.org/kuphaldt/electricCircuits/",
+   "kinds": [
+    "book"
+   ],
+   "adapter": {
+    "type": "links",
+    "pages": [
+     "https://www.ibiblio.org/kuphaldt/electricCircuits/DC/index.html",
+     "https://www.ibiblio.org/kuphaldt/electricCircuits/AC/index.html",
+     "https://www.ibiblio.org/kuphaldt/electricCircuits/Semi/index.html",
+     "https://www.ibiblio.org/kuphaldt/electricCircuits/Digital/index.html",
+     "https://www.ibiblio.org/kuphaldt/electricCircuits/Ref/index.html",
+     "https://www.ibiblio.org/kuphaldt/electricCircuits/Exper/index.html"
+    ],
+    "include": "/electricCircuits/[A-Za-z]+/[A-Za-z]+\\.pdf$",
+    "kind": "book",
+    "max_candidates": 20
+   },
+   "license": {
+    "spdx": "CC-BY-4.0",
+    "verified": true,
+    "verify_pattern": "(?i)creative commons attribution 4\\.0|creativecommons\\.org/licenses/by/4\\.0",
+    "notes": "Six-volume textbook; the current PDFs (2000-2023 edition) state the Creative Commons Attribution 4.0 license in Appendix A3 of each volume."
+   },
+   "terms": {
+    "url": "https://www.ibiblio.org/robots.txt",
+    "summary": "Author-hosted on ibiblio (public digital library); robots.txt allows /kuphaldt/ with Crawl-delay 2. License stated by the author on each index page and inside each document. Reviewed 2026-12-06."
+   },
+   "rate": {
+    "min_interval_s": 3
+   },
+   "pilot_quota": null,
+   "max_mb": 60
+  },
+  {
+   "id": "kuphaldt-sinst",
+   "publisher": "Tony R. Kuphaldt (Lessons In Industrial Instrumentation)",
+   "homepage": "https://www.ibiblio.org/kuphaldt/socratic/sinst/",
+   "kinds": [
+    "book"
+   ],
+   "adapter": {
+    "type": "seeds",
+    "seeds": [
+     {
+      "url": "https://www.ibiblio.org/kuphaldt/socratic/sinst/book/liii.pdf",
+      "kind": "book"
+     }
+    ]
+   },
+   "license": {
+    "spdx": "CC-BY-4.0",
+    "verified": true,
+    "verify_pattern": "(?i)creative commons attribution|creativecommons\\.org/licenses/by/4\\.0",
+    "notes": "Index page: 'Creative Commons Attribution-Only license' (CC BY 4.0 badge)."
+   },
+   "terms": {
+    "url": "https://www.ibiblio.org/robots.txt",
+    "summary": "Author-hosted on ibiblio (public digital library); robots.txt allows /kuphaldt/ with Crawl-delay 2. License stated by the author on each index page and inside each document. Reviewed 2026-12-06."
+   },
+   "rate": {
+    "min_interval_s": 3
+   },
+   "pilot_quota": null,
+   "max_mb": 120
   }
  ]
 }

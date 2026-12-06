@@ -142,10 +142,33 @@ Os termos de uso dos sites foram lidos (URLs e trechos em `datasets/knowledge/so
 | TI (3 fontes, 392 documentos) | Só uso pessoal ou não comercial, sem modificação; proíbe "data mining, robots, or similar data scraping" | Fontes pausadas (`adapter.type = disabled`, configuração anterior guardada em `previous`). Documentos mantidos em quarentena para análise jurídica |
 | Altium (58) | Proíbe cópia, espelhamento e "data scraping" sem consentimento | Pausada, documentos mantidos em revisão |
 | Espressif (10) | Proíbe "scraping the Services without our prior consent" e uso comercial | Pausada, documentos mantidos em revisão |
-| NXP (125) | Reprodução só para uso pessoal não comercial; os termos do servidor MCP proíbem usar a documentação "to train AI systems or models" | `cpt`, `sft`, `multimodal` e `redistribute` negados em `decisions.json`; `store` e `rag` em revisão |
+| NXP (125) | Reprodução só para uso pessoal não comercial; os termos do servidor MCP proíbem usar a documentação "to train AI systems or models" | `store` e `rag` liberados (uso pessoal declarado); `cpt`, `sft`, `multimodal` e `redistribute` negados |
 | onsemi (144) | Só uma cópia para uso pessoal não comercial | Idem NXP |
 
-O uso do VORTEX foi classificado como comercial ou incerto, por isso nada novo foi liberado: as coleções continuam com RAG 240, CPT 10, SFT 10 e quarentena 732. Na escala de 10.000, as fontes pausadas não recebem novas requisições. O robots.txt sozinho não basta para autorizar coleta, e os termos de cada nova fonte precisam ser lidos antes de ativá-la.
+O responsável declarou que o VORTEX é de uso pessoal e não comercial. Isso libera a consulta local (RAG) dos documentos da NXP e da onsemi, mas não o treinamento: a NXP o proíbe expressamente, e a onsemi só autoriza guardar uma cópia. TI, Altium e Espressif continuam pausadas, porque os termos proíbem a coleta automatizada, seja qual for o uso. Na escala de 10.000, as fontes pausadas não recebem novas requisições. O robots.txt sozinho não basta para autorizar coleta, e os termos de cada nova fonte precisam ser lidos antes de ativá-la.
+
+## Fontes com licença aberta (Kuphaldt)
+
+Três obras de Tony R. Kuphaldt, hospedadas na ibiblio (biblioteca digital pública), com o robots.txt permitindo e `Crawl-delay` de 2 s respeitado. A licença foi conferida dentro de cada PDF (`verify_pattern`).
+
+| Fonte | Documentos | Páginas | Licença | Coleções |
+| --- | ---: | ---: | --- | --- |
+| ModEL (Modular Electronics Learning) | 169 módulos | 23.170 | CC BY 4.0, apêndice de cada módulo | RAG, CPT, SFT |
+| *Lessons In Electric Circuits* (6 volumes) | 6 | 2.779 | CC BY 4.0, apêndice A3 | RAG, CPT, SFT |
+| *Lessons In Industrial Instrumentation* | 1 | 3.311 | CC BY 4.0 | RAG, CPT, SFT |
+
+Os PDFs de cronograma de curso (`ietti*`) e os esquemáticos avulsos (`apps/`) ficaram de fora porque não trazem a licença no arquivo. Sete módulos tiveram a conexão encerrada pelo servidor e foram baixados na nova tentativa automática.
+
+### Acervo depois das fontes abertas e da decisão de uso pessoal
+
+| Coleção | Antes | Agora |
+| --- | ---: | ---: |
+| RAG | 240 documentos, 6.073 chunks | **682 documentos, 47.533 chunks** |
+| CPT | 10 documentos | **186 documentos** |
+| SFT | 10 documentos, 728 unidades | **186 documentos, 35.625 unidades** |
+| Quarentena | 732 | 466 (TI 392, Altium 58, Espressif 10, mais duplicatas e reprovados) |
+
+O acervo tem 1.165 documentos e 58.808 páginas, e o relatório fica em `runs/knowledge-pilot/report-open.json`. A política ganhou a entrada `CC-BY-1.0`, equivalente às outras versões CC BY, e um teste garante que só CC BY e Apache liberam CPT e SFT, ao contrário de CC BY-SA e CC BY-NC-SA.
 
 ## Limitações
 
@@ -154,4 +177,4 @@ O uso do VORTEX foi classificado como comercial ou incerto, por isso nada novo f
 - **Multimodal vazio.** A renderização das páginas com esquemáticos já funciona, mas nenhuma fonte tem multimodal liberado.
 - **Fontes pendentes.** ADI e ST (robots.txt sem resposta desta rede), Infineon e Murata (sem sitemap nem índice estático) e modelos SPICE (licença por modelo) estão catalogados como `disabled` com o motivo. Microchip, Nexperia e Würth proíbem robôs no robots.txt.
 - **Idioma.** 12 documentos foram marcados como polonês e 24 como desconhecido. A maioria são slides e tabelas com pouco texto corrido, e a detecção por palavras funcionais é frágil nesses casos.
-- **Escala de 10.000.** Tecnicamente pronta (`--limit 10000`), mas, com TI, Altium e Espressif pausadas e NXP e onsemi restritas, as fontes que de fato alimentam RAG, CPT e SFT são as abertas (OCW, OpenStax, KiCad). Ampliar exige novas fontes com licença aberta, como outros cursos e livros CC BY.
+- **Escala de 10.000.** Tecnicamente pronta (`--limit 10000`), mas, com TI, Altium e Espressif pausadas e NXP e onsemi restritas, as fontes que de fato alimentam CPT e SFT são as abertas (Kuphaldt, KiCad, OpenStax CC BY). Os próximos candidatos são os Wikibooks de eletrônica (CC BY-SA, só RAG pela política atual) e outros livros CC BY. Os textos de Jim Fiore ficaram de fora porque o robots.txt do site responde 403.

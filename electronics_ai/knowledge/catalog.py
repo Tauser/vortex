@@ -26,6 +26,8 @@ OPEN_LICENSES = {
     # purpose permissions implied by a verified license, before any human decision
     "CC-BY-4.0": {"store": "allowed", "rag": "allowed", "cpt": "allowed", "sft": "allowed", "multimodal": "review",
                   "redistribute": "review"},
+    "CC-BY-1.0": {"store": "allowed", "rag": "allowed", "cpt": "allowed", "sft": "allowed", "multimodal": "review",
+                  "redistribute": "review"},
     "CC-BY-3.0": {"store": "allowed", "rag": "allowed", "cpt": "allowed", "sft": "allowed", "multimodal": "review",
                   "redistribute": "review"},
     "CC-BY-SA-4.0": {"store": "allowed", "rag": "allowed", "cpt": "review", "sft": "review", "multimodal": "review",

@@ -186,6 +186,11 @@ class PolicyTests(unittest.TestCase):
         self.assertEqual(catalog.source_permissions(self.VENDOR, human, "B")["rag"][0], "allowed")
         self.assertEqual(catalog.source_permissions(self.VENDOR, human, "C")["rag"][0], "review")  # other revision
 
+    def test_cc_by_1_grants_training_but_sa_and_nc_do_not(self):
+        for spdx, cpt in (("CC-BY-1.0", "allowed"), ("CC-BY-SA-4.0", "review"), ("CC-BY-NC-SA-4.0", "review")):
+            source = {"id": "o", "license": {"spdx": spdx, "verified": True}}
+            self.assertEqual(catalog.source_permissions(source, {"decisions": []})["cpt"][0], cpt, spdx)
+
     def test_document_notices_only_restrict(self):
         perms = catalog.source_permissions(self.OPEN, {"decisions": []})
         out, findings = catalog.document_permissions(perms, "x\nOther reproduction and display of these resources is prohibited.")
