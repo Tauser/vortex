@@ -6,14 +6,20 @@ O VORTEX Forge expande a Dataset Factory com produtores automáticos e reaprovei
 .venv/bin/python -m electronics_ai.factory.forge runs/forge-v1 --workers 8
 ```
 
-Cada estágio retoma de onde parou. A GPU fica oculta para o processo (`CUDA_VISIBLE_DEVICES=""`). Tudo é gravado em `runs/`, que é ignorado pelo Git.
+Cada estágio retoma de onde parou. Opções:
+
+- `--goal N` define a meta de aprovados registrada em `summary.json` (padrão 10.000).
+- `--releases 1000 5000 …` define os tamanhos das releases exportadas.
+- `--plan plano.json` sobrescreve a contagem de cada família procedural, e `--scale` multiplica o plano.
+
+O processo pega um bloqueio exclusivo (`.lock`) **antes** de gerar ou baixar qualquer candidato. Uma segunda execução na mesma pasta é recusada. A variável `CUDA_VISIBLE_DEVICES` é esvaziada na importação do módulo, antes de qualquer `torch`, e os workers herdam esse valor. O processo também aborta se o CUDA estiver visível ou já inicializado. Tudo é gravado em `runs/`, que é ignorado pelo Git.
 
 ## Produtores
 
 | Módulo | Componente | O que produz | Validação |
 | --- | --- | --- | --- |
 | `forge_procedural.py` | Forge + Lab | Dez famílias de circuitos com topologia aleatória e semente fixa: redes DC, diagnóstico de falha única, redes com diodos, filtros AC, transitórios RC multinó, redes térmicas, modelos Cauer, polarização de NPN, impedância de componentes reais e ondulação de buck | Solver Python independente (nodal exato, Newton com gmin, autovalores) comparado ao ngspice 36 em cada grandeza; tolerância explícita por métrica |
-| `forge_oshw.py` | Forge + Bridge | Perguntas de conectividade (membros de rede, pinagem de CIs) de projetos reais de hardware aberto em KiCad | Licença detectada no arquivo LICENSE do commit fixado e igual ao SPDX esperado; netlist exportada pelo `kicad-cli`; referências e valores conferidos por um parser independente dos `.kicad_sch` (≥ 95 %) |
+| `forge_oshw.py` | Forge + Bridge | Interpretação de netlist com contexto: cada enunciado traz o trecho da netlist em torno de um CI e pergunta pinagem, passivos ligados, desacoplamento ou pull-ups. A resposta depende do trecho, não da memória da placa | Licença verificada **por artefato**: cada `.kicad_sch` (raiz e folhas hierárquicas) e o `.kicad_pro` precisam estar sob um LICENSE igual ao SPDX esperado. Arquivos em submódulos ou com declarações conflitantes no title block/propriedades (CC-BY-SA, NC, GPL, CERN-OHL-S/W, "all rights reserved"…) e README que cite licença conflitante levam à quarentena. Netlist do `kicad-cli`, referências e valores conferidos por um parser independente (≥ 95 %) e respostas recalculadas por um segundo parser do próprio trecho |
 | `forge_solvers.py` | Lab | Solvers DC/AC/transitório e executor de ngspice em lote | Testes unitários contra soluções fechadas |
 | `forge.py` | Forge | Orquestrador: produtores → fila industrial → releases | Esquema tipado, escopo de procedência, triagem contra holdouts (hash, forma e E5), deduplicação por enunciado sem números e por assinatura topológica canônica, splits por família, auditoria do tokenizer e manifestos com hashes |
 

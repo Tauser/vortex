@@ -35,7 +35,16 @@ Foram auditadas 15 fontes, 12 com revisões imutáveis, e selados 24 casos finai
 
 ## Ensaio de LoRA BF16
 
-{{PROBE}}
+Dois ensaios descartáveis rodaram no `Qwen/Qwen3.5-4B` pós-treinado (revisão `851bf6e`) em BF16 com LoRA r = 8, α = 16, contexto de 1.024 tokens, acumulação 4, taxa de aprendizado 1e-4, seed 3407 e 50 passos. Cada ensaio parou no passo 3, recarregou adaptador, otimizador e estados aleatórios e terminou na retomada. Os valores abaixo vêm dos relatórios em `runs/` (`report-*.json`, `result.json` e regressões visuais).
+
+| Ensaio | Split de treino (SHA-256 de `train.tokens.jsonl`) | Retomada | Tokens/s | Tokens supervisionados/s | Passo mediano | Pico global de VRAM | Temperatura máx. |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Checkpoint A final | `56ce2163…` (release-1000) | passo 3 → 50 | 928,5 | 285,2 | 0,593 s | 10.965 MiB | 61 °C |
+| Release do pool expandido | `dff87290…` (release-1000) | passo 3 → 50 | 929,6 | 273,9 | 0,659 s | 10.902 MiB | 62 °C |
+
+A loss média de treino caiu de 1,84 para 0,61 no primeiro ensaio e de 1,97 para 0,72 no segundo, comparando os 10 primeiros com os 10 últimos passos. Essa loss foi medida no próprio split de treino e **não mede qualidade**. A projeção de tempo por época a partir do segundo ensaio é de cerca de 2.317 s para 10.000 exemplos e 11.586 s para 50.000.
+
+Na regressão visual, com o adaptador aplicado só ao backbone de linguagem, o primeiro ensaio manteve 7 de 8 acertos da linha de base e o segundo chegou a 8 de 8, sem perder nenhum caso. Os quatro controles sem imagem do segundo ensaio erraram, como esperado. Com oito casos, o teste detecta apenas regressão grosseira. Os adaptadores continuam experimentais e não foram promovidos.
 
 ## Preparação da Fase 4
 

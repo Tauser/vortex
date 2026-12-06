@@ -53,6 +53,10 @@ Todos os casos simulados passaram na comparação, exceto 17 filtros AC e 1 rede
 
 Doze repositórios registrados. Nove passaram na licença (Apache-2.0 detectada no LICENSE do commit fixado) e na conferência ref/valor (1,0 em todos). Dois não têm projeto KiCad 6+ na raiz e um não estava acessível. Foram gerados 2.484 candidatos, e 1.547 ficaram após a deduplicação. Os commits estão fixados em `datasets/factory/forge/oshw_pins.json`.
 
+## Revisão posterior
+
+Depois da revisão técnica, as perguntas de hardware aberto da `forge-v1` passaram a ser consideradas inadequadas. Elas perguntavam conexões de uma placa específica sem fornecer contexto, o que favorece memorização. O gerador atual inclui o trecho da netlist no enunciado e audita a licença por artefato. A primeira importação nesse formato gerou 467 candidatos de 9 placas aprovadas. A `forge-v1` fica como registro histórico, e as próximas releases usam o novo formato.
+
 ## Limitações
 
 - **Potência continua fraca (143).** A família térmica esgota rapidamente as estruturas distintas, e o buck tem topologia fixa. É preciso criar geradores estruturais de conversores e de dissipação.

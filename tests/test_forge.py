@@ -100,28 +100,68 @@ class ValidatorTests(unittest.TestCase):
 
 class OshwTests(unittest.TestCase):
     NET = """(export (version "E") (components (comp (ref "U1") (value "LDO") (footprint "SOT-23-5")
-      (libsource (lib "x") (part "LDO") (description "d"))) (comp (ref "C1") (value "1u") (footprint "0402")))
-      (nets (net (code "1") (name "/VBUS") (node (ref "U1") (pin "1") (pinfunction "VIN") (pintype "power_in"))
-      (node (ref "C1") (pin "1") (pintype "passive"))) (net (code "2") (name "GND") (node (ref "U1") (pin "2"))
-      (node (ref "C1") (pin "2"))) (net (code "3") (name "Net-(U1-EN)") (node (ref "U1") (pin "3")))))"""
+      (libsource (lib "x") (part "LDO") (description "d"))) (comp (ref "C1") (value "1u") (footprint "0402"))
+      (comp (ref "R1") (value "10k") (footprint "0402")))
+      (nets (net (code "1") (name "+3V3") (node (ref "U1") (pin "1") (pinfunction "VIN") (pintype "power_in"))
+      (node (ref "C1") (pin "1") (pintype "passive")) (node (ref "R1") (pin "1")))
+      (net (code "2") (name "GND") (node (ref "U1") (pin "2")) (node (ref "C1") (pin "2")))
+      (net (code "3") (name "/Ctl, A/EN") (node (ref "U1") (pin "3") (pinfunction "EN")) (node (ref "R1") (pin "2")))))"""
 
-    def test_netlist_and_license(self):
+    def build(self, root):
+        (root / "x.net").write_text(self.NET)
+        (root / "LICENSE").write_text("Apache License\nVersion 2.0, January 2004\n")
+        return forge_oshw.parse_netlist(root / "x.net")
+
+    def test_contextual_examples_and_validator(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            (root / "x.net").write_text(self.NET)
-            (root / "LICENSE").write_text("Apache License\nVersion 2.0, January 2004\n")
-            comps, nets = forge_oshw.parse_netlist(root / "x.net")
+            comps, nets = self.build(root)
             self.assertEqual(comps["U1"]["footprint"], "SOT-23-5")
             self.assertEqual(forge_oshw.detect_license(root)[0], "Apache-2.0")
             source = {"id": "oshw-test", "repo": "https://example.invalid/o/r"}
-            receipt = {"spdx": "Apache-2.0", "commit": "a" * 40, "crosscheck_ref_value_agreement": 1.0}
+            receipt = {"spdx": "Apache-2.0", "commit": "a" * 40, "crosscheck_ref_value_agreement": 1.0,
+                       "artifacts": [{"path": "board.kicad_sch", "sha256": "0", "license": "Apache-2.0", "license_sha256": "0"}]}
             rows, _ = forge_oshw.candidates_for(source, "a" * 40, "Apache-2.0", root / "board.kicad_sch", comps, nets, receipt, 0)
-            texts = [r["messages"][1]["content"] for r in rows]
-            self.assertTrue(any("U1" in t and "C1" in t and "Apache-2.0" in t for t in texts))
-            self.assertFalse(any("Net-(" in r["messages"][0]["content"] for r in rows))
+            kinds = {r["subdomain"]: r for r in rows}
+            self.assertEqual(set(kinds), {"oshw-pinout", "oshw-attached", "oshw-decoupling", "oshw-pullups"})
+            prompt = kinds["oshw-pullups"]["messages"][0]["content"]
+            self.assertIn('"/Ctl, A/EN": U1.3(EN), R1.2', prompt)  # the answer is derivable from the prompt
+            self.assertIn("R1 (10k): /Ctl, A/EN → +3V3", kinds["oshw-pullups"]["messages"][1]["content"])
+            self.assertIn("C1 (1u)", kinds["oshw-decoupling"]["messages"][1]["content"])
             forge.init_validator(["oshw-test"])
             self.assertIsNone(forge.validate_candidate(json.loads(json.dumps(rows[0])))[-1])
+            bad = json.loads(json.dumps(rows[0]))
+            bad["evidence"][0]["artifacts"][0]["license"] = "CC-BY-SA-4.0"
+            self.assertIn("artifact-level", forge.validate_candidate(bad)[-1])
             forge.init_validator([])
+
+    def test_artifact_audit_flags_conflicts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "LICENSE").write_text("Apache License\nVersion 2.0, January 2004\n")
+            (root / "sub").mkdir()
+            (root / "sub" / "LICENSE").write_text("Creative Commons Attribution-ShareAlike 4.0 International")
+            (root / "top.kicad_sch").write_text('(kicad_sch (sheet (property "Sheetfile" "sub/child.kicad_sch")) '
+                                                '(title_block (comment 1 "Licensed CC BY-SA")))')
+            (root / "sub" / "child.kicad_sch").write_text("(kicad_sch)")
+            artifacts, problems = forge_oshw.audit_artifacts(root, root / "top.kicad_sch", "Apache-2.0")
+            self.assertEqual(len(artifacts), 2)
+            self.assertTrue(any("conflicting" in p for p in problems))
+            self.assertTrue(any("child.kicad_sch: governing license unknown" in p for p in problems))
+
+
+class OrchestratorTests(unittest.TestCase):
+    def test_cpu_isolation_and_lock(self):
+        import fcntl
+        import os
+        self.assertEqual(os.environ.get("CUDA_VISIBLE_DEVICES"), "")
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            with (out / ".lock").open("a") as held:
+                fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                with self.assertRaises(SystemExit):
+                    forge.main([str(out), "--goal", "5", "--releases", "2"])
+            self.assertFalse((out / "candidates").exists())  # nothing generated without the lock
 
 
 if __name__ == "__main__":

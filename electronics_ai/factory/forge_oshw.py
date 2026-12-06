@@ -25,6 +25,8 @@ from pathlib import Path
 
 from .examples import kickoff
 
+SPARSE = ("LICENSE*", "COPYING*", "/README*", "/.gitmodules", "*.kicad_sch", "*.kicad_pro")
+CONFLICTS = re.compile(r"(?i)\b(CC[ -]?BY[ -]?(?:NC|SA|ND)|non[- ]?commercial|CERN[- ]OHL[- ]?[SW]|[AL]?GPL|all rights reserved|proprietary|confidential|do not distribute)\b")
 REGISTRY = Path("datasets/factory/forge/oshw_sources.json")
 PINNED = Path("datasets/factory/forge/oshw_pins.json")
 KICAD = os.environ.get("VORTEX_KICAD_CLI", "/mnt/c/Program Files/KiCad/9.0/bin/kicad-cli.exe")
@@ -85,7 +87,7 @@ def fetch(source, target: Path, pinned=None):
         git("init", "-q", cwd=target)
         git("remote", "add", "origin", source["repo"], cwd=target)
         git("config", "core.sparseCheckout", "true", cwd=target)
-        git("sparse-checkout", "set", "--no-cone", "/LICENSE*", "/COPYING*", "*.kicad_sch", "*.kicad_pro", cwd=target)
+    git("sparse-checkout", "set", "--no-cone", *SPARSE, cwd=target)
     commit = pinned or git("ls-remote", source["repo"], "HEAD", timeout=60).split()[0]
     git("fetch", "-q", "--depth", "1", "--filter=blob:none", "origin", commit, cwd=target, timeout=900)
     git("checkout", "-q", "--force", commit, cwd=target, timeout=900)
@@ -154,60 +156,225 @@ def pin_text(node, lang):
     return f"{node['ref']} {word} {node['pin']}" + (f" ({node['function']})" if node["function"] else "")
 
 
-def candidates_for(source, commit, spdx, sch, comps, nets, receipt, start):
+def sheet_files(root_sch: Path):
+    """Root schematic plus every hierarchical sheet it references (recursively)."""
+    seen, queue = [], [root_sch]
+    while queue:
+        path = queue.pop()
+        if path in seen or not path.is_file():
+            continue
+        seen.append(path)
+        tree = sexpr(path.read_text(encoding="utf-8", errors="replace"))
+        for sheet in children(tree, "sheet"):
+            props = {q[1]: q[2] for q in children(sheet, "property") if len(q) > 2}
+            name = props.get("Sheetfile") or props.get("Sheet file")
+            if name:
+                queue.append((path.parent / name).resolve())
+    return seen
+
+
+def governing_license(path: Path, repo: Path):
+    folder = path.parent
+    while True:
+        spdx, name, digest = detect_license(folder)
+        if name:
+            return spdx, str((folder / name).relative_to(repo)), digest
+        if folder == repo or repo not in folder.parents:
+            return None, None, None
+        folder = folder.parent
+
+
+def submodule_paths(repo: Path):
+    modules = repo / ".gitmodules"
+    if not modules.is_file():
+        return []
+    return [repo / m for m in re.findall(r"(?m)^\s*path\s*=\s*(.+?)\s*$", modules.read_text(errors="replace"))]
+
+
+def audit_artifacts(repo: Path, root_sch: Path, expected: str):
+    """License verification for every file that feeds the netlist, not only the repository root."""
+    artifacts, problems = [], []
+    subs = submodule_paths(repo)
+    files = sheet_files(root_sch.resolve())
+    project = root_sch.with_suffix(".kicad_pro")
+    for path in files + ([project] if project.is_file() else []):
+        path = path.resolve()
+        if repo.resolve() not in path.parents:
+            problems.append(f"{path.name}: outside repository")
+            continue
+        spdx, license_file, digest = governing_license(path, repo.resolve())
+        text = path.read_text(encoding="utf-8", errors="replace")
+        statements = sorted({m.group(0) for m in CONFLICTS.finditer(" ".join(
+            q for q in re.findall(r'\((?:comment|company|property)\s+[^)]*\)', text)))})
+        entry = {"path": str(path.relative_to(repo.resolve())), "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                 "license": spdx, "license_file": license_file, "license_sha256": digest, "conflicting_statements": statements}
+        if any(sub.resolve() in path.parents for sub in subs):
+            problems.append(f"{entry['path']}: inside a git submodule")
+        if spdx != expected:
+            problems.append(f"{entry['path']}: governing license {spdx or 'unknown'} != {expected}")
+        if statements:
+            problems.append(f"{entry['path']}: conflicting statements {statements}")
+        artifacts.append(entry)
+    readme = sorted(repo.glob("README*"))
+    if readme:
+        lines = [l for l in readme[0].read_text(encoding="utf-8", errors="replace").splitlines() if re.search(r"(?i)licen[cs]", l)]
+        hits = sorted({m.group(0) for l in lines for m in CONFLICTS.finditer(l)})
+        if hits:
+            problems.append(f"README license statement mentions {hits}")
+    return artifacts, problems
+
+
+POWER = re.compile(r"(?i)^/?(\+?\d+V\d*|\+?\d*V\d+|V(CC|DD|BAT|BUS|IN|SYS)\w*|\+\w+|\w*_?(3V3|1V8|5V0?|12V|1V2|0V9|2V5)\w*)$")
+GROUND = re.compile(r"(?i)^/?(A|D|P)?(GND|VSS)\w*$")
+PASSIVE = ("R", "C", "L", "FB")
+LINE = re.compile(r'^"([^"]+)": (.*)$')
+
+
+def is_passive(ref):
+    head = re.match(r"[A-Z]+", ref or "")
+    return bool(head) and head.group(0) in PASSIVE
+
+
+def excerpt(ic, comps, by_ref, nets_by_name, limit=6):
+    """Self-contained netlist context around one IC: its pins, their nets and neighbours."""
+    lines_nets, shown = [], {ic}
+    for node, net in sorted(by_ref[ic], key=lambda e: (len(e[0]["pin"]), e[0]["pin"])):
+        others = [n for n in nets_by_name[net] if n["ref"] != ic]
+        head = others[:limit]
+        shown.update(n["ref"] for n in head)
+        ic_pins = [n for n in nets_by_name[net] if n["ref"] == ic]
+        nodes = [f"{n['ref']}.{n['pin']}" + (f"({n['function']})" if n["function"] else "") for n in ic_pins + head]
+        extra = len(others) - len(head)
+        lines_nets.append((net, ", ".join(nodes) + (f", +{extra}" if extra else "")))
+    seen, nets_lines = set(), []
+    for net, text in lines_nets:
+        if net not in seen:
+            seen.add(net)
+            nets_lines.append(f'"{net}": {text}')
+    parts = [f"{r} {comps.get(r, {}).get('value', '?')}" for r in sorted(shown)]
+    return "Componentes/Components: " + "; ".join(parts) + "\n" + "\n".join(nets_lines)
+
+
+def parse_excerpt(text):
+    """Independent re-reading of the excerpt text (second implementation for the answers)."""
+    head, *rows = text.split("\n")
+    values = dict(item.split(" ", 1) for item in head.split(": ", 1)[1].split("; "))
+    nets = {}
+    for row in rows:
+        match = LINE.match(row)
+        if not match:
+            raise ValueError(f"Unparseable excerpt line: {row[:60]}")
+        name, body = match.groups()
+        nodes = []
+        for item in body.split(", "):
+            if item.startswith("+"):
+                continue
+            ref_pin = item.split("(", 1)[0]
+            ref, pin = ref_pin.rsplit(".", 1)
+            nodes.append((ref, pin))
+        nets[name] = nodes
+    return values, nets
+
+
+def answers_from(ic, values, nets):
+    pinout = sorted(((pin, net) for net, nodes in nets.items() for ref, pin in nodes if ref == ic),
+                    key=lambda x: (len(x[0]), x[0]))
+    two_ends = defaultdict(list)
+    for net, nodes in nets.items():
+        for ref, pin in nodes:
+            if ref != ic and is_passive(ref):
+                two_ends[ref].append(net)
+    attached = sorted((ref, tuple(sorted(set(ns)))) for ref, ns in two_ends.items())
+    ic_nets = {net for _, net in pinout}
+    decoupling = sorted(ref for ref, ns in attached if ref.startswith("C") and len(ns) == 2
+                        and any(n in ic_nets and POWER.match(n) for n in ns) and any(GROUND.match(n) for n in ns))
+    pullups = sorted((ref, ns) for ref, ns in attached if ref.startswith("R") and len(ns) == 2
+                     and sum(bool(POWER.match(n)) for n in ns) == 1
+                     and any(n in ic_nets and not POWER.match(n) and not GROUND.match(n) for n in ns))
+    return {"pinout": pinout, "attached": attached, "decoupling": decoupling, "pullups": pullups}
+
+
+def render(kind, ic, ans, values, lang):
+    pt = lang == "pt"
+    if kind == "pinout":
+        return "; ".join(f"{'pino' if pt else 'pin'} {pin} → {net}" for pin, net in ans["pinout"])
+    if kind == "attached":
+        return "; ".join(f"{ref} ({values.get(ref, '?')}) {'entre' if pt else 'between'} " +
+                         (f" {'e' if pt else 'and'} ".join(ns) if len(ns) > 1 else ns[0]) for ref, ns in ans["attached"])
+    if kind == "decoupling":
+        return ", ".join(f"{ref} ({values.get(ref, '?')})" for ref in ans["decoupling"])
+    return "; ".join(f"{ref} ({values.get(ref, '?')}): {[n for n in ns if not POWER.match(n)][0]} → "
+                     f"{[n for n in ns if POWER.match(n)][0]}" for ref, ns in ans["pullups"])
+
+
+QUESTIONS = {
+    "pinout": ("Com base apenas neste trecho, a que rede está ligado cada pino de {ic}?",
+               "Using only this excerpt, which net is each pin of {ic} connected to?"),
+    "attached": ("Com base apenas neste trecho, quais componentes passivos se ligam às redes de {ic} e entre quais redes cada um está?",
+                 "Using only this excerpt, which passive components touch the nets of {ic}, and between which nets is each one?"),
+    "decoupling": ("Com base apenas neste trecho, quais capacitores desacoplam alimentações de {ic} (de uma rede de alimentação do CI para o terra)?",
+                   "Using only this excerpt, which capacitors decouple supplies of {ic} (from one of its supply nets to ground)?"),
+    "pullups": ("Com base apenas neste trecho, quais resistores puxam sinais de {ic} para um trilho de alimentação, e de qual sinal para qual trilho?",
+                "Using only this excerpt, which resistors pull signals of {ic} up to a supply rail, from which signal to which rail?"),
+}
+
+
+def candidates_for(source, commit, spdx, sch, comps, nets, receipt, start, max_chars=1500):
     owner_repo = "/".join(source["repo"].rstrip("/").split("/")[-2:])
     project = sch.stem
     cite = f"{owner_repo} @ {commit[:12]}, {spdx}"
     base = {"sources": [source["id"]], "license": f"{spdx}; atribuição: {owner_repo} (commit {commit})",
-            "validation_method": "kicad-cli-netlist-with-schematic-crosscheck"}
-    rows, n = [], start
-    by_ref = defaultdict(list)
+            "validation_method": "kicad-cli-netlist-context-with-independent-reparse"}
+    by_ref, nets_by_name = defaultdict(list), {}
     for net in nets:
+        nets_by_name[net["name"]] = net["nodes"]
         for node in net["nodes"]:
             by_ref[node["ref"]].append((node, net["name"]))
-    for net in nets:
-        if not named(net) or not 2 <= len(net["nodes"]) <= 10:
+    out, n = [], start
+    for ic in sorted(by_ref):
+        if not re.match(r"^(U|IC)\d", ic) or not 3 <= len(by_ref[ic]) <= 32:
             continue
-        lang = "pt" if int(hashlib.sha256(net["name"].encode()).hexdigest(), 16) % 2 else "en"
-        members = "; ".join(pin_text(node, lang) for node in sorted(net["nodes"], key=lambda x: (x["ref"], x["pin"])))
-        if lang == "pt":
-            prompt = (f"No esquemático KiCad do projeto aberto {owner_repo} (folha raiz {project}, commit {commit[:12]}, "
-                      f"licença {spdx}), quais pinos de componentes estão ligados à rede {net['name']}?")
-            answer = f"Pela netlist exportada com kicad-cli, a rede {net['name']} conecta: {members}. Fonte: {cite}."
-        else:
-            prompt = (f"In the KiCad schematic of the open hardware project {owner_repo} (root sheet {project}, commit {commit[:12]}, "
-                      f"license {spdx}), which component pins are connected to net {net['name']}?")
-            answer = f"According to the kicad-cli netlist export, net {net['name']} connects: {members}. Source: {cite}."
-        rows.append((prompt, answer, lang, "net", net["name"]))
-    for ref, entries in sorted(by_ref.items()):
-        comp = comps.get(ref, {})
-        if not ref.startswith("U") or not 3 <= len(entries) <= 32:
+        if any(not net or '"' in net for _, net in by_ref[ic]):
+            continue  # net names that would make the quoted excerpt ambiguous
+        context = excerpt(ic, comps, by_ref, nets_by_name)
+        if len(context) > max_chars:
+            context = excerpt(ic, comps, by_ref, nets_by_name, limit=2)
+        if len(context) > max_chars:
             continue
-        lang = "pt" if int(hashlib.sha256(ref.encode()).hexdigest(), 16) % 2 else "en"
-        listing = "; ".join(f"{node['pin']}" + (f" ({node['function']})" if node["function"] else "") + f" → {net}"
-                            for node, net in sorted(entries, key=lambda e: (len(e[0]["pin"]), e[0]["pin"])))
-        part = comp.get("value") or comp.get("part") or "?"
-        if lang == "pt":
-            prompt = (f"No projeto aberto {owner_repo} (folha raiz {project}, commit {commit[:12]}, licença {spdx}), "
-                      f"a que rede está ligado cada pino de {ref} ({part}, footprint {comp.get('footprint', '?')})?")
-            answer = f"Pela netlist do kicad-cli, os pinos de {ref} ({part}) ligam-se a: {listing}. Fonte: {cite}."
-        else:
-            prompt = (f"In the open hardware project {owner_repo} (root sheet {project}, commit {commit[:12]}, license {spdx}), "
-                      f"which net is each pin of {ref} ({part}, footprint {comp.get('footprint', '?')}) connected to?")
-            answer = f"From the kicad-cli netlist, the pins of {ref} ({part}) connect to: {listing}. Source: {cite}."
-        rows.append((prompt, answer, lang, "pinout", ref))
-    out = []
-    for prompt, answer, lang, kind, target in rows:
-        identifier = f"forge-oshw-{n:06d}"
-        n += 1
-        row = kickoff(identifier, "pcb", lang, "intermediate", "calculation", prompt, answer, [source["id"]],
-                      f"{source['id']}:{project}")
-        row.update(base, subdomain=f"oshw-{kind}", assumptions=[
-            "Conectividade lógica do esquemático; não verifica layout, montagem ou funcionamento." if lang == "pt"
-            else "Logical schematic connectivity; does not verify layout, assembly or operation."],
-            evidence=[{**receipt, "question": kind, "target": target}],
-            industrial_signature=hashlib.sha256(json.dumps([source["id"], project, kind, target]).encode()).hexdigest())
-        out.append(row)
+        try:
+            values, parsed = parse_excerpt(context)
+        except ValueError:
+            continue
+        ans = answers_from(ic, values, parsed)
+        # First implementation: the structured netlist restricted to the shown nodes.
+        direct = sorted(((node["pin"], net) for node, net in by_ref[ic]), key=lambda x: (len(x[0]), x[0]))
+        if direct != ans["pinout"]:
+            raise ValueError(f"Excerpt re-parse disagrees with netlist for {ic}")
+        lang = "pt" if int(hashlib.sha256(f"{source['id']}{ic}".encode()).hexdigest(), 16) % 2 else "en"
+        header = (f"Trecho de netlist KiCad do projeto aberto {owner_repo} (folha {project}, commit {commit[:12]}, {spdx}), "
+                  f"centrado em {ic} ({comps.get(ic, {}).get('value', '?')}). Formato: \"rede\": REF.pino(função); "
+                  f"'+N' indica nós omitidos.\n" if lang == "pt" else
+                  f"KiCad netlist excerpt from the open hardware project {owner_repo} (sheet {project}, commit {commit[:12]}, {spdx}), "
+                  f"centred on {ic} ({comps.get(ic, {}).get('value', '?')}). Format: \"net\": REF.pin(function); "
+                  f"'+N' marks omitted nodes.\n")
+        for kind in ("pinout", "attached", "decoupling", "pullups"):
+            if not ans[kind]:
+                continue
+            body = render(kind, ic, ans, values, lang)
+            question = QUESTIONS[kind][0 if lang == "pt" else 1].format(ic=ic)
+            answer = (("Lendo o trecho: " if lang == "pt" else "Reading the excerpt: ") + body +
+                      (f". Fonte: {cite}." if lang == "pt" else f". Source: {cite}."))
+            identifier = f"forge-oshw-{n:06d}"
+            n += 1
+            row = kickoff(identifier, "pcb", lang, "intermediate", "calculation", header + context + "\n" + question,
+                          answer, [source["id"]], f"{source['id']}:{project}")
+            row.update(base, subdomain=f"oshw-{kind}", assumptions=[
+                "Resposta restrita ao trecho fornecido; conectividade lógica do esquemático." if lang == "pt"
+                else "Answer restricted to the given excerpt; logical schematic connectivity."],
+                evidence=[{**receipt, "question": kind, "target": ic,
+                           "context_sha256": hashlib.sha256(context.encode()).hexdigest()}],
+                industrial_signature=hashlib.sha256(json.dumps([source["id"], project, kind, ic]).encode()).hexdigest())
+            out.append(row)
     return out, n
 
 
@@ -238,6 +405,12 @@ def run(output: Path, only=None, min_crosscheck=0.95):
                 netfile.parent.mkdir(parents=True, exist_ok=True)
                 project = {"root": str(sch.relative_to(repo_dir))}
                 try:
+                    artifacts, problems = audit_artifacts(repo_dir, sch, source["expected_spdx"])
+                    project["artifacts"] = artifacts
+                    if problems:
+                        project["status"] = "quarantine: " + "; ".join(problems)[:400]
+                        record["projects"].append(project)
+                        continue
                     version = export_netlist(sch, netfile)
                     comps, nets = parse_netlist(netfile)
                     independent = parse_schematics(sch.parent)
@@ -251,11 +424,12 @@ def run(output: Path, only=None, min_crosscheck=0.95):
                     else:
                         receipt = {"repo": source["repo"], "commit": commit, "spdx": spdx, "license_sha256": license_sha,
                                    "schematic": project["root"], "netlist_sha256": hashlib.sha256(netfile.read_bytes()).hexdigest(),
-                                   "kicad_cli": version, "crosscheck_ref_value_agreement": round(ratio, 4)}
+                                   "kicad_cli": version, "crosscheck_ref_value_agreement": round(ratio, 4),
+                                   "artifacts": [{k: a[k] for k in ("path", "sha256", "license", "license_sha256")} for a in artifacts]}
                         made, n = candidates_for(source, commit, spdx, sch, comps, nets, receipt, n)
                         rows += made
                         project.update(status="approved", examples=len(made))
-                except (RuntimeError, IndexError, subprocess.TimeoutExpired) as error:
+                except (RuntimeError, IndexError, ValueError, KeyError, subprocess.TimeoutExpired) as error:
                     project["status"] = f"error: {str(error)[:200]}"
                 record["projects"].append(project)
             record["status"] = "approved" if any(p.get("status") == "approved" for p in record["projects"]) else "no usable project"

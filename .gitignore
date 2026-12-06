@@ -4,14 +4,36 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .env
+.env.*
 .cache/
-models/
-checkpoints/
 outputs/
 runs/
 logs/
 datasets/raw/
+/unsloth_compiled_cache/
+
+# Model weights, adapters, optimizer state and training checkpoints stay out of Git.
+models/
+/checkpoints/
+adapter/
+adapters/
+**/checkpoint-*/
 *.gguf
 *.safetensors
 *.bin
-/unsloth_compiled_cache/
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.h5
+*.npz
+
+# Hash-only release manifests under datasets/ are authorized; nothing else under a checkpoints/ dir is.
+datasets/**/checkpoints/*
+!datasets/**/checkpoints/*.json
+
+# Reserved evaluation sets never enter the public repository.
+benchmarks/**/private/
+benchmarks/**/reserved/
+**/*.private.jsonl
+**/*.reserved.jsonl

@@ -10,19 +10,26 @@ One command chains every producer and the industrial quality gates:
    screening (E5 on CPU), structural/signature de-duplication, family-level splits,
    tokenizer audit and Parquet/JSONL releases with hashed manifests.
 
-Every stage is resumable. The run never touches the GPU and never writes outside its
+Every stage is resumable and guarded by an exclusive lock taken before generation.
+The process hides CUDA at import time and refuses to run if a GPU is visible. It never touches the GPU and never writes outside its
 output directory. The industrial module is reused, not modified, so earlier queues keep
 their identities.
 """
 
 from __future__ import annotations
 
+import os
+
+# GPU isolation must happen before torch/transformers are imported anywhere in this
+# process; spawned workers inherit the variable. The GPU is reserved for training.
+os.environ["CUDA_VISIBLE_DEVICES"] = ""
+
 import argparse
 import fcntl
 import hashlib
 import json
 import math
-import os
+import sys
 import time
 from concurrent.futures import ProcessPoolExecutor
 from multiprocessing import get_context
@@ -55,10 +62,15 @@ def check_forge_evidence(row):
             raise ValueError("Procedural evidence does not show solver/simulator agreement")
         if hashlib.sha256(row["evidence"][0]["netlist"].encode()).hexdigest() != row["evidence"][0]["netlist_sha256"]:
             raise ValueError("Netlist hash mismatch")
-    elif method == "kicad-cli-netlist-with-schematic-crosscheck":
+    elif method == "kicad-cli-netlist-context-with-independent-reparse":
         receipt = row["evidence"][0]
-        if receipt["spdx"] not in ALLOWLIST or receipt["crosscheck_ref_value_agreement"] < 0.95 or len(receipt["commit"]) != 40:
-            raise ValueError("Open-hardware receipt does not satisfy the source policy")
+        artifacts = receipt.get("artifacts") or []
+        if (receipt["spdx"] not in ALLOWLIST or receipt["crosscheck_ref_value_agreement"] < 0.95
+                or len(receipt["commit"]) != 40 or not artifacts
+                or any(a["license"] != receipt["spdx"] for a in artifacts)):
+            raise ValueError("Open-hardware receipt does not satisfy the artifact-level source policy")
+    elif row["id"].startswith("forge-"):
+        raise ValueError(f"Unknown Forge validation method: {method}")
 
 
 def validate_candidate(raw):
@@ -109,6 +121,20 @@ def stage(db, tier, candidates):
         db.execute("INSERT INTO meta VALUES ('staged','1')")
 
 
+def closest_safe(encoder, rows):
+    """Batch E5 screening; prompts beyond the encoder context are flagged instead of crashing the run."""
+    try:
+        return encoder.closest(rows)
+    except ValueError:
+        out = []
+        for row in rows:
+            try:
+                out.append(encoder.closest([row])[0])
+            except ValueError:
+                out.append(("encoder-context-exceeded", 1.0))
+        return out
+
+
 def process(db, tokenizer, encoder, screen, private, workers, approved):
     """Same gates as industrial.process, with the Forge provenance validator."""
     private_families, private_hashes, private_shapes, _ = private
@@ -119,7 +145,7 @@ def process(db, tokenizer, encoder, screen, private, workers, approved):
                                  (ind.CHUNK,)).fetchall():
             checked = list(pool.map(validate_candidate, (json.loads(item[2]) for item in jobs)))
             to_embed = [row for row, original, _, _, _ in checked if row and not original]
-            semantic = iter(encoder.closest(to_embed))
+            semantic = iter(closest_safe(encoder, to_embed))
             with db:
                 for (seq, identifier, _), (row, original, fixed_split, signature, error) in zip(jobs, checked, strict=True):
                     status, reason = "rejected", error
@@ -154,16 +180,40 @@ def process(db, tokenizer, encoder, screen, private, workers, approved):
                 print(f"processed {count}; approved {db.execute('SELECT COUNT(*) FROM approved').fetchone()[0]}", flush=True)
 
 
+def assert_cpu_only():
+    """Refuse to run if CUDA is visible or was initialised before the isolation took effect."""
+    if os.environ.get("CUDA_VISIBLE_DEVICES") != "":
+        raise RuntimeError("CUDA_VISIBLE_DEVICES must be empty for Forge runs")
+    torch = sys.modules.get("torch")
+    if torch is not None and (torch.cuda.is_initialized() or torch.cuda.is_available()):
+        raise RuntimeError("CUDA is visible to the Forge process; refusing to use the GPU")
+
+
 def run(args):
     os.environ["HF_HUB_OFFLINE"] = "1"
     os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
-    os.environ.setdefault("CUDA_VISIBLE_DEVICES", "")  # CPU only; the GPU belongs to training runs
+    assert_cpu_only()
     out = args.output
+    out.mkdir(parents=True, exist_ok=True)
+    lock = (out / ".lock").open("a")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)  # before any generation or download
+    except BlockingIOError:
+        lock.close()
+        raise SystemExit(f"Another Forge process holds {out / '.lock'}")
+    try:
+        return _run_locked(args, out)
+    finally:
+        lock.close()
+
+
+def _run_locked(args, out):
     candidates = out / "candidates"
     candidates.mkdir(parents=True, exist_ok=True)
     from . import forge_oshw, forge_procedural
 
-    plan = {k: max(1, int(v * args.scale)) for k, v in forge_procedural.PLAN.items()}
+    base = {**forge_procedural.PLAN, **(json.loads(args.plan.read_text()) if getattr(args, "plan", None) else {})}
+    plan = {k: max(1, int(v * args.scale)) for k, v in base.items() if k in forge_procedural.GENERATORS}
     procedural = forge_procedural.produce(candidates, plan, args.workers)
     oshw_report = candidates / "oshw-report.json"
     if not args.skip_oshw and not oshw_report.exists():
@@ -178,57 +228,64 @@ def run(args):
     identity.update(factory="vortex-forge-v1", forge_code_sha256={n: file_sha(here / n) for n in FORGE_CODE},
                     forge_candidates_sha256={p.name: file_sha(p) for p in sorted(candidates.glob("*.jsonl"))},
                     forge_approved_sources=approved_sources)
-    with (out / ".lock").open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        db = ind.open_queue(out / "queue.sqlite3", identity)
-        try:
-            stage(db, args.tier, candidates)
-            if db.execute("SELECT 1 FROM jobs WHERE status='pending' LIMIT 1").fetchone():
-                from .pipeline import tokenizer_for_export
-                tokenizer, checkpoint = tokenizer_for_export()
-                with Monitor(out / f"working-{time.time_ns()}.jsonl"):
-                    process(db, tokenizer, ProtectedEncoder(protected), Screening(protected), private,
-                            args.workers, approved_sources)
-            else:
-                import tomllib
-                with Path("configs/electrobench.toml").open("rb") as stream:
-                    checkpoint = tomllib.load(stream)["models"]["post"]
-            status = dict(db.execute("SELECT status,COUNT(*) FROM jobs GROUP BY status"))
-            reasons = dict(db.execute("SELECT substr(reason,1,80),COUNT(*) FROM jobs WHERE reason IS NOT NULL GROUP BY 1"))
-            domains = dict(db.execute("SELECT domain,COUNT(*) FROM approved GROUP BY domain"))
-            splits = dict(db.execute("SELECT split,COUNT(*) FROM approved GROUP BY split"))
-            methods = dict(db.execute("SELECT json_extract(payload,'$.validation_method'),COUNT(*) FROM approved GROUP BY 1"))
-            languages = dict(db.execute("SELECT json_extract(payload,'$.language'),COUNT(*) FROM approved GROUP BY 1"))
-            count = status.get("approved", 0)
-            releases = {}
-            for target in (1000, 5000, 10000):
-                name = f"release-{target}"
-                releases[name] = count >= target
-                if count >= target and not (out / name).exists():
-                    ind.write_release(db, out / name, target, {**identity, "tokenizer": checkpoint})
-            full = out / f"release-full-{count}"
-            if count and not full.exists():
-                ind.write_release(db, full, count, {**identity, "tokenizer": checkpoint})
-            summary = {"approved": count, "goal": 10000, "remaining_to_goal": max(0, 10000 - count),
-                       "status": status, "domains": domains, "splits": splits, "methods": methods,
-                       "languages": languages, "rejection_reasons": reasons, "releases": releases,
-                       "procedural": procedural["families"], "oshw_sources": approved_sources,
-                       "identity_sha256": canonical_hash(identity)}
-            write_json(out / "summary.json", summary)
-            print(json.dumps({k: summary[k] for k in ("approved", "remaining_to_goal", "domains", "splits")}), flush=True)
-            return summary
-        finally:
-            db.close()
+    db = ind.open_queue(out / "queue.sqlite3", identity)
+    try:
+        stage(db, args.tier, candidates)
+        if db.execute("SELECT 1 FROM jobs WHERE status='pending' LIMIT 1").fetchone():
+            from .pipeline import tokenizer_for_export
+            tokenizer, checkpoint = tokenizer_for_export()
+            with Monitor(out / f"working-{time.time_ns()}.jsonl"):
+                encoder = ProtectedEncoder(protected)
+                assert_cpu_only()
+                process(db, tokenizer, encoder, Screening(protected), private,
+                        args.workers, approved_sources)
+        else:
+            import tomllib
+            with Path("configs/electrobench.toml").open("rb") as stream:
+                checkpoint = tomllib.load(stream)["models"]["post"]
+        status = dict(db.execute("SELECT status,COUNT(*) FROM jobs GROUP BY status"))
+        reasons = dict(db.execute("SELECT substr(reason,1,80),COUNT(*) FROM jobs WHERE reason IS NOT NULL GROUP BY 1"))
+        domains = dict(db.execute("SELECT domain,COUNT(*) FROM approved GROUP BY domain"))
+        splits = dict(db.execute("SELECT split,COUNT(*) FROM approved GROUP BY split"))
+        methods = dict(db.execute("SELECT json_extract(payload,'$.validation_method'),COUNT(*) FROM approved GROUP BY 1"))
+        languages = dict(db.execute("SELECT json_extract(payload,'$.language'),COUNT(*) FROM approved GROUP BY 1"))
+        count = status.get("approved", 0)
+        releases = {}
+        for target in sorted(set(args.releases)):
+            name = f"release-{target}"
+            releases[name] = count >= target
+            if count >= target and not (out / name).exists():
+                ind.write_release(db, out / name, target, {**identity, "tokenizer": checkpoint})
+        full = out / f"release-full-{count}"
+        if count and not full.exists():
+            ind.write_release(db, full, count, {**identity, "tokenizer": checkpoint})
+        summary = {"approved": count, "goal": args.goal, "remaining_to_goal": max(0, args.goal - count),
+                   "status": status, "domains": domains, "splits": splits, "methods": methods,
+                   "languages": languages, "rejection_reasons": reasons, "releases": releases,
+                   "procedural": procedural["families"], "oshw_sources": approved_sources,
+                   "identity_sha256": canonical_hash(identity)}
+        write_json(out / "summary.json", summary)
+        print(json.dumps({k: summary[k] for k in ("approved", "remaining_to_goal", "domains", "splits")}), flush=True)
+        return summary
+    finally:
+        db.close()
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("output", type=Path)
     parser.add_argument("--tier", type=int, choices=(1, 2), default=2)
     parser.add_argument("--workers", type=int, choices=range(1, 13), default=8)
     parser.add_argument("--scale", type=float, default=1.0, help="Multiply the procedural plan")
     parser.add_argument("--skip-oshw", action="store_true")
-    run(parser.parse_args())
+    parser.add_argument("--goal", type=int, default=10000, help="Approved-example target reported in summary.json")
+    parser.add_argument("--releases", type=int, nargs="*", default=[1000, 5000, 10000],
+                        help="Release sizes to export once enough examples are approved")
+    parser.add_argument("--plan", type=Path, help="JSON object overriding per-family procedural counts")
+    args = parser.parse_args(argv)
+    if args.goal < 1 or any(r < 1 for r in args.releases):
+        parser.error("--goal and --releases must be positive")
+    run(args)
 
 
 if __name__ == "__main__":
