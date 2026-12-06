@@ -24,3 +24,9 @@
 - Checkpoint de 1.000 e pool integral de 1.789 exemplos aprovados.
 - Simulações ngspice, testes ERC e DRC do KiCad, contratos de ferramentas e bancada virtual ampliada.
 - Ensaio sustentado com retomada do LoRA BF16 e regressão visual.
+
+## 2026-12-05 · VORTEX e VORTEX Forge
+
+- Projeto renomeado para VORTEX — Engineering Intelligence, com o mapa do ecossistema em `VORTEX.md`. O pacote e os diretórios continuam com os nomes anteriores.
+- VORTEX Forge com geradores procedurais validados por solver Python e ngspice, importador de hardware aberto KiCad com controle de licença e orquestrador autônomo sobre a fila industrial.
+- Execução `forge-v1` com 12.152 exemplos aprovados e releases de 1.000, 5.000, 10.000 e 12.152 verificadas.
