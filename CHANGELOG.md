@@ -30,3 +30,9 @@
 - Projeto renomeado para VORTEX — Engineering Intelligence, com o mapa do ecossistema em `VORTEX.md`. O pacote e os diretórios continuam com os nomes anteriores.
 - VORTEX Forge com geradores procedurais validados por solver Python e ngspice, importador de hardware aberto KiCad com controle de licença e orquestrador autônomo sobre a fila industrial.
 - Execução `forge-v1` com 12.152 exemplos aprovados e releases de 1.000, 5.000, 10.000 e 12.152 verificadas.
+
+## 2026-12-06 · VORTEX Forge v2
+
+- Correções da revisão: meta e releases configuráveis, bloqueio antes da geração, isolamento da GPU, licença por artefato, netlists com contexto, `{{PROBE}}` preenchido com medições e `.gitignore` para manifestos.
+- Famílias de expansão: PDN, lógica combinacional, FSM, registradores, operações de bit, roteamento em grade e trajetórias de ferramentas.
+- Execução `forge-v2` com 51.890 exemplos aprovados e releases de 10.000, 25.000, 50.000 e 51.890.
