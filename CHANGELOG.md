@@ -43,3 +43,9 @@
 - `forge_audit.py`: diversidade por subdomínio e cruzamento treino/validação por família, projeto, repositório, topologia (Weisfeiler-Lehman) e template.
 - A auditoria encontrou 1.246 topologias nos dois splits da `forge-v2`. O reagrupamento por topologia e por repositório zerou o vazamento na `forge-v2.1`, que tem 52.135 aprovados e releases de 50.000 e 52.135 verificadas.
 
+## 2026-12-06 · VORTEX Knowledge Pipeline
+
+- `electronics_ai/knowledge/`: descoberta (seeds, sitemaps, páginas de links e API OpenStax), aquisição com robots.txt, limites por host e requisições condicionais, cache endereçado por hash, leitor de PDF em Python puro, extração de texto, tabelas, fórmulas, figuras e sumário com página, classificação, quase-duplicatas por SimHash, controle de qualidade, checkpoints e relatórios.
+- Catálogo de 16 fontes (`datasets/knowledge/sources.json`) e decisões de licença por fonte, finalidade e revisão (`decisions.json`). Coleções independentes para RAG, CPT, SFT, multimodal e quarentena.
+- Piloto de 100 documentos: 91 baixados, 5.041 páginas e 24 documentos liberados para RAG (4.048 chunks). Os 67 documentos de fabricantes ficaram em quarentena até a decisão de licença. Reprocessamento reprodutível byte a byte.
+

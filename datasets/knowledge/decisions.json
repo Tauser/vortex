@@ -1,0 +1,13 @@
+{
+ "schema": {
+  "source": "catalog id",
+  "version": "optional document revision, null = all",
+  "purpose": "store|rag|cpt|sft|multimodal|redistribute",
+  "level": "denied|review|allowed",
+  "decided_by": "person",
+  "date": "YYYY-MM-DD",
+  "rationale": "text",
+  "evidence": "terms URL or contract reference"
+ },
+ "decisions": []
+}

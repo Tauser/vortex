@@ -1,0 +1,651 @@
+{
+ "version": 1,
+ "updated": "2026-12-06",
+ "policy": "No purpose is allowed by default. Open licenses grant only the purposes listed in catalog.OPEN_LICENSES; vendor documents stay in review until a human decision is recorded in decisions.json. In-document notices can only restrict.",
+ "sources": [
+  {
+   "id": "ti",
+   "publisher": "Texas Instruments",
+   "homepage": "https://www.ti.com",
+   "kinds": [
+    "application_note",
+    "design_guide",
+    "reference_design",
+    "book"
+   ],
+   "adapter": {
+    "type": "seeds",
+    "seeds": [
+     {
+      "url": "https://www.ti.com/lit/pdf/slva477",
+      "kind": "application_note"
+     },
+     {
+      "url": "https://www.ti.com/lit/pdf/slva372",
+      "kind": "application_note"
+     },
+     {
+      "url": "https://www.ti.com/lit/pdf/slva057",
+      "kind": "application_note"
+     },
+     {
+      "url": "https://www.ti.com/lit/pdf/slva079",
+      "kind": "application_note"
+     },
+     {
+      "url": "https://www.ti.com/lit/pdf/sloa011",
+      "kind": "application_note"
+     },
+     {
+      "url": "https://www.ti.com/lit/pdf/sloa093",
+      "kind": "application_note"
+     },
+     {
+      "url": "https://www.ti.com/lit/pdf/slod006",
+      "kind": "book"
+     },
+     {
+      "url": "https://www.ti.com/lit/pdf/snva021",
+      "kind": "application_note"
+     },
+     {
+      "url": "https://www.ti.com/lit/pdf/snva559",
+      "kind": "application_note"
+     },
+     {
+      "url": "https://www.ti.com/lit/pdf/slua618",
+      "kind": "application_note"
+     },
+     {
+      "url": "https://www.ti.com/lit/pdf/spra953",
+      "kind": "application_note"
+     },
+     {
+      "url": "https://www.ti.com/lit/pdf/slla272",
+      "kind": "application_note"
+     },
+     {
+      "url": "https://www.ti.com/lit/pdf/slyt166",
+      "kind": "application_note"
+     },
+     {
+      "url": "https://www.ti.com/lit/pdf/sloa058",
+      "kind": "application_note"
+     },
+     {
+      "url": "https://www.ti.com/lit/pdf/slaa322",
+      "kind": "application_note"
+     },
+     {
+      "url": "https://www.ti.com/lit/pdf/sbaa042",
+      "kind": "application_note"
+     },
+     {
+      "url": "https://www.ti.com/lit/pdf/slva301",
+      "kind": "application_note"
+     },
+     {
+      "url": "https://www.ti.com/lit/pdf/snva558",
+      "kind": "application_note"
+     },
+     {
+      "url": "https://www.ti.com/lit/pdf/slua341",
+      "kind": "application_note"
+     },
+     {
+      "url": "https://www.ti.com/lit/pdf/slyt413",
+      "kind": "application_note"
+     },
+     {
+      "url": "https://www.ti.com/lit/pdf/slva959",
+      "kind": "application_note"
+     },
+     {
+      "url": "https://www.ti.com/lit/pdf/sboa092",
+      "kind": "application_note"
+     },
+     {
+      "url": "https://www.ti.com/lit/pdf/sdya009",
+      "kind": "application_note"
+     },
+     {
+      "url": "https://www.ti.com/lit/pdf/szza036",
+      "kind": "application_note"
+     },
+     {
+      "url": "https://www.ti.com/lit/pdf/tidu187",
+      "kind": "reference_design"
+     }
+    ]
+   },
+   "license": {
+    "spdx": null,
+    "verified": false,
+    "notes": "Documents carry TI's IMPORTANT NOTICE: use limited to developing applications with TI products; other reproduction and display prohibited."
+   },
+   "terms": {
+    "url": "https://www.ti.com/legal/terms-conditions/terms-of-use.html",
+    "summary": "Vendor website terms; training and redistribution rights are not granted by publication."
+   },
+   "rate": {
+    "min_interval_s": 3
+   },
+   "pilot_quota": 25,
+   "max_mb": 60
+  },
+  {
+   "id": "espressif",
+   "publisher": "Espressif Systems",
+   "homepage": "https://www.espressif.com",
+   "kinds": [
+    "datasheet",
+    "design_guide",
+    "manual"
+   ],
+   "adapter": {
+    "type": "seeds",
+    "seeds": [
+     {
+      "url": "https://documentation.espressif.com/esp32_datasheet_en.pdf",
+      "kind": "datasheet"
+     },
+     {
+      "url": "https://documentation.espressif.com/esp32-c3_datasheet_en.pdf",
+      "kind": "datasheet"
+     },
+     {
+      "url": "https://documentation.espressif.com/esp32-s3_datasheet_en.pdf",
+      "kind": "datasheet"
+     },
+     {
+      "url": "https://documentation.espressif.com/esp32-c6_datasheet_en.pdf",
+      "kind": "datasheet"
+     },
+     {
+      "url": "https://documentation.espressif.com/esp32-wroom-32e_esp32-wroom-32ue_datasheet_en.pdf",
+      "kind": "datasheet"
+     },
+     {
+      "url": "https://documentation.espressif.com/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf",
+      "kind": "datasheet"
+     },
+     {
+      "url": "https://documentation.espressif.com/esp32_technical_reference_manual_en.pdf",
+      "kind": "manual"
+     },
+     {
+      "url": "https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32/esp-hardware-design-guidelines-en-master-esp32.pdf",
+      "kind": "design_guide"
+     },
+     {
+      "url": "https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/esp-hardware-design-guidelines-en-master-esp32s3.pdf",
+      "kind": "design_guide"
+     },
+     {
+      "url": "https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32c3/esp-hardware-design-guidelines-en-master-esp32c3.pdf",
+      "kind": "design_guide"
+     }
+    ]
+   },
+   "license": {
+    "spdx": null,
+    "verified": false,
+    "notes": "Espressif copyright; documentation terms not reviewed."
+   },
+   "terms": {
+    "url": "https://www.espressif.com/en/legal",
+    "summary": "Vendor website terms; training and redistribution rights are not granted by publication."
+   },
+   "rate": {
+    "min_interval_s": 10
+   },
+   "pilot_quota": 10,
+   "max_mb": 60
+  },
+  {
+   "id": "onsemi",
+   "publisher": "onsemi",
+   "homepage": "https://www.onsemi.com",
+   "kinds": [
+    "application_note",
+    "design_guide"
+   ],
+   "adapter": {
+    "type": "sitemap",
+    "sitemaps": [
+     "https://www.onsemi.com/sitemap_com_documents_1.xml"
+    ],
+    "include": "/download/application-notes/pdf/an[d]?-?\\d+\\.pdf$",
+    "kind": "application_note",
+    "max_candidates": 300
+   },
+   "license": {
+    "spdx": null,
+    "verified": false,
+    "notes": "onsemi copyright; terms not reviewed."
+   },
+   "terms": {
+    "url": "https://www.onsemi.com/site-terms",
+    "summary": "Vendor website terms; training and redistribution rights are not granted by publication."
+   },
+   "rate": {
+    "min_interval_s": 10
+   },
+   "pilot_quota": 15,
+   "max_mb": 60
+  },
+  {
+   "id": "nxp",
+   "publisher": "NXP Semiconductors",
+   "homepage": "https://www.nxp.com",
+   "kinds": [
+    "application_note",
+    "datasheet",
+    "manual"
+   ],
+   "adapter": {
+    "type": "sitemap",
+    "sitemaps": [
+     "https://www.nxp.com/sitemaps/sitemap_en_collateral.xml.gz",
+     "https://www.nxp.com/sitemaps/sitemap_en_document_previews.xml.gz"
+    ],
+    "include": "/docs/en/(application-note|data-sheet|user-guide|reference-manual)/[^/]+\\.pdf$",
+    "kind": "application_note",
+    "max_candidates": 300
+   },
+   "license": {
+    "spdx": null,
+    "verified": false,
+    "notes": "NXP copyright; terms not reviewed."
+   },
+   "terms": {
+    "url": "https://www.nxp.com/company/about-nxp/terms-of-use:TERMSOFUSE",
+    "summary": "Vendor website terms; training and redistribution rights are not granted by publication."
+   },
+   "rate": {
+    "min_interval_s": 5
+   },
+   "pilot_quota": 10,
+   "max_mb": 60
+  },
+  {
+   "id": "openstax",
+   "publisher": "OpenStax (Rice University)",
+   "homepage": "https://openstax.org",
+   "kinds": [
+    "book"
+   ],
+   "adapter": {
+    "type": "openstax",
+    "api": "https://openstax.org/apps/cms/api/v2/pages/?type=books.Book&fields=title,high_resolution_pdf_url,book_state,license_name,license_url,license_version&limit=200",
+    "titles": "^(Physics|University Physics Volume 2|University Physics Volume 3|College Physics 2e)$"
+   },
+   "license": {
+    "spdx": null,
+    "verified": false,
+    "document_license": "trusted-metadata",
+    "notes": "License declared per book by the publisher API (CC BY 4.0 or CC BY-NC-SA 4.0)."
+   },
+   "terms": {
+    "url": "https://openstax.org/license",
+    "summary": "Per-book Creative Commons license declared by the publisher."
+   },
+   "rate": {
+    "min_interval_s": 3
+   },
+   "pilot_quota": 4,
+   "max_mb": 250,
+   "robots": {
+    "rfc9309_hosts": [
+     "assets.openstax.org"
+    ],
+    "rationale": "assets.openstax.org is an S3 bucket that answers robots.txt with 403 AccessDenied (missing key). RFC 9309 §2.3.1.3 treats 4xx as unavailable; the PDFs are the publisher's official downloads listed by its API. Default policy for other hosts stays: 401/403 = disallow all."
+   }
+  },
+  {
+   "id": "mit-ocw",
+   "publisher": "MIT OpenCourseWare",
+   "homepage": "https://ocw.mit.edu",
+   "kinds": [
+    "course_material"
+   ],
+   "adapter": {
+    "type": "links",
+    "pages": [
+     "https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/pages/lecture-notes/",
+     "https://ocw.mit.edu/courses/6-012-microelectronic-devices-and-circuits-fall-2009/pages/lecture-notes/"
+    ],
+    "include": "/resources/[^/]+/$",
+    "resolve": "\\.pdf$",
+    "kind": "course_material",
+    "max_candidates": 60,
+    "landing_license": "(?i)creativecommons\\.org/licenses/by-nc-sa/4\\.0|Creative Commons"
+   },
+   "license": {
+    "spdx": "CC-BY-NC-SA-4.0",
+    "verified": true,
+    "verify_pattern": "(?i)creative commons|ocw\\.mit\\.edu/terms|MIT OpenCourseWare",
+    "notes": "OCW site-wide license CC BY-NC-SA 4.0; some third-party content inside courses is excluded by OCW. The license statement is checked on each resource landing page during discovery."
+   },
+   "terms": {
+    "url": "https://ocw.mit.edu/pages/privacy-and-terms-of-use/",
+    "summary": "CC BY-NC-SA 4.0 for OCW materials; third-party content excepted."
+   },
+   "rate": {
+    "min_interval_s": 3
+   },
+   "pilot_quota": 12,
+   "max_mb": 60
+  },
+  {
+   "id": "kicad-docs",
+   "publisher": "KiCad",
+   "homepage": "https://docs.kicad.org",
+   "kinds": [
+    "eda_documentation",
+    "manual"
+   ],
+   "adapter": {
+    "type": "seeds",
+    "seeds": [
+     {
+      "url": "https://docs.kicad.org/9.0/en/getting_started_in_kicad/getting_started_in_kicad.html",
+      "kind": "eda_documentation"
+     },
+     {
+      "url": "https://docs.kicad.org/9.0/en/introduction/introduction.html",
+      "kind": "eda_documentation"
+     },
+     {
+      "url": "https://docs.kicad.org/9.0/en/kicad/kicad.html",
+      "kind": "eda_documentation"
+     },
+     {
+      "url": "https://docs.kicad.org/9.0/en/eeschema/eeschema.html",
+      "kind": "eda_documentation"
+     },
+     {
+      "url": "https://docs.kicad.org/9.0/en/pcbnew/pcbnew.html",
+      "kind": "eda_documentation"
+     },
+     {
+      "url": "https://docs.kicad.org/9.0/en/gerbview/gerbview.html",
+      "kind": "eda_documentation"
+     },
+     {
+      "url": "https://docs.kicad.org/9.0/en/pl_editor/pl_editor.html",
+      "kind": "eda_documentation"
+     },
+     {
+      "url": "https://docs.kicad.org/9.0/en/pcb_calculator/pcb_calculator.html",
+      "kind": "eda_documentation"
+     },
+     {
+      "url": "https://docs.kicad.org/9.0/en/cli/cli.html",
+      "kind": "eda_documentation"
+     }
+    ]
+   },
+   "license": {
+    "spdx": "GPL-3.0-or-later OR CC-BY-3.0",
+    "verified": true,
+    "verify_pattern": "(?i)creative commons attribution|gnu general public license",
+    "notes": "KiCad documentation: GPL v3+ or CC BY 3.0+, at the user's option; checked in each page."
+   },
+   "terms": {
+    "url": "https://docs.kicad.org/",
+    "summary": "Dual license GPL-3.0-or-later or CC-BY-3.0-or-later."
+   },
+   "rate": {
+    "min_interval_s": 3
+   },
+   "pilot_quota": 9,
+   "max_mb": 30
+  },
+  {
+   "id": "altium-docs",
+   "publisher": "Altium",
+   "homepage": "https://www.altium.com/documentation",
+   "kinds": [
+    "eda_documentation",
+    "manual"
+   ],
+   "adapter": {
+    "type": "sitemap",
+    "sitemaps": [
+     "https://www.altium.com/documentation/sitemaps/altium-designer/sitemap.xml"
+    ],
+    "include": "^https://www\\.altium\\.com/documentation/altium-designer/[a-z0-9-]+$",
+    "kind": "eda_documentation",
+    "max_candidates": 200
+   },
+   "license": {
+    "spdx": null,
+    "verified": false,
+    "notes": "Altium copyright; terms not reviewed."
+   },
+   "terms": {
+    "url": "https://www.altium.com/legal",
+    "summary": "Vendor website terms; training and redistribution rights are not granted by publication."
+   },
+   "rate": {
+    "min_interval_s": 5
+   },
+   "pilot_quota": 10,
+   "max_mb": 20
+  },
+  {
+   "id": "microchip",
+   "publisher": "Microchip Technology",
+   "homepage": "https://www.microchip.com",
+   "kinds": [
+    "application_note",
+    "datasheet"
+   ],
+   "adapter": {
+    "type": "seeds",
+    "seeds": [
+     {
+      "url": "https://ww1.microchip.com/downloads/en/Appnotes/00001452A.pdf",
+      "kind": "application_note"
+     },
+     {
+      "url": "https://www.microchip.com/en-us/application-notes",
+      "kind": "application_note"
+     }
+    ]
+   },
+   "license": {
+    "spdx": null,
+    "verified": false
+   },
+   "terms": {
+    "url": "https://www.microchip.com/en-us/about/legal-information/website-terms-of-use",
+    "summary": "Vendor website terms; training and redistribution rights are not granted by publication."
+   },
+   "rate": {
+    "min_interval_s": 10
+   },
+   "pilot_quota": 2,
+   "max_mb": 60
+  },
+  {
+   "id": "nexperia",
+   "publisher": "Nexperia",
+   "homepage": "https://www.nexperia.com",
+   "kinds": [
+    "application_note"
+   ],
+   "adapter": {
+    "type": "seeds",
+    "seeds": [
+     {
+      "url": "https://assets.nexperia.com/documents/application-note/AN90001.pdf",
+      "kind": "application_note"
+     },
+     {
+      "url": "https://www.nexperia.com/applications/",
+      "kind": "application_note"
+     }
+    ]
+   },
+   "license": {
+    "spdx": null,
+    "verified": false
+   },
+   "terms": {
+    "url": "https://www.nexperia.com/about/legal/terms-of-use",
+    "summary": "Vendor website terms; training and redistribution rights are not granted by publication."
+   },
+   "rate": {
+    "min_interval_s": 10
+   },
+   "pilot_quota": 2,
+   "max_mb": 60
+  },
+  {
+   "id": "wurth",
+   "publisher": "Würth Elektronik",
+   "homepage": "https://www.we-online.com",
+   "kinds": [
+    "application_note",
+    "design_guide"
+   ],
+   "adapter": {
+    "type": "seeds",
+    "seeds": [
+     {
+      "url": "https://www.we-online.com/components/media/o109038v410%20AppNotes_ANP001.pdf",
+      "kind": "application_note"
+     },
+     {
+      "url": "https://www.we-online.com/en/support/knowledge/application-notes",
+      "kind": "application_note"
+     }
+    ]
+   },
+   "license": {
+    "spdx": null,
+    "verified": false
+   },
+   "terms": {
+    "url": "https://www.we-online.com/en/legal/terms-of-use",
+    "summary": "Vendor website terms; training and redistribution rights are not granted by publication."
+   },
+   "rate": {
+    "min_interval_s": 10
+   },
+   "pilot_quota": 2,
+   "max_mb": 60
+  },
+  {
+   "id": "adi",
+   "publisher": "Analog Devices",
+   "homepage": "https://www.analog.com",
+   "kinds": [
+    "application_note",
+    "datasheet",
+    "design_guide",
+    "reference_design"
+   ],
+   "adapter": {
+    "type": "disabled",
+    "reason": "robots.txt timed out from this network on 2026-12-06; adapter pending (sitemap or Technical Articles index)."
+   },
+   "license": {
+    "spdx": null,
+    "verified": false
+   },
+   "terms": {
+    "url": "https://www.analog.com",
+    "summary": "Vendor website terms; training and redistribution rights are not granted by publication."
+   }
+  },
+  {
+   "id": "st",
+   "publisher": "STMicroelectronics",
+   "homepage": "https://www.st.com",
+   "kinds": [
+    "application_note",
+    "datasheet",
+    "manual"
+   ],
+   "adapter": {
+    "type": "disabled",
+    "reason": "robots.txt timed out from this network on 2026-12-06; adapter pending."
+   },
+   "license": {
+    "spdx": null,
+    "verified": false
+   },
+   "terms": {
+    "url": "https://www.st.com",
+    "summary": "Vendor website terms; training and redistribution rights are not granted by publication."
+   }
+  },
+  {
+   "id": "infineon",
+   "publisher": "Infineon Technologies",
+   "homepage": "https://www.infineon.com",
+   "kinds": [
+    "application_note",
+    "datasheet",
+    "design_guide"
+   ],
+   "adapter": {
+    "type": "disabled",
+    "reason": "No sitemap at /sitemap.xml; document URLs carry opaque fileId. Adapter pending (document finder)."
+   },
+   "license": {
+    "spdx": null,
+    "verified": false
+   },
+   "terms": {
+    "url": "https://www.infineon.com",
+    "summary": "Vendor website terms; training and redistribution rights are not granted by publication."
+   }
+  },
+  {
+   "id": "murata",
+   "publisher": "Murata Manufacturing",
+   "homepage": "https://www.murata.com",
+   "kinds": [
+    "application_note",
+    "datasheet",
+    "design_guide"
+   ],
+   "adapter": {
+    "type": "disabled",
+    "reason": "No sitemap; adapter pending."
+   },
+   "license": {
+    "spdx": null,
+    "verified": false
+   },
+   "terms": {
+    "url": "https://www.murata.com",
+    "summary": "Vendor website terms; training and redistribution rights are not granted by publication."
+   }
+  },
+  {
+   "id": "spice-models",
+   "publisher": "Vendor SPICE model libraries",
+   "homepage": "https://www.ti.com",
+   "kinds": [
+    "spice_model"
+   ],
+   "adapter": {
+    "type": "disabled",
+    "reason": "SPICE models need per-model license review (many vendor EULAs forbid redistribution); handled by a separate adapter with click-through review, not crawled."
+   },
+   "license": {
+    "spdx": null,
+    "verified": false
+   },
+   "terms": {
+    "url": "https://www.ti.com",
+    "summary": "Vendor website terms; training and redistribution rights are not granted by publication."
+   }
+  }
+ ]
+}

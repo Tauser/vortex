@@ -1,0 +1,88 @@
+# VORTEX Knowledge Pipeline · piloto de 100 documentos
+
+Execução local no WSL2 em 6 de dezembro de 2026, em processo independente (`setsid`/`nohup`), só em CPU, com 6 processos de extração e uma thread por host. Os dados ficam em `runs/knowledge-pilot`, fora do Git. O comando e a arquitetura estão em [KNOWLEDGE_PIPELINE.md](KNOWLEDGE_PIPELINE.md).
+
+```sh
+.venv/bin/python -m electronics_ai.knowledge.pipeline runs/knowledge-pilot run --limit 100 --workers 6
+```
+
+## Aquisição
+
+| Indicador | Valor |
+| --- | ---: |
+| Candidatos descobertos (11 fontes ativas, 5 desativadas com motivo) | 772 |
+| Selecionados (rodízio entre fontes e tipos, com cotas) | 100 |
+| Baixados | 91 (258 MB) |
+| Bloqueados por robots.txt | 6 (Microchip, Nexperia, Würth: robots.txt responde 403) |
+| Rejeitados | 3 (2 números de literatura TI inexistentes: 404; 1 livro OpenStax de 263 MB acima do limite de 250 MB) |
+| Tempo total da primeira execução | ≈ 5 min, limitado pelos intervalos por host (3 a 10 s) |
+
+O `Crawl-delay` de cada host foi respeitado (10 s na Espressif e na onsemi). Nenhuma requisição saiu de um host com robots.txt ilegível ou proibitivo. A única exceção foi registrada no catálogo com justificativa: `assets.openstax.org` é um bucket S3 que responde ao robots.txt com 403 `AccessDenied` (arquivo inexistente). Para esse host, o 403 é lido como "indisponível", conforme a RFC 9309 §2.3.1.3. Os PDFs desse host são os downloads oficiais listados pela API da editora.
+
+## Extração
+
+| Indicador | Valor |
+| --- | ---: |
+| Documentos extraídos | 91 (72 PDF, 19 HTML) |
+| Páginas | 5.041 (máximo de 875 num livro) |
+| Caracteres | 11,3 milhões |
+| Tempo de CPU de extração | 103 s no total, 20,7 s no maior documento |
+| Tabelas | 1.175 |
+| Fórmulas | 3.618 |
+| Figuras com legenda e página | 3.641 |
+| Número de documento identificado | 39 |
+| Revisão identificada | 38 |
+| Reprovados no controle de qualidade | 0 (1 sinalizado por palavras coladas, nota 0,8) |
+
+Tipos: 40 application notes, 19 documentações de EDA, 12 materiais de curso, 7 manuais, 6 datasheets, 6 livros e guias e 1 reference design. Domínios principais: analógica 19, embarcados 19, layout de PCB 13, potência 12, ferramentas EDA 10, fundamentos 7, térmica 6, passivos 2, RF 1, interfaces 1 e não classificado 1.
+
+## Licenciamento e coleções
+
+| Coleção | Documentos | Conteúdo exportado |
+| --- | ---: | --- |
+| RAG | 24 | 4.048 chunks com página e seção |
+| Continued pretraining | 10 | texto integral por página |
+| SFT | 10 | 700 unidades (fórmulas e tabelas ancoradas em página) |
+| Multimodal | 0 | nenhuma fonte tem multimodal liberado |
+| Quarentena | 67 | todos os documentos de fabricantes |
+
+| Fonte | Documentos | Coleções | Base da decisão |
+| --- | ---: | --- | --- |
+| KiCad docs | 9 | RAG, CPT, SFT | GPL-3.0+ ou CC BY 3.0+, aviso conferido em cada página |
+| OpenStax *Physics* | 1 | RAG, CPT, SFT | CC BY 4.0 declarado pela API da editora |
+| OpenStax *University Physics* 2 e 3 | 2 | RAG | CC BY-NC-SA 4.0: CPT e SFT ficam em revisão |
+| MIT OCW 6.002 e 6.012 | 12 | RAG | CC BY-NC-SA 4.0, conferido na página de cada recurso |
+| TI, onsemi, NXP, Espressif, Altium | 67 | quarentena | nenhuma licença concede uso: `store`/`rag` em revisão até decisão humana |
+
+Avisos encontrados nos documentos: o aviso da TI que restringe o uso a projetos com produtos TI (8), "reproduction prohibited" (9), "all rights reserved" (9), licença não comercial (2). Três avisos de "may not be reproduced" nos livros OpenStax foram reconhecidos como exceção de marca (nomes e logotipos fora da licença) e não restringiram o conteúdo.
+
+Para liberar documentos de fabricantes para consulta interna via RAG, registre a decisão em `datasets/knowledge/decisions.json` (fonte, finalidade, revisão opcional, responsável, data, justificativa e evidência) e reexecute `route`/`export`. Nada precisa ser baixado de novo.
+
+## Problemas encontrados e corrigidos durante a validação
+
+A primeira execução (preservada em `runs/knowledge-pilot-r1`) expôs problemas que foram corrigidos antes da execução final:
+
+| Problema | Correção |
+| --- | --- |
+| A Altium lista a mesma página em 12 idiomas no sitemap, e o detector de idioma confundia russo, polonês, francês e italiano | Filtro de URL só para a versão em inglês e detecção de cirílico, francês, italiano e polonês |
+| Revisões falsas ("s", "3", "e") e ano do carimbo de copyright (2026) no lugar da data do documento | Expressão de revisão sensível a maiúsculas, prioridade a "Revised …" e exclusão dos anos de copyright |
+| `SPRA953` não reconhecido | Padrão geral da literatura TI (`S` + 3 letras + 3–4 dígitos + revisão) |
+| A tabela de marcas d'água da Espressif ("Draft \| Confidential") era lida como documento confidencial | Só marcações explícitas contam ("company confidential", "under NDA"…) |
+| Os PDFs do OCW não trazem a licença, que só aparece na página do recurso | O adaptador `links` grava a evidência de licença da página de destino e o título dela |
+| A exceção de marca do OpenStax bloqueava CPT e SFT de um livro CC BY | Contexto de marca, logotipo ou nome desconsidera o aviso, que fica registrado como `carve_out` |
+| Reprocessar o mesmo acervo dava manifestos diferentes: o desempate do número de documento dependia da semente de hash de cada processo | Desempate determinístico (número na URL, depois frequência, depois primeira ocorrência). Três reprocessamentos seguidos agora geram manifestos byte a byte idênticos |
+
+## Reprodução e retomada
+
+- `--reextract` reprocessa todos os blobs guardados (extração, deduplicação, roteamento e exportação) em ≈ 22 s de relógio para os 91 documentos, sem rede. Três reprocessamentos consecutivos produziram o mesmo `collections/manifest.json`.
+- Uma segunda execução de `run` sobre a mesma pasta não faz nenhuma requisição de documento: tudo já está no checkpoint. Isso é coberto por `tests/test_knowledge.py`.
+- `events.jsonl` guarda 1.424 eventos (descoberta, download, robots, extração, duplicatas, estágios).
+
+## Limitações
+
+- **Leitor de PDF próprio.** Cobre o que apareceu no piloto (Flate, object streams, ToUnicode, CID, Form XObjects), mas não faz OCR, não renderiza páginas nem extrai imagens, e não suporta AES-256 revisão 6. Seis documentos têm mais de 0,5 % de glifos sem mapeamento Unicode. Fórmulas em linhas separadas (frações empilhadas) saem quebradas. Instalar um poppler-utils portátil ou o PyMuPDF melhoraria a fidelidade. A instalação foi bloqueada pelo controle de permissões desta sessão e depende de autorização.
+- **Tabelas por alinhamento de texto.** Detecta tabelas de parâmetros e pinagem, mas células com várias linhas viram linhas separadas.
+- **Multimodal vazio.** Nenhuma fonte tem multimodal liberado, e as figuras são só referências (página e legenda). Ainda não há imagem extraída.
+- **Fontes pendentes.** ADI e ST (robots.txt sem resposta desta rede), Infineon e Murata (sem sitemap nem índice estático) e modelos SPICE (licença por modelo) estão catalogados como `disabled` com o motivo. Microchip, Nexperia e Würth proíbem robôs no robots.txt.
+- **Seleção de TI por lista de literatura.** A TI não publica sitemap de documentos. Dois números da lista não existem e foram registrados como 404.
+- **Volume de fabricantes em quarentena.** Ampliar para 1.000 ou 10.000 documentos antes de decidir as licenças aumenta sobretudo a quarentena. A expansão é tecnicamente pronta (`--limit 1000`), mas o ganho para RAG, CPT e SFT depende de `decisions.json`.
