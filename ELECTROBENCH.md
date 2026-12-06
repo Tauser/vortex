@@ -1,4 +1,4 @@
-# ElectroBench
+# VORTEX Bench · ElectroBench
 
 O piloto v1 tem 100 questões autorais em 10 domínios, com textos em português e inglês. O conjunto de desenvolvimento tem 20 questões e o de avaliação final tem 80. O schema, as questões, o catálogo de fontes e o manifesto ficam em `benchmarks/electrobench/v1`. Casos em quarentena ficam fora das execuções.
 

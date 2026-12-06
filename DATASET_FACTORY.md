@@ -1,4 +1,4 @@
-# Dataset Factory v1
+# VORTEX Forge · Dataset Factory v1
 
 A Factory registra fontes, verifica permissões, adquire documentos selecionados, prepara receitas de engenharia, valida referências e exporta exemplos reproduzíveis. Use o Python da `.venv` no Ubuntu WSL2.
 

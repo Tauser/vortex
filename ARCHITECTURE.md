@@ -1,4 +1,6 @@
-# Arquitetura
+# Arquitetura do VORTEX
+
+O código vive no pacote `electronics_ai`. A correspondência com VORTEX Core, Forge, Bench, Vision, Agent, Bridge, Memory, Lab e Studio está em [VORTEX.md](VORTEX.md).
 
 - `electronics_ai/__main__.py` oferece a CLI e controla execução offline, diagnóstico, aquisição e ensaios.
 - `electronics_ai/config.py` valida parâmetros de experimentos e lê dados textuais JSONL. O arquivo TOML define o ID do modelo, o SHA, a seleção textual e os módulos LoRA.

@@ -1,4 +1,4 @@
-# Instruções do Electronics AI
+# Instruções do VORTEX (antigo Electronics AI)
 
 - Use o Ubuntu WSL2 no filesystem Linux e o Python da `.venv`. Preserve as dependências funcionais.
 - Execute o processamento localmente e use fontes com procedência e licença verificadas.
