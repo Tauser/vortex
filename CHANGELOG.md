@@ -43,3 +43,26 @@
 - `forge_audit.py`: diversidade por subdomínio e cruzamento treino/validação por família, projeto, repositório, topologia (Weisfeiler-Lehman) e template.
 - A auditoria encontrou 1.246 topologias nos dois splits da `forge-v2`. O reagrupamento por topologia e por repositório zerou o vazamento na `forge-v2.1`, que tem 52.135 aprovados e releases de 50.000 e 52.135 verificadas.
 
+## 2026-12-06 · VORTEX Knowledge Pipeline
+
+- `electronics_ai/knowledge/`: descoberta (seeds, sitemaps, páginas de links e API OpenStax), aquisição com robots.txt, limites por host e requisições condicionais, cache endereçado por hash, leitor de PDF em Python puro, extração de texto, tabelas, fórmulas, figuras e sumário com página, classificação, quase-duplicatas por SimHash, controle de qualidade, checkpoints e relatórios.
+- Catálogo de 16 fontes (`datasets/knowledge/sources.json`) e decisões de licença por fonte, finalidade e revisão (`decisions.json`). Coleções independentes para RAG, CPT, SFT, multimodal e quarentena.
+- Piloto de 100 documentos: 91 baixados, 5.041 páginas e 24 documentos liberados para RAG (4.048 chunks). Os 67 documentos de fabricantes ficaram em quarentena até a decisão de licença. Reprocessamento reprodutível byte a byte.
+
+## 2026-12-06 · Knowledge Pipeline: poppler e expansão para 1.000
+
+- Backend de PDF com poppler 22.02 portátil (`knowledge/poppler.py`, subprocessos com limites). Comparado ao leitor próprio, extrai em 2,4 vezes menos CPU, encontra mais tabelas, fórmulas e figuras e zera os glifos sem Unicode. Também junta equações empilhadas e subscritos e renderiza as páginas com esquemáticos para a coleção multimodal. O leitor próprio continua como fallback.
+- Sitemaps sem namespace (TI), amostragem determinística por hash e seleção com teto de 30 % por fonte. Novas fontes: TI reference designs, TI datasheets e 21 cursos de EE do MIT OCW.
+- Expansão para 1.000: 989 documentos, 29.548 páginas e zero erros. RAG cresceu para 240 documentos (6.073 chunks). Os 729 documentos de fabricantes aguardam decisão de licença.
+- Revisão de licenças: os termos da TI, da Altium e da Espressif proíbem scraping, e essas fontes foram pausadas (documentos mantidos em revisão). NXP e onsemi tiveram CPT, SFT, multimodal e redistribuição negados em `decisions.json`.
+- Fontes abertas: ModEL, *Lessons In Electric Circuits* e *Lessons In Industrial Instrumentation* (Kuphaldt, CC BY 4.0, 176 documentos). Com o uso pessoal declarado, NXP e onsemi entram no RAG, mas não no treinamento. Coleções: RAG 682 documentos (47.533 chunks), CPT 186, SFT 186 (35.625 unidades).
+- MIT OCW liberado para CPT e SFT por decisão de uso pessoal: CPT e SFT com 399 documentos (42.537 unidades de SFT). Mudanças no catálogo ou nas decisões agora reavaliam também os documentos já exportados.
+
+## 2026-12-07 · Knowledge Pipeline: permissões e expansão industrial
+
+- Perfil `personal-noncommercial`: licenças SA, NC e copyleft liberam treinamento para uso pessoal, sem jamais anular proibições expressas. Decisões revistas: onsemi liberado para treinamento, NXP só RAG, cópias da TI, Altium e Espressif feitas por robô negadas, com o `inbox` manual como canal autorizado.
+- Livro-razão de permissões por documento, hash, revisão e finalidade.
+- OCR com Tesseract portátil nas páginas escaneadas, com confiança por página.
+- Adaptadores `git`, `inbox`, `openalex` e `doaj`, e extração de reStructuredText/Markdown e de símbolos KiCad. Novas fontes: OpenAlex, Zephyr, ESP-IDF, SkyWater PDK, KiCad symbols e TU Delft.
+- Catálogo com 31.639 referências. Acervo com 8.552 documentos, 6.119 em CPT e 3.645 multimodais.
+
