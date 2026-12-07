@@ -1,0 +1,13 @@
+{
+  "version": "electrobench-dev-v2",
+  "purpose": "development-only",
+  "generator_sha256": "29dbda8bc84418237dec0747db24de1bac8082430a49d090148f6eea157481d9",
+  "sha256": {
+    "text.jsonl": "b7f9a6fe1b1e8fa81fdc89715bf0bb894f34dd802d61ebab705ed71279a3e3be",
+    "agent.jsonl": "02c7fcf4343170904141cd4ef32f6d60e7d7f61d5b8410023221a795539532d6"
+  },
+  "counts": {
+    "text": 32,
+    "agent": 10
+  }
+}

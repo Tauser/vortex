@@ -43,3 +43,9 @@
 - `forge_audit.py`: diversidade por subdomínio e cruzamento treino/validação por família, projeto, repositório, topologia (Weisfeiler-Lehman) e template.
 - A auditoria encontrou 1.246 topologias nos dois splits da `forge-v2`. O reagrupamento por topologia e por repositório zerou o vazamento na `forge-v2.1`, que tem 52.135 aprovados e releases de 50.000 e 52.135 verificadas.
 
+
+## 2026-12-07 · Fase 4.2 (avaliação de arquitetura e raciocínio)
+
+- `electronics_ai/phase42`: protocolo thinking com orçamento e encerramento forçado, backends HF e `llama-server`, veredito técnico separado da rubrica congelada, oráculo parser + ngspice, ferramentas `spice_dc`/`calculate`, sonda de capacidade e piloto de professor validado.
+- ElectroBench dev-v2 (32 textuais + 10 de ferramentas) gerado e verificado por código, sem uso dos benchmarks privados.
+- Qwen4-35B-A3B UD-IQ4_XS com llama.cpp b13041 compilado em ambiente isolado; resultados e recomendação em `docs/FASE42_QWEN4.md`.
