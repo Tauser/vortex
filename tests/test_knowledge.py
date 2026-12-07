@@ -115,6 +115,71 @@ class PopplerTests(unittest.TestCase):
         self.assertEqual(result["tables"][0]["rows"][1], ["VIN", "4.5", "17"])
         self.assertIn("ground plane", result["pages"][1]["text"])
 
+    @unittest.skipUnless(poppler.ocr_available(), "portable tesseract not installed")
+    def test_scanned_page_is_read_by_ocr(self):
+        import zlib
+        text = build_pdf([[b"Ohm's law: the voltage across a resistor equals current times resistance."] * 4])
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "t.pdf"
+            src.write_bytes(text)
+            poppler.run("pdftoppm", "-r", 150, "-gray", "-singlefile", src, Path(tmp) / "p")
+            pgm = (Path(tmp) / "p.pgm").read_bytes()
+        header, rest = pgm.split(b"\n", 1)[0], pgm.split(b"\n", 3)  # P5 / width height / 255 / pixels
+        width, height = map(int, rest[1].split())
+        image = zlib.compress(rest[3])
+        objs = [b"<< /Type /Catalog /Pages 2 0 R >>", b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+                b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %d %d] /Resources << /XObject << /Im 4 0 R >> >> "
+                b"/Contents 5 0 R >>" % (width * 72 // 150, height * 72 // 150),
+                b"<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceGray /BitsPerComponent 8 "
+                b"/Filter /FlateDecode /Length %d >>\nstream\n" % (width, height, len(image)) + image + b"\nendstream"]
+        draw = b"q %d 0 0 %d 0 0 cm /Im Do Q" % (width * 72 // 150, height * 72 // 150)
+        objs.append(b"<< /Length %d >>\nstream\n" % len(draw) + draw + b"\nendstream")
+        out, offsets = b"%PDF-1.4\n", []
+        for i, body in enumerate(objs, 1):
+            offsets.append(len(out))
+            out += b"%d 0 obj\n" % i + body + b"\nendobj\n"
+        xref = len(out)
+        out += b"xref\n0 %d\n0000000000 65535 f \n" % (len(objs) + 1) + b"".join(b"%010d 00000 n \n" % o for o in offsets)
+        out += b"trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n" % (len(objs) + 1, xref)
+        self.assertEqual(header, b"P5")
+        result = extract.extract(out, "application/pdf")
+        self.assertEqual(result["ocr"]["pages"], 1)
+        self.assertIn("resistance", result["pages"][0]["text"].lower())
+        self.assertGreater(result["pages"][0]["ocr_confidence"], 60)
+
+    def test_restructuredtext_sections_math_tables_figures(self):
+        rst = """GPIO
+====
+
+Overview
+--------
+
+The output current is limited: :math:`I_{OH} = 40 mA`.
+
+.. math::
+
+   V_{OUT} = V_{DD} - I R
+
+| Pin | Function |
+| --- | --- |
+| IO0 | Strapping |
+
+.. figure:: ../_static/gpio.png
+
+   GPIO matrix block diagram
+
+Power
+-----
+
+Use a 10 uF capacitor near VDD.
+""".encode()
+        result = extract.extract(rst, "text/x-rst")
+        self.assertEqual(result["info"]["Title"], "GPIO")
+        self.assertEqual([p["text"].split("\n")[0] for p in result["pages"]], ["Overview", "Power"])
+        self.assertIn("V_{OUT} = V_{DD} - I R", [f["text"] for f in result["formulas"]])
+        self.assertEqual(result["tables"][0]["rows"][1], ["IO0", "Strapping"])
+        self.assertEqual(result["figures"][0]["caption"], "GPIO matrix block diagram")
+
     def test_subscripts_and_stacked_equations(self):
         words = [(0, 0, 10, 10, "V"), (10.2, 3, 16, 10, "IN"), (20, 0, 30, 10, "=")]
         self.assertEqual(extract.join_words(words), "V_IN =")
@@ -190,6 +255,18 @@ class PolicyTests(unittest.TestCase):
         for spdx, cpt in (("CC-BY-1.0", "allowed"), ("CC-BY-SA-4.0", "review"), ("CC-BY-NC-SA-4.0", "review")):
             source = {"id": "o", "license": {"spdx": spdx, "verified": True}}
             self.assertEqual(catalog.source_permissions(source, {"decisions": []})["cpt"][0], cpt, spdx)
+
+    def test_personal_profile_unlocks_copyleft_but_never_express_prohibitions(self):
+        source = {"id": "w", "license": {"spdx": "CC-BY-SA-4.0", "verified": True}}
+        personal = {"decisions": [], "use_profile": "personal-noncommercial"}
+        self.assertEqual(catalog.source_permissions(source, {"decisions": []})["cpt"][0], "review")
+        perms = catalog.source_permissions(source, personal)
+        self.assertEqual((perms["cpt"][0], perms["redistribute"][0]), ("allowed", "review"))
+        denied = {**personal, "decisions": [{"source": "w", "purpose": "cpt", "level": "denied", "decided_by": "o",
+                                             "rationale": "terms forbid AI training"}]}
+        self.assertEqual(catalog.source_permissions(source, denied)["cpt"][0], "denied")
+        out, _ = catalog.document_permissions(perms, "x\nAll rights reserved.", profile="personal-noncommercial")
+        self.assertEqual(out["cpt"][0], "review")  # an in-document notice still restricts
 
     def test_document_notices_only_restrict(self):
         perms = catalog.source_permissions(self.OPEN, {"decisions": []})
@@ -311,6 +388,41 @@ class FetchTests(unittest.TestCase):
         self.assertEqual(first, urls())  # deterministic
         source["adapter"]["max_candidates"] = 100
         self.assertEqual(len(urls()), 51)  # un-namespaced (TI) and namespaced sitemaps both parsed
+
+    def test_openalex_fetches_only_reviewed_hosts_and_catalogs_the_rest(self):
+        from electronics_ai.knowledge import discover
+        works = {"meta": {"next_cursor": None}, "results": [
+            {"id": "W1", "doi": "https://doi.org/10.1/a", "title": "Buck converter", "locations": [
+                {"is_oa": True, "pdf_url": "https://blocked.test/a.pdf", "license": "cc-by"},
+                {"is_oa": True, "pdf_url": "https://arxiv.test/pdf/1", "license": "cc-by"}]},
+            {"id": "W2", "doi": "https://doi.org/10.1/b", "title": "LDO", "locations": [
+                {"is_oa": True, "pdf_url": "https://arxiv.test/pdf/2", "license": "cc-by-nc"}],
+             "best_oa_location": {"license": "cc-by-nc", "pdf_url": "https://arxiv.test/pdf/2"}},
+            {"id": "W3", "doi": None, "title": "EMC", "locations": [
+                {"is_oa": True, "pdf_url": "https://other.test/c.pdf", "license": "cc-by"}]}]}
+        api = "https://api.test/works"
+        routes = {f"{api}?filter=primary_topic.id:T1,is_oa:true&sort=cited_by_count:desc&per-page=200&select=id,doi,title,"
+                  "publication_year,type,language,primary_topic,locations,best_oa_location,cited_by_count&page=1":
+                  FakeResponse(200, json.dumps(works).encode(), {"Content-Type": "application/json"})}
+        source = {"id": "oa", "adapter": {"type": "openalex", "api": api, "topics": ["T1"],
+                                          "fetch_hosts": {"arxiv.test": {"metadata_authoritative": True}}}}
+        items = list(discover.discover(source, self.client(routes), lambda e: None))
+        self.assertEqual([(i["url"], i.get("status", "pending")) for i in items],
+                         [("https://arxiv.test/pdf/1", "pending"), ("https://doi.org/10.1/b", "reference"), ("W3", "reference")])
+        self.assertTrue(items[0]["meta"]["metadata_authoritative"])
+
+    def test_local_files_only_inside_allowed_roots(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "inbox"
+            (root / "ti").mkdir(parents=True)
+            (root / "ti" / "slva001.pdf").write_bytes(b"%PDF-1.4 x")
+            (Path(tmp) / "secret.txt").write_text("no")
+            client = self.client({})
+            client.local_roots = [root]
+            got = client.get(f"file://{root}/ti/slva001.pdf")
+            self.assertEqual((got["status"], got["headers"]["Content-Type"]), (200, "application/pdf"))
+            with self.assertRaises(Disallowed):
+                client.get(f"file://{root}/../secret.txt")
 
     def test_conditional_get_size_cap_and_types(self):
         routes = {"https://c.test/robots.txt": FakeResponse(404),

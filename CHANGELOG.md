@@ -57,3 +57,12 @@
 - Revisão de licenças: os termos da TI, da Altium e da Espressif proíbem scraping, e essas fontes foram pausadas (documentos mantidos em revisão). NXP e onsemi tiveram CPT, SFT, multimodal e redistribuição negados em `decisions.json`.
 - Fontes abertas: ModEL, *Lessons In Electric Circuits* e *Lessons In Industrial Instrumentation* (Kuphaldt, CC BY 4.0, 176 documentos). Com o uso pessoal declarado, NXP e onsemi entram no RAG, mas não no treinamento. Coleções: RAG 682 documentos (47.533 chunks), CPT 186, SFT 186 (35.625 unidades).
 - MIT OCW liberado para CPT e SFT por decisão de uso pessoal: CPT e SFT com 399 documentos (42.537 unidades de SFT). Mudanças no catálogo ou nas decisões agora reavaliam também os documentos já exportados.
+
+## 2026-12-07 · Knowledge Pipeline: permissões e expansão industrial
+
+- Perfil `personal-noncommercial`: licenças SA, NC e copyleft liberam treinamento para uso pessoal, sem jamais anular proibições expressas. Decisões revistas: onsemi liberado para treinamento, NXP só RAG, cópias da TI, Altium e Espressif feitas por robô negadas, com o `inbox` manual como canal autorizado.
+- Livro-razão de permissões por documento, hash, revisão e finalidade.
+- OCR com Tesseract portátil nas páginas escaneadas, com confiança por página.
+- Adaptadores `git`, `inbox`, `openalex` e `doaj`, e extração de reStructuredText/Markdown e de símbolos KiCad. Novas fontes: OpenAlex, Zephyr, ESP-IDF, SkyWater PDK, KiCad symbols e TU Delft.
+- Catálogo com 31.639 referências. Acervo com 8.552 documentos, 6.119 em CPT e 3.645 multimodais.
+

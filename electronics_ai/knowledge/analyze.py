@@ -129,10 +129,14 @@ def quality(result):
         flags.append("merged-words")
     if metrics["pages_failed"] > 0.1 * max(1, len(pages)):
         flags.append("page-parse-failures")
+    if result.get("ocr"):  # text recovered by OCR: keep its confidence so consumers can weight or skip it
+        metrics["ocr_pages"], metrics["ocr_confidence"] = result["ocr"]["pages"], result["ocr"]["mean_confidence"]
+        if result["ocr"]["mean_confidence"] < 60:
+            flags.append("low-ocr-confidence")
     score = 1.0
     for flag in flags:
         score -= {"too-little-text": 0.6, "unmapped-glyphs": 0.4, "low-letter-ratio": 0.3, "needs-ocr": 0.5,
-                  "merged-words": 0.2, "page-parse-failures": 0.3}[flag]
+                  "merged-words": 0.2, "page-parse-failures": 0.3, "low-ocr-confidence": 0.3}[flag]
     metrics["score"] = round(max(0.0, score), 2)
     metrics["flags"] = flags
     metrics["passed"] = metrics["score"] >= 0.6 and "too-little-text" not in flags and "needs-ocr" not in flags

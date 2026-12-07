@@ -183,11 +183,68 @@ Entraram 213 dos 228 documentos do OCW. Os outros 15 trazem "all rights reserved
 
 Essa decisão expôs um defeito: mudar o catálogo ou as decisões e rodar `route` não reavaliava documentos já exportados. Agora o pipeline guarda o hash do catálogo e das decisões usado no último roteamento (`routed_catalog_sha256`). Quando o hash muda, todos os documentos são reavaliados. O teste de ponta a ponta cobre esse caso.
 
+## Revisão de permissões e expansão industrial (6–7/12/2026)
+
+Premissa do responsável: o VORTEX é de uso exclusivamente pessoal, privado e local, sem finalidade comercial e sem redistribuir dados, documentos ou pesos. "Professional" se refere à competência técnica. O catálogo registra isso em `use_profile: personal-noncommercial` (ver [KNOWLEDGE_PIPELINE.md](KNOWLEDGE_PIPELINE.md#perfil-de-uso-e-finalidades)).
+
+### Reavaliação dos documentos de fabricantes
+
+| Fonte | Antes | Agora | Base |
+| --- | --- | --- | --- |
+| onsemi | store, rag | **store, rag, cpt, sft, multimodal** | os termos não proíbem IA nem robôs. Uma cópia pessoal é permitida |
+| NXP | store, rag | store, rag | os termos dizem "You may not use the NXP documentation ... to train AI". A proibição expressa é respeitada |
+| TI, Altium, Espressif (cópias do robô) | review | store em revisão. rag e treinamento negados | os termos proíbem robôs. Os arquivos ficam, mas a aquisição foi indevida |
+| TI por canal autorizado (`ti-manual`) | — | store, rag | download manual para `inbox/ti-manual/`. O aviso da TI no documento limita o uso |
+| MIT OCW | rag (cpt/sft por decisão) | rag, cpt, sft, multimodal | perfil pessoal (NC-SA cumprido sem distribuição) |
+
+Dos 729 documentos de fabricantes em quarentena, 309 (onsemi) foram para treinamento. A NXP (1.566 documentos) ficou no RAG pessoal. Os 450 da TI, Altium e Espressif continuam em quarentena e voltam pelo `inbox` quando o responsável baixar os arquivos à mão. Nenhum fabricante ficou bloqueado por inteiro.
+
+### Novas fontes e adaptadores
+
+| Fonte | Canal | Licença | RAG | CPT | Multimodal |
+| --- | --- | --- | ---: | ---: | ---: |
+| OpenAlex (37 tópicos de EE, mais a passada arXiv) | API + PDF em hosts revisados (arXiv, Nature/Springer TDM, Zenodo, Frontiers) | CC por documento | 2.294 | 2.279 | 2.250 |
+| Zephyr RTOS (docs e boards) | git `--depth 1` esparso | Apache-2.0 | 2.098 | 2.090 | 465 |
+| ESP-IDF (docs/en) | git | Apache-2.0 | 416 | 416 | 90 |
+| KiCad symbols 9.0.9.1 | git | CC BY-SA 4.0 | 217 | 217 | — |
+| SkyWater PDK | git | Apache-2.0 | 67 | 67 | 3 |
+| TU Delft Open Textbooks | página do catálogo, licença lida na página da editora | CC BY / BY-NC-SA | 12 | 11 | 11 |
+
+A API do DOAJ responde 403 a este cliente e a fonte ficou `disabled` com o motivo. O OpenAlex sem chave só pagina por número (`page=N`); com cursor, responde 401 depois da primeira página. A cota gratuita bastou, e nenhuma API paga foi usada. Obras em MDPI, IOP e ScienceDirect (robots.txt proíbe) e em IEEE e Wiley (termos não revisados) entram só como referência catalogada, sem download.
+
+### OCR
+
+O Tesseract 4.1.1 portátil leu 931 páginas em 216 documentos, com confiança média de 65,6. Os documentos `needs-ocr` caíram de 22 para 2. Outros 77 têm `low-ocr-confidence` (< 60) e são marcados na qualidade. O texto do poppler é sempre o primeiro, e o OCR só substitui uma página quando traz mais texto.
+
+### Resultado
+
+| | Antes da missão | Agora |
+| --- | ---: | ---: |
+| Catálogo (referências + candidatos) | não separado | **31.639** (19.443 só referência, 12.196 candidatos) |
+| Documentos processados | 1.165 (58.808 páginas) | **8.552 (292.077 páginas)** |
+| RAG | 682 documentos, 47.533 chunks | **7.733 documentos, 332.143 chunks** |
+| CPT | 399 | **6.119** |
+| SFT | 399 documentos, 42.537 unidades | **6.123 documentos, 216.072 unidades** |
+| Multimodal | 0 | **3.645 documentos, 36.351 figuras** |
+| Quarentena | 466 | 762 |
+| Livro-razão de permissões | — | 8.550 registros |
+
+As metas foram cumpridas: mais de 10.000 referências (31.639) e mais de 1.000 documentos novos elegíveis para treinamento (5.720). Restam 3.625 candidatos pendentes. A seleção parou em 8.571 de 9.000 porque o teto de 30 % por fonte (`max_share`) segura o OpenAlex e o Zephyr. Um `run --limit 12000` os processa sem baixar de novo o que já está no acervo.
+
+Na quarentena, 177 documentos do OpenAlex têm a licença CC declarada só nos metadados, sem confirmação no texto nem host autoritativo. Ficam em revisão por desenho.
+
+Relatório: `runs/knowledge-pilot/report-industrial.json`. Execuções: `runs/knowledge-industrial.log` e `runs/knowledge-industrial2.log`. Tudo rodou em CPU (`CUDA_VISIBLE_DEVICES=`), e a worktree do Codex não foi tocada.
+
+### Próximos passos para 100.000
+
+- Uma chave gratuita do OpenAlex habilita a paginação por cursor. Exige um e-mail, que o responsável precisa fornecer.
+- Fontes ainda não ativadas: CERN OHWR e projetos OSHW (licenças CERN-OHL já estão na política), modelos SPICE (licença por modelo), Wikibooks de eletrônica (CC BY-SA) e repositórios institucionais com OAI-PMH.
+- O banco e os estágios já particionam por `--sources`. Acima de ~200 mil documentos, o recomendado é um banco por família de fontes e exportações incrementais por shard.
+
 ## Limitações
 
-- **Sem OCR.** O poppler resolve texto, imagens e renderização, mas 22 documentos escaneados (`needs-ocr`) ficam em quarentena. O OCR (Tesseract portátil) exigiria uma nova autorização.
+- **OCR só em inglês**, a 200 dpi. Páginas com fórmulas complexas e tabelas escaneadas saem com confiança baixa.
 - **Tabelas por alinhamento de texto.** Detecta tabelas de parâmetros e pinagem, mas células com várias linhas viram linhas separadas.
-- **Multimodal vazio.** A renderização das páginas com esquemáticos já funciona, mas nenhuma fonte tem multimodal liberado.
 - **Fontes pendentes.** ADI e ST (robots.txt sem resposta desta rede), Infineon e Murata (sem sitemap nem índice estático) e modelos SPICE (licença por modelo) estão catalogados como `disabled` com o motivo. Microchip, Nexperia e Würth proíbem robôs no robots.txt.
 - **Idioma.** 12 documentos foram marcados como polonês e 24 como desconhecido. A maioria são slides e tabelas com pouco texto corrido, e a detecção por palavras funcionais é frágil nesses casos.
 - **Escala de 10.000.** Tecnicamente pronta (`--limit 10000`), mas, com TI, Altium e Espressif pausadas e NXP e onsemi restritas, as fontes que de fato alimentam CPT e SFT são as abertas (Kuphaldt, KiCad, OpenStax CC BY). Os próximos candidatos são os Wikibooks de eletrônica (CC BY-SA, só RAG pela política atual) e outros livros CC BY. Os textos de Jim Fiore ficaram de fora porque o robots.txt do site responde 403.

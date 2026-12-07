@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from pathlib import Path
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from urllib.parse import urljoin, urlsplit
@@ -72,6 +73,16 @@ def finalize(url, extra, source, client, log):
         title = re.search(r"(?is)<title[^>]*>(.*?)</title>", landing or "")
         if title:
             meta["landing_title"] = " ".join(title.group(1).split())[:200]
+        if adapter.get("title_include") and not re.search(adapter["title_include"], meta.get("landing_title", "")):
+            log({"event": "discover-off-topic", "source": source["id"], "url": url, "title": meta.get("landing_title")})
+            return None
+        if adapter.get("rewrite"):  # e.g. an OMP viewer URL → its download URL
+            target = re.sub(adapter["rewrite"][0], adapter["rewrite"][1], target)
+        if adapter.get("license_from_landing"):  # per-document license declared by the publisher on its own page
+            cc = re.search(r"creativecommons\.org/licenses/(by(?:-nc)?(?:-sa|-nd)?)/(\d\.\d)", landing or "")
+            if cc:
+                meta.update(license=f"cc-{cc.group(1)}", license_version=cc.group(2), metadata_authoritative=True,
+                            license_source="publisher-landing-page")
         if adapter.get("landing_license"):
             hit = re.search(adapter["landing_license"], landing or "")
             if hit:  # the license statement lives on the publisher's landing page, not inside the file
@@ -183,7 +194,147 @@ def openstax(source, client, log):
                                                          "license_version": book.get("license_version")}}
 
 
-ADAPTERS = {"seeds": seeds, "sitemap": sitemap, "links": link_pages, "openstax": openstax}
+def git_checkout(repo, ref, paths, folder):
+    """Shallow, sparse clone of the documentation folders of a public repository (the publisher's own channel)."""
+    import subprocess
+    env = {"PATH": "/usr/bin:/bin", "GIT_TERMINAL_PROMPT": "0", "HOME": str(folder.parent)}
+    git = lambda *args, cwd=None: subprocess.run(["git", *args], cwd=cwd, env=env, capture_output=True, text=True,
+                                                 timeout=1800, check=True).stdout.strip()
+    if not (folder / ".git").is_dir():
+        folder.parent.mkdir(parents=True, exist_ok=True)
+        git("clone", "--depth", "1", "--filter=blob:none", "--sparse", *(["--branch", ref] if ref else []), repo, str(folder))
+    git("sparse-checkout", "set", "--no-cone", *paths, cwd=folder)
+    return git("rev-parse", "HEAD", cwd=folder)
+
+
+def git_repo(source, client, log):
+    adapter = source["adapter"]
+    found = 0
+    for repo in adapter["repos"]:
+        name = repo["url"].rstrip("/").removesuffix(".git").rsplit("/", 2)
+        folder = Path(client.workdir) / "git" / source["id"] / f"{name[-2]}__{name[-1]}"
+        try:
+            commit = git_checkout(repo["url"], repo.get("ref"), repo["paths"], folder)
+        except Exception as error:  # noqa: BLE001 - recorded, discovery continues with other repositories
+            log({"event": "discover-error", "source": source["id"], "url": repo["url"], "error": str(error)[:300]})
+            continue
+        web = repo.get("web", repo["url"].removesuffix(".git") + "/blob/" + commit + "/")
+        files = sorted(f for f in folder.rglob("*") if f.is_file() and ".git" not in f.parts)
+        for path in files:
+            rel = path.relative_to(folder).as_posix()
+            if not re.search(adapter.get("include", "."), rel) or (adapter.get("exclude") and re.search(adapter["exclude"], rel)):
+                continue
+            if path.stat().st_size < adapter.get("min_bytes", 600):
+                continue
+            yield {"url": f"file://{path}", "hint": repo.get("kind", adapter.get("kind")),
+                   "meta": {"repo": repo["url"], "commit": commit, "path": rel, "web_url": web + rel,
+                            "repo_license": repo.get("license")}}
+            found += 1
+            if found >= adapter.get("max_candidates", 5000):
+                return
+
+
+def inbox(source, client, log):
+    """Files the owner downloaded through an authorized manual channel (e.g. vendor sites that forbid robots)."""
+    folder = Path(client.workdir) / "inbox" / source["id"]
+    folder.mkdir(parents=True, exist_ok=True)
+    for path in sorted(f for f in folder.rglob("*") if f.is_file()):
+        yield {"url": f"file://{path.resolve()}", "hint": source["adapter"].get("kind"),
+               "meta": {"channel": "manual", "file": path.name}}
+
+
+def _host_ok(url, adapter):
+    host = urlsplit(url or "").netloc.lower()
+    return host if host in adapter.get("fetch_hosts", {}) else None
+
+
+def openalex(source, client, log):
+    """Scholarly works from the OpenAlex API (CC0 metadata). Each work becomes a catalogued reference; it is a fetch
+    candidate only when an open-access location with an accepted license is served by a host whose terms were
+    reviewed (``fetch_hosts``). Everything else stays a reference: no request is made to unreviewed hosts."""
+    adapter = source["adapter"]
+    licenses, per_topic = set(adapter.get("licenses", ["cc-by"])), adapter.get("per_topic", 300)
+    select = "id,doi,title,publication_year,type,language,primary_topic,locations,best_oa_location,cited_by_count"
+    # numbered pages: without an API key OpenAlex answers 401 to cursor pagination beyond the first page
+    passes = [("", per_topic)] + [(f",{extra['filter']}", extra.get("per_topic", per_topic)) for extra in adapter.get("passes", [])]
+    for topic in adapter["topics"]:
+      for extra, cap in passes:
+        number, seen = 0, 0
+        while seen < cap:
+            number += 1
+            url = (f"{adapter['api']}?filter=primary_topic.id:{topic},{adapter.get('filter', 'is_oa:true')}{extra}"
+                   f"&sort={adapter.get('sort', 'cited_by_count:desc')}&per-page=200&select={select}&page={number}")
+            response = client.get(url, max_bytes=50 << 20)
+            if response["status"] != 200:
+                log({"event": "discover-error", "source": source["id"], "url": url, "status": response["status"]})
+                break
+            page = json.loads(response["body"])
+            if not page["results"]:
+                break
+            for work in page["results"]:
+                if seen >= cap:
+                    break
+                seen += 1
+                meta = {"openalex": work["id"], "doi": work.get("doi"), "title": (work.get("title") or "")[:300],
+                        "year": work.get("publication_year"), "type": work.get("type"), "topic": topic,
+                        "topic_name": (work.get("primary_topic") or {}).get("display_name"),
+                        "cited_by": work.get("cited_by_count")}
+                chosen = None
+                for loc in work.get("locations") or []:
+                    host = _host_ok(loc.get("pdf_url"), adapter)
+                    if loc.get("is_oa") and loc.get("pdf_url") and loc.get("license") in licenses and host:
+                        chosen = (loc, host)
+                        break
+                if chosen:
+                    loc, host = chosen
+                    yield {"url": loc["pdf_url"], "hint": adapter.get("kind", "article"),
+                           "meta": {**meta, "license": loc["license"], "license_source": "openalex-location",
+                                    "host": host, "landing": loc.get("landing_page_url"),
+                                    "metadata_authoritative": adapter["fetch_hosts"][host].get("metadata_authoritative", False)}}
+                else:
+                    best = work.get("best_oa_location") or {}
+                    yield {"url": work.get("doi") or work["id"], "hint": adapter.get("kind", "article"), "status": "reference",
+                           "meta": {**meta, "license": best.get("license"), "oa_url": best.get("pdf_url") or best.get("landing_page_url"),
+                                    "not_fetched": "no open location on a reviewed host with an accepted license"}}
+
+
+def doaj(source, client, log):
+    """DOAJ article search (CC0 metadata, 2 requests/s). Same fetch rule as OpenAlex: reviewed hosts only."""
+    adapter = source["adapter"]
+    licenses = {l.lower() for l in adapter.get("licenses", ["CC BY"])}
+    for query in adapter["queries"]:
+        for page in range(1, adapter.get("pages", 3) + 1):
+            from urllib.parse import quote
+            url = f"{adapter['api']}/{quote(query)}?page={page}&pageSize=100"
+            response = client.get(url, max_bytes=20 << 20)
+            if response["status"] != 200:
+                log({"event": "discover-error", "source": source["id"], "url": url, "status": response["status"]})
+                break
+            results = json.loads(response["body"]).get("results", [])
+            if not results:
+                break
+            for article in results:
+                bib = article.get("bibjson", {})
+                doi = next((i.get("id") for i in bib.get("identifier", []) if i.get("type", "").lower() == "doi"), None)
+                lic = next((l.get("type") for l in bib.get("license", []) if l.get("type")), None) or \
+                    next((l.get("type") for l in bib.get("journal", {}).get("license", []) if l.get("type")), None)
+                links_ = [l.get("url") for l in bib.get("link", []) if l.get("type") == "fulltext" and l.get("url")]
+                meta = {"doaj": article.get("id"), "doi": doi, "title": (bib.get("title") or "")[:300],
+                        "year": bib.get("year"), "journal": bib.get("journal", {}).get("title"), "license": lic,
+                        "query": query}
+                target = next((u for u in links_ if _host_ok(u, adapter) and u.lower().endswith(".pdf")), None)
+                if target and (lic or "").lower() in licenses:
+                    host = _host_ok(target, adapter)
+                    yield {"url": target, "hint": "article", "meta": {**meta, "license_source": "doaj", "host": host,
+                                                                      "metadata_authoritative": False}}
+                else:
+                    yield {"url": f"https://doi.org/{doi}" if doi else (links_[0] if links_ else f"doaj:{article.get('id')}"),
+                           "hint": "article", "status": "reference", "meta": {**meta, "oa_url": links_[0] if links_ else None,
+                                                                              "not_fetched": "host not reviewed or license not accepted"}}
+
+
+ADAPTERS = {"seeds": seeds, "sitemap": sitemap, "links": link_pages, "openstax": openstax, "git": git_repo,
+            "inbox": inbox, "openalex": openalex, "doaj": doaj}
 
 
 def openstax_license(meta):

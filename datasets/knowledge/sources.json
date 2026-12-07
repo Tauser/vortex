@@ -330,7 +330,7 @@
     "landing_license": "(?i)creativecommons\\.org/licenses/by-nc-sa/4\\.0|Creative Commons",
     "kind": "course_material",
     "sample": "hash",
-    "max_candidates": 450
+    "max_candidates": 1500
    },
    "license": {
     "spdx": "CC-BY-NC-SA-4.0",
@@ -763,6 +763,386 @@
    },
    "pilot_quota": null,
    "max_mb": 120
+  },
+  {
+   "id": "openalex-ee",
+   "publisher": "OpenAlex (scholarly works index)",
+   "homepage": "https://openalex.org",
+   "kinds": [
+    "article"
+   ],
+   "adapter": {
+    "type": "openalex",
+    "api": "https://api.openalex.org/works",
+    "topics": [
+     "T10323",
+     "T10175",
+     "T10228",
+     "T10573",
+     "T10278",
+     "T10504",
+     "T12898",
+     "T11249",
+     "T10361",
+     "T10472",
+     "T10558",
+     "T14117",
+     "T11005",
+     "T12495",
+     "T11444",
+     "T11851",
+     "T12146",
+     "T10187",
+     "T11248",
+     "T11417",
+     "T10262",
+     "T11607",
+     "T10069",
+     "T11946",
+     "T11263",
+     "T10363",
+     "T11522",
+     "T11527",
+     "T13292",
+     "T10904",
+     "T12941",
+     "T11032",
+     "T13420",
+     "T10460",
+     "T12300",
+     "T12692",
+     "T12737"
+    ],
+    "filter": "is_oa:true,language:en,type:article|book-chapter|preprint|review|book",
+    "sort": "cited_by_count:desc",
+    "per_topic": 400,
+    "licenses": [
+     "cc-by",
+     "cc-by-sa",
+     "cc-by-nc",
+     "cc-by-nc-sa"
+    ],
+    "kind": "article",
+    "fetch_hosts": {
+     "arxiv.org": {
+      "metadata_authoritative": true,
+      "terms": "https://info.arxiv.org/help/api/tou.html",
+      "evidence": "'Retrieve, store, and use the content of arXiv e-prints for your own personal use, or for research purposes'; robots.txt allows arxiv.org/pdf (export.arxiv.org disallows /pdf). Per-paper license is the author's declaration recorded by arXiv."
+     },
+     "www.nature.com": {
+      "terms": "https://www.springernature.com/gp/researchers/text-and-data-mining",
+      "evidence": "'Individual researchers can download subscription (and open access) journal articles and books for TDM purposes directly from Springer Nature's content platforms', 1 request per second, non-commercial research."
+     },
+     "link.springer.com": {
+      "terms": "https://www.springernature.com/gp/researchers/text-and-data-mining",
+      "evidence": "'Individual researchers can download subscription (and open access) journal articles and books for TDM purposes directly from Springer Nature's content platforms', 1 request per second, non-commercial research."
+     },
+     "zenodo.org": {
+      "terms": "https://about.zenodo.org/terms/",
+      "evidence": "'Use and re-use is subject to the license under which the data objects were deposited'; robots.txt allows."
+     },
+     "www.frontiersin.org": {
+      "terms": "https://www.frontiersin.org/about/open-access",
+      "evidence": "'Frontiers' articles ... are published under the CC-BY license'; robots.txt allows; no automated-access restriction found."
+     }
+    },
+    "passes": [
+     {
+      "filter": "locations.source.id:S4306400194",
+      "per_topic": 1000,
+      "note": "works with an arXiv copy (authoritative per-paper license, robots allow /pdf)"
+     }
+    ]
+   },
+   "license": {
+    "spdx": null,
+    "verified": false,
+    "document_license": "per-document",
+    "notes": "License per work from the OpenAlex location (CC0 metadata). Trusted only with a CC notice inside the PDF, or when the host is the authoritative license registry (arXiv). Unreviewed hosts (MDPI, IEEE, Elsevier, Wiley, IOP...) are catalogued as references and never requested."
+   },
+   "terms": {
+    "url": "https://help.openalex.org/how-to-use-the-api/rate-limits-and-authentication",
+    "summary": "No key needed, 10 requests/s per IP; metadata CC0. Reviewed 2026-12-06."
+   },
+   "rate": {
+    "min_interval_s": 3
+   },
+   "pilot_quota": null,
+   "max_mb": 40
+  },
+  {
+   "id": "doaj-ee",
+   "publisher": "Directory of Open Access Journals",
+   "homepage": "https://doaj.org",
+   "kinds": [
+    "article"
+   ],
+   "adapter": {
+    "type": "disabled",
+    "reason": "DOAJ API (2 requests/s, CC0 metadata) answered 403 to this client on 2026-12-06; OpenAlex already indexes DOAJ journals.",
+    "previous": {
+     "type": "doaj",
+     "api": "https://doaj.org/api/search/articles",
+     "licenses": [
+      "CC BY"
+     ],
+     "pages": 3,
+     "queries": [
+      "power electronics",
+      "analog circuit design",
+      "printed circuit board",
+      "electromagnetic compatibility",
+      "microcontroller embedded system"
+     ],
+     "fetch_hosts": {}
+    }
+   },
+   "license": {
+    "spdx": null,
+    "verified": false,
+    "document_license": "per-document",
+    "notes": "Per-article license from DOAJ metadata."
+   },
+   "terms": {
+    "url": "https://doaj.org/api/docs",
+    "summary": "Rate limit two requests per second; article metadata CC0. Reviewed 2026-12-06."
+   },
+   "pilot_quota": null,
+   "max_mb": 40
+  },
+  {
+   "id": "tudelft-textbooks",
+   "publisher": "TU Delft OPEN Publishing",
+   "homepage": "https://books.open.tudelft.nl",
+   "kinds": [
+    "book"
+   ],
+   "adapter": {
+    "type": "links",
+    "pages": [
+     "https://books.open.tudelft.nl/home/catalog/category/textbooks",
+     "https://books.open.tudelft.nl/home/catalog/category/textbooks/2"
+    ],
+    "include": "/catalog/book/\\d+$",
+    "resolve": "/catalog/view/\\d+/\\d+/\\d+",
+    "rewrite": [
+     "/catalog/view/",
+     "/catalog/download/"
+    ],
+    "license_from_landing": true,
+    "kind": "book",
+    "max_candidates": 120,
+    "title_include": "(?i)electr|circuit|signal|power|semiconductor|photon|optic|control|embedded|digital|physic|mathemat|calculus|algebra|magnet|wave|antenna|energy|sensor|microwave|system|quantum|thermo|probability|statistic"
+   },
+   "license": {
+    "spdx": null,
+    "verified": false,
+    "document_license": "per-document",
+    "notes": "Each book page declares its Creative Commons license (CC BY, some CC BY-NC-SA)."
+   },
+   "terms": {
+    "url": "https://books.open.tudelft.nl/home/catalog/category/textbooks",
+    "summary": "Catalogue: textbooks 'are licensed under Creative Commons Attribution (CC BY)'; robots.txt allows. Reviewed 2026-12-06."
+   },
+   "rate": {
+    "min_interval_s": 3
+   },
+   "pilot_quota": null,
+   "max_mb": 120
+  },
+  {
+   "id": "esp-idf-docs",
+   "publisher": "Espressif Systems (ESP-IDF, GitHub)",
+   "homepage": "https://github.com/espressif/esp-idf",
+   "kinds": [
+    "manual"
+   ],
+   "adapter": {
+    "type": "git",
+    "repos": [
+     {
+      "url": "https://github.com/espressif/esp-idf.git",
+      "paths": [
+       "/docs/en/"
+      ],
+      "kind": "manual",
+      "license": "Apache-2.0"
+     }
+    ],
+    "include": "^docs/en/.*\\.rst$",
+    "max_candidates": 3000
+   },
+   "license": {
+    "spdx": "Apache-2.0",
+    "verified": true,
+    "notes": "ESP-IDF repository (code and docs) is distributed under Apache-2.0 (LICENSE at the repository root). Authorized alternative to the Espressif website, whose terms forbid scraping."
+   },
+   "terms": {
+    "url": "https://github.com/espressif/esp-idf/blob/master/LICENSE",
+    "summary": "Apache License 2.0; fetched with git from the publisher's official repository. Reviewed 2026-12-06."
+   },
+   "pilot_quota": null,
+   "max_mb": 20
+  },
+  {
+   "id": "zephyr-docs",
+   "publisher": "Zephyr Project (Linux Foundation)",
+   "homepage": "https://github.com/zephyrproject-rtos/zephyr",
+   "kinds": [
+    "manual"
+   ],
+   "adapter": {
+    "type": "git",
+    "repos": [
+     {
+      "url": "https://github.com/zephyrproject-rtos/zephyr.git",
+      "paths": [
+       "/doc/",
+       "/boards/**/doc/"
+      ],
+      "kind": "manual",
+      "license": "Apache-2.0"
+     }
+    ],
+    "include": "\\.(rst|md)$",
+    "exclude": "^doc/(_extensions|_scripts|_templates|_static)/",
+    "max_candidates": 4000
+   },
+   "license": {
+    "spdx": "Apache-2.0",
+    "verified": true,
+    "notes": "Zephyr is Apache-2.0 (LICENSE at the repository root), documentation included."
+   },
+   "terms": {
+    "url": "https://github.com/zephyrproject-rtos/zephyr/blob/main/LICENSE",
+    "summary": "Apache License 2.0. Reviewed 2026-12-06."
+   },
+   "pilot_quota": null,
+   "max_mb": 20
+  },
+  {
+   "id": "skywater-pdk-docs",
+   "publisher": "SkyWater / Google (SKY130 open PDK)",
+   "homepage": "https://github.com/google/skywater-pdk",
+   "kinds": [
+    "manual"
+   ],
+   "adapter": {
+    "type": "git",
+    "repos": [
+     {
+      "url": "https://github.com/google/skywater-pdk.git",
+      "paths": [
+       "/docs/"
+      ],
+      "kind": "manual",
+      "license": "Apache-2.0"
+     }
+    ],
+    "include": "\\.(rst|md)$",
+    "max_candidates": 500
+   },
+   "license": {
+    "spdx": "Apache-2.0",
+    "verified": true,
+    "notes": "SKY130 PDK documentation, Apache-2.0 (LICENSE at the repository root)."
+   },
+   "terms": {
+    "url": "https://github.com/google/skywater-pdk/blob/main/LICENSE",
+    "summary": "Apache License 2.0. Reviewed 2026-12-06."
+   },
+   "pilot_quota": null,
+   "max_mb": 20
+  },
+  {
+   "id": "kicad-symbols",
+   "publisher": "KiCad Libraries Team",
+   "homepage": "https://gitlab.com/kicad/libraries/kicad-symbols",
+   "kinds": [
+    "component_library"
+   ],
+   "adapter": {
+    "type": "git",
+    "repos": [
+     {
+      "url": "https://gitlab.com/kicad/libraries/kicad-symbols.git",
+      "ref": "9.0.9.1",
+      "paths": [
+       "/*.kicad_sym"
+      ],
+      "kind": "component_library",
+      "license": "CC-BY-SA-4.0"
+     }
+    ],
+    "include": "\\.kicad_sym$",
+    "max_candidates": 500
+   },
+   "license": {
+    "spdx": "CC-BY-SA-4.0",
+    "verified": true,
+    "notes": "KiCad libraries: CC-BY-SA 4.0 with an exception for designs that use them (LICENSE.md in the repository)."
+   },
+   "terms": {
+    "url": "https://gitlab.com/kicad/libraries/kicad-symbols/-/blob/master/LICENSE.md",
+    "summary": "CC-BY-SA-4.0 with design exception. Reviewed 2026-12-06."
+   },
+   "pilot_quota": null,
+   "max_mb": 40
+  },
+  {
+   "id": "ti-manual",
+   "publisher": "Texas Instruments (manual downloads by the owner)",
+   "homepage": "https://www.ti.com",
+   "kinds": [
+    "application_note",
+    "datasheet",
+    "reference_design"
+   ],
+   "adapter": {
+    "type": "inbox",
+    "kind": "application_note"
+   },
+   "license": {
+    "spdx": null,
+    "verified": false,
+    "notes": "Files the owner downloads by hand from ti.com into runs/<run>/inbox/ti-manual/. TI terms allow downloading and reproducing 'solely for non-commercial or personal use' without modification; robots are forbidden, manual download is not."
+   },
+   "terms": {
+    "url": "https://www.ti.com/legal/terms-conditions/terms-of-use.html",
+    "summary": "Personal non-commercial use permitted; data mining, robots and scraping prohibited. Reviewed 2026-12-06."
+   },
+   "pilot_quota": null,
+   "max_mb": 60
+  },
+  {
+   "id": "vendor-manual",
+   "publisher": "Other vendors (manual downloads by the owner)",
+   "homepage": "https://example.invalid",
+   "kinds": [
+    "datasheet",
+    "application_note"
+   ],
+   "adapter": {
+    "type": "inbox",
+    "kind": "datasheet"
+   },
+   "license": {
+    "spdx": null,
+    "verified": false,
+    "notes": "Manual inbox for vendors whose robots.txt or terms forbid crawling (Microchip, Nexperia, Würth...). Everything stays under review until a per-vendor decision is recorded."
+   },
+   "terms": {
+    "url": "https://example.invalid/terms-reviewed-per-vendor",
+    "summary": "Per-vendor decision required."
+   },
+   "pilot_quota": null,
+   "max_mb": 60
   }
- ]
+ ],
+ "use_profile": "personal-noncommercial",
+ "use_profile_statement": {
+  "declared_by": "project owner",
+  "date": "2026-12-06",
+  "statement": "VORTEX is exclusively for the owner's personal, private and local use. No commercial purpose and no redistribution of datasets, documents or trained weights. 'Professional' refers to technical competence, not to a commercial purpose."
+ }
 }

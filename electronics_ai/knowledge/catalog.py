@@ -20,7 +20,7 @@ DECISIONS = Path("datasets/knowledge/decisions.json")
 PURPOSES = ("store", "rag", "cpt", "sft", "multimodal", "redistribute")
 LEVELS = ("denied", "review", "allowed")  # ordered from most to least restrictive
 KINDS = ("application_note", "reference_design", "datasheet", "design_guide", "manual", "book",
-         "course_material", "hardware_project", "eda_documentation", "spice_model", "article")
+         "course_material", "hardware_project", "eda_documentation", "spice_model", "article", "component_library")
 
 OPEN_LICENSES = {
     # purpose permissions implied by a verified license, before any human decision
@@ -39,6 +39,31 @@ OPEN_LICENSES = {
     "GPL-3.0-or-later OR CC-BY-3.0": {"store": "allowed", "rag": "allowed", "cpt": "allowed", "sft": "allowed",
                                       "multimodal": "review", "redistribute": "review"},
 }
+_SA = {"store": "allowed", "rag": "allowed", "cpt": "review", "sft": "review", "multimodal": "review", "redistribute": "review"}
+_PERMISSIVE = {"store": "allowed", "rag": "allowed", "cpt": "allowed", "sft": "allowed", "multimodal": "review",
+               "redistribute": "review"}
+OPEN_LICENSES.update({
+    "CC-BY-SA-3.0": dict(_SA), "CC-BY-NC-4.0": {**_SA, "redistribute": "denied"},
+    "GPL-2.0-or-later": dict(_SA), "GPL-3.0-or-later": dict(_SA), "CERN-OHL-S-2.0": dict(_SA), "CERN-OHL-W-2.0": dict(_SA),
+    "CERN-OHL-P-2.0": dict(_PERMISSIVE), "MIT": dict(_PERMISSIVE), "BSD-3-Clause": dict(_PERMISSIVE),
+})
+# Use profile "personal-noncommercial": private, local use with no distribution of data or weights. Share-alike,
+# copyleft and non-commercial conditions apply to distribution or commercial use, so for this profile they do not
+# block training. They never override an express prohibition (catalog permissions, human decisions, in-document notices).
+PERSONAL_UPGRADES = {spdx: {"cpt": "allowed", "sft": "allowed", "multimodal": "allowed"}
+                     for spdx in ("CC-BY-SA-4.0", "CC-BY-SA-3.0", "CC-BY-NC-4.0", "CC-BY-NC-SA-4.0", "GPL-2.0-or-later",
+                                  "GPL-3.0-or-later", "GPL-3.0-or-later OR CC-BY-3.0", "CERN-OHL-S-2.0", "CERN-OHL-W-2.0")}
+for _spdx in ("CC-BY-4.0", "CC-BY-3.0", "CC-BY-1.0", "Apache-2.0", "CERN-OHL-P-2.0", "MIT", "BSD-3-Clause"):
+    PERSONAL_UPGRADES[_spdx] = {"multimodal": "allowed"}
+SCHOLARLY_LICENSES = {"cc-by": "CC-BY-4.0", "cc-by-4.0": "CC-BY-4.0", "cc-by-3.0": "CC-BY-3.0", "cc-by-sa": "CC-BY-SA-4.0",
+                      "cc-by-nc": "CC-BY-NC-4.0", "cc-by-nc-sa": "CC-BY-NC-SA-4.0"}  # index labels → policy
+
+
+def license_levels(spdx, profile=None):
+    levels = dict(OPEN_LICENSES[spdx])
+    if profile == "personal-noncommercial":
+        levels.update(PERSONAL_UPGRADES.get(spdx, {}))
+    return levels
 VENDOR_DEFAULT = {"store": "review", "rag": "review", "cpt": "review", "sft": "review", "multimodal": "review",
                   "redistribute": "denied"}
 
@@ -73,6 +98,7 @@ def load(catalog=CATALOG, decisions=DECISIONS):
     for source in data["sources"]:
         validate_source(source)
     human = json.loads(Path(decisions).read_text(encoding="utf-8")) if Path(decisions).is_file() else {"decisions": []}
+    human["use_profile"] = data.get("use_profile")  # travels with the decisions to every permission computation
     for d in human["decisions"]:
         if d["purpose"] not in PURPOSES or d["level"] not in LEVELS or d["source"] not in ids:
             raise ValueError(f"Invalid license decision: {d}")
@@ -90,7 +116,7 @@ def validate_source(source):
         raise ValueError(f"Source {source.get('id')} misses {missing}")
     if not set(source["kinds"]) <= set(KINDS):
         raise ValueError(f"Unknown kind in {source['id']}: {source['kinds']}")
-    if source["adapter"]["type"] not in ("seeds", "sitemap", "openstax", "links", "disabled"):
+    if source["adapter"]["type"] not in ("seeds", "sitemap", "openstax", "links", "git", "inbox", "openalex", "doaj", "disabled"):
         raise ValueError(f"Unknown adapter for {source['id']}")
     for purpose, level in source.get("permissions", {}).items():
         if purpose not in PURPOSES or level not in LEVELS:
@@ -100,9 +126,11 @@ def validate_source(source):
 def source_permissions(source, human, version=None):
     """Purpose → (level, basis) from license, catalog overrides and human decisions."""
     spdx = source["license"].get("spdx")
-    base = dict(OPEN_LICENSES.get(spdx, VENDOR_DEFAULT)) if source["license"].get("verified") else dict(VENDOR_DEFAULT)
-    basis = {p: f"license:{spdx}" if source["license"].get("verified") and spdx in OPEN_LICENSES else "default:not-assumed"
-             for p in PURPOSES}
+    open_ = source["license"].get("verified") and spdx in OPEN_LICENSES
+    profile = human.get("use_profile")
+    base = license_levels(spdx, profile) if open_ else dict(VENDOR_DEFAULT)
+    basis = {p: (f"license:{spdx}" + (f"+profile:{profile}" if p in PERSONAL_UPGRADES.get(spdx, {}) and profile else ""))
+             if open_ else "default:not-assumed" for p in PURPOSES}
     for purpose, level in source.get("permissions", {}).items():
         base[purpose] = lower(base[purpose], level)  # the catalog may only restrict the license
         basis[purpose] = f"catalog:{level}"
@@ -113,12 +141,12 @@ def source_permissions(source, human, version=None):
     return {p: (base[p], basis[p]) for p in PURPOSES}
 
 
-def document_permissions(source_perms, text, metadata_license=None, trust_metadata=False):
+def document_permissions(source_perms, text, metadata_license=None, trust_metadata=False, profile=None):
     """Apply in-document evidence. Returns (permissions, findings)."""
     perms = {p: list(v) for p, v in source_perms.items()}
     findings = []
     if trust_metadata and metadata_license in OPEN_LICENSES:
-        for purpose, level in OPEN_LICENSES[metadata_license].items():
+        for purpose, level in license_levels(metadata_license, profile).items():
             if perms[purpose][1].startswith("default:"):
                 perms[purpose] = [level, f"publisher-metadata:{metadata_license}"]
         findings.append({"open_license_metadata": metadata_license})

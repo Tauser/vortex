@@ -12,6 +12,7 @@ import gzip
 import threading
 import time
 import urllib.robotparser
+from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
 import requests
@@ -19,6 +20,10 @@ import requests
 USER_AGENT = "VORTEX-Knowledge/0.1 (local research crawler; respects robots.txt)"
 ALLOWED_TYPES = ("application/pdf", "text/html", "application/xhtml+xml", "application/xml", "text/xml",
                  "application/json", "application/x-gzip", "application/gzip", "application/octet-stream")
+
+LOCAL_TYPES = {".pdf": "application/pdf", ".html": "text/html", ".htm": "text/html", ".rst": "text/x-rst",
+               ".md": "text/markdown", ".txt": "text/plain", ".adoc": "text/plain",
+               ".kicad_sym": "application/x-kicad-symbol"}
 
 
 class Disallowed(Exception):
@@ -41,6 +46,8 @@ class Client:
         self.hosts, self.guard, self.sleep = {}, threading.Lock(), sleep
         self.overrides = {}
         self.rfc9309_hosts = set()  # hosts whose 401/403 on robots.txt is read as "unavailable" (RFC 9309 §2.3.1.3)
+        self.workdir = Path(".")
+        self.local_roots = []  # folders whose files may be read through file:// URLs (git checkouts, manual inbox)
 
     def host(self, url):
         key = urlsplit(url).netloc.lower()
@@ -75,6 +82,18 @@ class Client:
             state.delay = float(delay) if delay else None
         return state.robots
 
+    def local(self, url, limit):
+        path = Path(url[len("file://"):]).resolve()
+        if not any(path.is_relative_to(Path(root).resolve()) for root in self.local_roots):
+            raise Disallowed(url)
+        if not path.is_file():
+            return {"status": 404, "url": url, "headers": {}, "body": b"", "not_modified": False}
+        if path.stat().st_size > limit:
+            return {"status": 413, "url": url, "headers": {}, "body": b"", "not_modified": False, "error": "too large"}
+        ctype = LOCAL_TYPES.get(path.suffix.lower(), "application/octet-stream")
+        return {"status": 200, "url": url, "headers": {"Content-Type": ctype}, "body": path.read_bytes(),
+                "not_modified": False}
+
     def allowed(self, url):
         return self.robots(url).can_fetch(USER_AGENT, url)
 
@@ -93,6 +112,8 @@ class Client:
     def get(self, url, etag=None, last_modified=None, accept=ALLOWED_TYPES, max_bytes=None, retries=3):
         """Returns dict(status, url, headers, body, not_modified). Raises Disallowed."""
         limit = max_bytes or self.max_bytes
+        if url.startswith("file://"):
+            return self.local(url, limit)
         current = url
         for attempt in range(retries + 1):
             for _ in range(6):  # manual redirects so every hop is checked against robots.txt

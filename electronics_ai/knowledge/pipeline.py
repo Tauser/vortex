@@ -55,9 +55,10 @@ def stage_discover(store, sources, client, refresh=False):
             for item in discover(source, client, store.log):
                 with store.db:
                     cur = store.db.execute(
-                        "INSERT INTO urls(url,source,hint,meta,discovered) VALUES (?,?,?,?,?) ON CONFLICT(url) DO UPDATE "
-                        "SET hint=excluded.hint, meta=excluded.meta WHERE urls.source=excluded.source",
-                        (item["url"], source["id"], item.get("hint"), json.dumps(item.get("meta") or {}), time.time()))
+                        "INSERT INTO urls(url,source,hint,meta,discovered,status) VALUES (?,?,?,?,?,?) ON CONFLICT(url) DO "
+                        "UPDATE SET hint=excluded.hint, meta=excluded.meta WHERE urls.source=excluded.source",
+                        (item["url"], source["id"], item.get("hint"), json.dumps(item.get("meta") or {}), time.time(),
+                         item.get("status", "pending")))
                 count += cur.rowcount
         except Exception as error:  # discovery of one source must not stop the run
             store.log({"event": "discover-failed", "source": source["id"], "error": f"{type(error).__name__}: {error}"[:300]})
@@ -76,7 +77,7 @@ def stage_select(store, sources, limit, per_source=None, max_share=0.3):
         return 0
     pools = {}
     for source in sources:
-        rows = store.db.execute("SELECT url,hint FROM urls WHERE source=? AND selected=0 ORDER BY discovered,url",
+        rows = store.db.execute("SELECT url,hint FROM urls WHERE source=? AND selected=0 AND status='pending' ORDER BY discovered,url",
                                 (source["id"],)).fetchall()
         by_kind = defaultdict(list)
         for url, hint in rows:
@@ -102,8 +103,8 @@ def stage_select(store, sources, limit, per_source=None, max_share=0.3):
     picked = set(chosen)
     for url in chosen:
         counts[store.db.execute("SELECT source FROM urls WHERE url=?", (url,)).fetchone()[0]] += 1
-    rest = {s["id"]: [u for (u,) in store.db.execute("SELECT url FROM urls WHERE source=? AND selected=0 ORDER BY "
-                                                     "discovered,url", (s["id"],)) if u not in picked] for s in sources}
+    rest = {s["id"]: [u for (u,) in store.db.execute("SELECT url FROM urls WHERE source=? AND selected=0 AND status='pending' "
+                                                     "ORDER BY discovered,url", (s["id"],)) if u not in picked] for s in sources}
     cap = max(1, int(max_share * limit))
     while len(chosen) < want and any(rest[s] and counts[s] < cap for s in rest):
         for sid in sorted(rest):
@@ -373,9 +374,15 @@ def stage_route(store, sources, human):
         meta = json.loads(meta or "{}")
         from .discover import openstax_license
         metadata_license = openstax_license(meta) if source["adapter"]["type"] == "openstax" else None
+        trust = source["license"].get("document_license") == "trusted-metadata"
+        if source["adapter"]["type"] in ("openalex", "doaj") or source["license"].get("document_license") == "per-document":
+            # per-work license from the index metadata; trusted only when the document itself carries a CC BY notice,
+            # or when the hosting repository is the authoritative licence registry (arXiv records the author's choice)
+            metadata_license = catalog.SCHOLARLY_LICENSES.get((meta.get("license") or "").lower().replace(" ", "-"))
+            trust = bool(metadata_license) and (meta.get("metadata_authoritative") or
+                                                 bool(catalog.OPEN_NOTICE[0][0].search(text) or catalog.OPEN_NOTICE[1][0].search(text)))
         perms, findings = catalog.document_permissions(
-            catalog.source_permissions(source, human, revision), text, metadata_license,
-            source["license"].get("document_license") == "trusted-metadata")
+            catalog.source_permissions(source, human, revision), text, metadata_license, trust, human.get("use_profile"))
         pattern = source["license"].get("verify_pattern")
         if pattern and source["license"].get("verified") and not re.search(pattern, text[:30000] + text[-30000:]) \
                 and not meta.get("license_evidence"):
@@ -460,6 +467,7 @@ def stage_export(store, sources, catalog_digest):
     writers = {name: Shards(out / name, "documents") for name in COLLECTIONS}
     rag_chunks, cpt_text = Shards(out / "rag", "chunks"), Shards(out / "cpt", "text")
     mm_refs, sft_units = Shards(out / "multimodal", "figures"), Shards(out / "sft", "units")
+    ledger = Shards(out / "ledger", "permissions")  # one line per document: why each purpose is (not) allowed
     rows = store.db.execute("SELECT d.sha256,d.source,d.url,u.final_url,d.title,d.doc_number,d.revision,d.year,d.kind,"
                             "d.domain,d.language,d.pages,d.chars,d.quality,d.permissions,d.findings,d.collections,"
                             "d.duplicate_of,d.superseded_by,d.version_group,u.fetched,u.etag,u.last_modified,"
@@ -484,6 +492,15 @@ def stage_export(store, sources, catalog_digest):
         }
         for name in chosen:
             writers[name].write(record)
+        adapter = source["adapter"]
+        ledger.write({"sha256": digest, "source": sid, "doc_number": number, "revision": revision, "url": final_url or url,
+                      "channel": adapter.get("previous", adapter)["type"] if adapter["type"] == "disabled" else adapter["type"],
+                      "source_active": adapter["type"] != "disabled",
+                      "purposes": record["permissions"], "collections": chosen,
+                      "evidence": {"license": source["license"].get("spdx"), "license_verified": source["license"].get("verified"),
+                                   "terms_url": source["terms"].get("url"), "terms_summary": source["terms"].get("summary"),
+                                   "notices": record["findings"].get("notices", []) if isinstance(record["findings"], dict) else []},
+                      "catalog_sha256": catalog_digest})
         if perms["store"][0] == "denied":
             store.drop_blob(digest)
             dropped += 1
@@ -525,8 +542,8 @@ def stage_export(store, sources, catalog_digest):
             store.db.execute("UPDATE documents SET status='exported' WHERE sha256=?", (digest,))
     totals = {name: w.total for name, w in writers.items()}
     totals.update(rag_chunks=rag_chunks.total, cpt_documents=cpt_text.total, multimodal_figures=mm_refs.total,
-                  sft_units=sft_units.total, raw_dropped_by_policy=dropped)
-    for w in [*writers.values(), rag_chunks, cpt_text, mm_refs, sft_units]:
+                  sft_units=sft_units.total, ledger=ledger.total, raw_dropped_by_policy=dropped)
+    for w in [*writers.values(), rag_chunks, cpt_text, mm_refs, sft_units, ledger]:
         w.close()
     (out / "manifest.json").write_text(json.dumps({"pipeline": PIPELINE_VERSION, "catalog_sha256": catalog_digest,
                                                    "totals": totals, "files": {
@@ -571,6 +588,9 @@ def stage_report(store, sources, started):
         "pipeline": PIPELINE_VERSION, "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "wall_seconds": round(time.time() - started, 1),
         "discovered": db.execute("SELECT COUNT(*) FROM urls").fetchone()[0],
+        "catalog": {"references_only": db.execute("SELECT COUNT(*) FROM urls WHERE status='reference'").fetchone()[0],
+                    "fetch_candidates": db.execute("SELECT COUNT(*) FROM urls WHERE status<>'reference'").fetchone()[0],
+                    "by_source": dict(q("SELECT source,COUNT(*) FROM urls GROUP BY 1 ORDER BY 2 DESC"))},
         "selected": db.execute("SELECT COUNT(*) FROM urls WHERE selected=1").fetchone()[0],
         "url_status": urls, "documents": len(docs), "pages": pages, "chars": chars,
         "extract_seconds": {"total": round(sum(seconds), 1), "max": max(seconds or [0])},
@@ -619,6 +639,8 @@ def main(argv=None):
     store.log({"event": "start", "stage": args.stage, "argv": sys.argv[1:], "catalog_sha256": digest})
     from .fetch import Client
     client = Client(min_interval=args.min_interval)
+    client.workdir = store.root
+    client.local_roots = [store.root / "git", store.root / "inbox"]
     for source in sources:
         client.rfc9309_hosts.update(h.lower() for h in source.get("robots", {}).get("rfc9309_hosts", []))
     if args.reextract:

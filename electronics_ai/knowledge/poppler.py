@@ -102,3 +102,52 @@ def render_page(path, page, out_png, dpi=110):
         run("pdftoppm", "-f", page, "-l", page, "-r", dpi, "-png", "-singlefile", path, Path(tmp) / "p", timeout=300)
         Path(tmp, "p.png").replace(out_png)
     return out_png
+
+
+# ---------------------------------------------------------------- OCR (portable Tesseract 4.1)
+
+TESS_ROOT = Path(os.environ.get("VORTEX_TESSERACT", Path(__file__).resolve().parents[2] / ".cache" / "tesseract"))
+TESS_BIN = TESS_ROOT / "usr" / "bin" / "tesseract"
+TESSDATA = TESS_ROOT / "usr" / "share" / "tesseract-ocr" / "4.00" / "tessdata"
+TESS_LIB = TESS_ROOT / "usr" / "lib" / "x86_64-linux-gnu"
+OCR_DPI = 200
+
+
+def ocr_available():
+    return TESS_BIN.is_file() and (TESSDATA / "eng.traineddata").is_file() and available()
+
+
+def ocr_version():
+    env = {"LD_LIBRARY_PATH": f"{TESS_LIB}:{LIB}"}
+    out = subprocess.run([str(TESS_BIN), "--version"], capture_output=True, env=env, timeout=30)
+    return (out.stdout + out.stderr).decode(errors="replace").splitlines()[0].strip()
+
+
+def ocr_page(path, page, lang="eng", dpi=OCR_DPI):
+    """Render one page and OCR it. Returns (blocks, mean_confidence) with word boxes in PDF points,
+    in the same shape as ``bbox_pages`` so tables, formulas and captions reuse the same logic."""
+    with tempfile.TemporaryDirectory() as tmp:
+        png = Path(tmp) / "p.png"
+        run("pdftoppm", "-f", page, "-l", page, "-r", dpi, "-gray", "-png", "-singlefile", path, Path(tmp) / "p",
+            timeout=300)
+        env = {"PATH": "/usr/bin:/bin", "LD_LIBRARY_PATH": f"{TESS_LIB}:{LIB}", "TESSDATA_PREFIX": str(TESSDATA),
+               "OMP_THREAD_LIMIT": "1", "LANG": "C.UTF-8"}
+        done = subprocess.run([str(TESS_BIN), str(png), "-", "-l", lang, "--psm", "3", "tsv"], capture_output=True,
+                              timeout=600, env=env, preexec_fn=_limits, check=False)
+    if done.returncode != 0:
+        raise RuntimeError(f"tesseract exited {done.returncode}: {done.stderr[-300:].decode(errors='replace')}")
+    scale = 72.0 / dpi
+    blocks, confs, current = {}, [], None
+    for row in done.stdout.decode("utf-8", errors="replace").splitlines()[1:]:
+        cols = row.split("\t")
+        if len(cols) < 12 or cols[0] != "5" or not cols[11].strip():
+            continue
+        conf = float(cols[10])
+        if conf < 0:
+            continue
+        x, y, w, h = (int(v) * scale for v in cols[6:10])
+        key = (int(cols[2]), int(cols[3]), int(cols[4]))  # block, paragraph, line
+        blocks.setdefault(key[:1], {}).setdefault(key, []).append((x, y, x + w, y + h, cols[11]))
+        confs.append(conf)
+    ordered = [[words for _, words in sorted(lines.items())] for _, lines in sorted(blocks.items())]
+    return ordered, (sum(confs) / len(confs) if confs else 0.0)

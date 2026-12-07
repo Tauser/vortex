@@ -31,11 +31,11 @@ Os estágios são `discover → select → fetch → extract → dedup → route
 | Módulo | Função |
 | --- | --- |
 | `knowledge/catalog.py` | Carrega `datasets/knowledge/sources.json` e `decisions.json`, valida o esquema e resolve a permissão de cada fonte por finalidade (`store`, `rag`, `cpt`, `sft`, `multimodal`, `redistribute`). Avisos encontrados no documento só restringem |
-| `knowledge/fetch.py` | Cliente HTTP educado: robots.txt (403 = proibido, salvo hosts listados no catálogo com a leitura da RFC 9309; falha = proibido), `Crawl-delay`, intervalo mínimo por host, `Retry-After`, redirecionamentos conferidos salto a salto, `ETag`/`If-Modified-Since`, limite de bytes e tipos aceitos. User-Agent genérico, sem dados pessoais |
-| `knowledge/discover.py` | Adaptadores: `seeds` (lista fixa), `sitemap` (índices e `.xml.gz`, com ou sem namespace, filtros de inclusão/exclusão e amostragem determinística por hash `sample: "hash"` em vez dos primeiros N em ordem alfabética), `links` (página índice, com salto opcional até o PDF) e `openstax` (API do CMS, com a licença declarada por livro) |
-| `knowledge/poppler.py` | Backend principal de PDF: poppler-utils 22.02 portátil em `.cache/poppler` (ou `$VORTEX_POPPLER`), nunca instalado no sistema. `pdftotext -bbox-layout` (ordem de leitura e caixas de palavras), `pdfinfo`, `pdfimages -list` e `pdftoppm`, cada chamada em subprocesso com timeout e limites de memória (3 GB) e CPU (600 s), porque os PDFs não são confiáveis |
+| `knowledge/fetch.py` | Cliente HTTP educado: robots.txt (403 = proibido, salvo hosts listados no catálogo com a leitura da RFC 9309; falha = proibido), `Crawl-delay`, intervalo mínimo por host, `Retry-After`, redirecionamentos conferidos salto a salto, `ETag`/`If-Modified-Since`, limite de bytes e tipos aceitos. URLs `file://` só são lidas dentro de `runs/<run>/git` e `runs/<run>/inbox` User-Agent genérico, sem dados pessoais |
+| `knowledge/discover.py` | Adaptadores: `seeds` (lista fixa), `sitemap` (índices e `.xml.gz`, com ou sem namespace, filtros de inclusão/exclusão e amostragem determinística por hash `sample: "hash"` em vez dos primeiros N em ordem alfabética), `links` (página índice, com salto opcional até o PDF) `openstax` (API do CMS, com a licença declarada por livro), `git` (clone raso e esparso de um repositório público na revisão fixada, com o commit registrado), `inbox` (arquivos baixados à mão para `runs/<run>/inbox/<fonte>/`), `openalex` (busca por tópico, com paginação numerada sem chave e passadas extras por filtro) e `doaj`. Os dois últimos só baixam o PDF quando a licença CC do local está na lista da fonte e o host está numa lista revisada (`fetch_hosts`, com o trecho dos termos como evidência). As outras obras viram apenas referências catalogadas (`status = reference`), nunca selecionadas |
+| `knowledge/poppler.py` | Backend principal de PDF: poppler-utils 22.02 portátil em `.cache/poppler` (ou `$VORTEX_POPPLER`), nunca instalado no sistema. `pdftotext -bbox-layout` (ordem de leitura e caixas de palavras), `pdfinfo`, `pdfimages -list` e `pdftoppm`, cada chamada em subprocesso com timeout e limites de memória (3 GB) e CPU (600 s), porque os PDFs não são confiáveis. OCR com Tesseract 4.1.1 portátil (`.cache/tesseract` ou `$VORTEX_TESSERACT`, inglês, 200 dpi, um thread) nas páginas sem camada de texto |
 | `knowledge/pdf.py` | Leitor de PDF em Python puro, mantido como fallback (`VORTEX_PDF_BACKEND=pure` ou poppler ausente; o registro guarda `backend_fallback`) (só `zlib`): objetos com precedência de atualização incremental, object streams, filtros Flate/LZW/ASCII85/ASCIIHex/RunLength com preditores PNG, criptografia padrão com senha vazia (RC4, AES-128 e AES-256 R5), fontes simples e compostas com CMaps ToUnicode, interpretador de texto com posições e Form XObjects |
-| `knowledge/extract.py` | Linhas, colunas (detecção de calhas), tabelas por alinhamento, fórmulas (inclusive equações empilhadas numeradas e subscritos reconstruídos pelas caixas de palavras), legendas de figuras e tabelas com página, classificação de figura (esquemático, diagrama de blocos, figura), sumário (bookmarks) com página, HTML (títulos, tabelas, legendas, `alt`) e identificação de número de documento, revisão e ano |
+| `knowledge/extract.py` | Linhas, colunas (detecção de calhas), tabelas por alinhamento, fórmulas (inclusive equações empilhadas numeradas e subscritos reconstruídos pelas caixas de palavras), legendas de figuras e tabelas com página, classificação de figura (esquemático, diagrama de blocos, figura), sumário (bookmarks) com página, HTML (títulos, tabelas, legendas, `alt`) identificação de número de documento, revisão e ano, documentação em reStructuredText/Markdown (uma página por seção, blocos `math`, tabelas e figuras) e bibliotecas de símbolos do KiCad (uma tabela de pinagem por componente) |
 | `knowledge/analyze.py` | Idioma, domínio técnico (14 domínios por densidade de termos), tipo de documento, controle de qualidade com sinalizadores, SimHash de 64 bits com bandas para quase-duplicatas |
 | `knowledge/store.py` | Estado SQLite (WAL) e armazenamento endereçado por conteúdo (`blobs/ab/cd/<sha256>`), extrações comprimidas ao lado do blob e log de eventos `events.jsonl` |
 | `knowledge/pipeline.py` | Orquestração, seleção diversificada, roteamento para coleções, exportação em shards JSONL com manifesto de hashes e relatório |
@@ -61,6 +61,20 @@ Nenhuma finalidade é presumida. A permissão de cada documento é calculada ass
 3. **Decisão humana** em `datasets/knowledge/decisions.json`, por fonte, finalidade e (opcionalmente) revisão, com `decided_by`, data, justificativa e evidência. É o único caminho para liberar documentos de fabricantes.
 4. **Evidência no documento.** O texto é varrido por avisos restritivos ("Other reproduction and display of these resources is prohibited", "may not be reproduced", "confidential", "all rights reserved", "non-commercial"), que rebaixam as finalidades afetadas. Quando a fonte declara uma licença verificada, o aviso correspondente precisa aparecer no documento (`verify_pattern`). Se não aparecer, tudo volta para `review`. Uma licença aberta declarada pela própria editora em metadados confiáveis (API do OpenStax) vale por livro.
 
+### Perfil de uso e finalidades
+
+O catálogo declara `use_profile: personal-noncommercial`: o VORTEX é de uso pessoal, privado e local, sem redistribuição de dados nem de pesos. O perfil só eleva finalidades em licenças cujas condições continuam cumpridas nesse uso (`catalog.PERSONAL_UPGRADES`). CC BY-SA, CC BY-NC, CC BY-NC-SA, GPL e CERN-OHL-S/W passam a liberar `cpt`, `sft` e `multimodal`, e as permissivas (CC BY, Apache, MIT, BSD, CERN-OHL-P) liberam também `multimodal`. `redistribute` nunca é elevado. O perfil não toca proibições expressas: uma decisão `denied` ou um aviso restritivo no documento continuam valendo.
+
+As finalidades são independentes: `store` (cópia local), `rag` (consulta com citação), `cpt`, `sft`, `multimodal` e `redistribute`. Um fabricante pode ficar só com `store` e `rag`, por exemplo a NXP, cujos termos proíbem o uso em treinamento de IA. Uma fonte pausada por aquisição automatizada proibida (TI, Altium, Espressif) pode voltar por um canal autorizado, como o `inbox` para arquivos baixados à mão.
+
+### Licença por documento
+
+Nas fontes acadêmicas (`document_license: per-document`) a licença vem do OpenAlex ou do DOAJ. Ela só vale se for autoritativa (arXiv, página da editora lida pelo `license_from_landing`) ou se o aviso CC aparecer no texto. Sem isso, o documento fica em revisão.
+
+### Livro-razão de permissões
+
+Cada exportação grava `collections/ledger/permissions-*.jsonl`, um registro por documento com SHA-256, fonte, número, revisão, URL, canal de aquisição, finalidades com nível e base, coleções, licença, verificação, termos, avisos encontrados e o hash do catálogo. É a evidência por documento, hash, revisão e finalidade.
+
 O roteamento grava cinco coleções independentes em `runs/<run>/collections/`:
 
 | Coleção | Conteúdo | Requisitos |
@@ -75,12 +89,15 @@ Documentos com `store = denied` têm o arquivo bruto apagado após a extração 
 
 ## Qualidade
 
-`analyze.quality` mede caracteres por página, glifos sem mapeamento Unicode, proporção de letras, páginas vazias (sinal de PDF escaneado: `needs-ocr`), palavras coladas e falhas de página. A pontuação parte de 1,0 e cada sinalizador desconta um valor fixo. Um documento passa com pontuação ≥ 0,6 e sem `too-little-text` ou `needs-ocr`. Os reprovados vão para a quarentena com o sinalizador como motivo.
+`analyze.quality` mede caracteres por página, glifos sem mapeamento Unicode, proporção de letras, páginas vazias (sinal de PDF escaneado: `needs-ocr`), palavras coladas falhas de página e, nas páginas lidas por OCR, a confiança média do Tesseract (`low-ocr-confidence` abaixo de 60). A pontuação parte de 1,0 e cada sinalizador desconta um valor fixo. Um documento passa com pontuação ≥ 0,6 e sem `too-little-text` ou `needs-ocr`. Os reprovados vão para a quarentena com o sinalizador como motivo.
+
+Uma página com menos de 40 caracteres que tenha imagem raster (ou nenhum texto) passa pelo OCR, até `VORTEX_OCR_MAX_PAGES` páginas por documento (400). O resultado só substitui o texto do poppler quando traz mais texto. A página guarda `ocr_confidence`, e a extração guarda `ocr` com motor, páginas, dpi e confiança média. Assim a citação continua chegando à página original.
 
 ## Escala
 
 - O estado fica em SQLite com índices por status, texto normalizado e grupo de versão. A seleção e cada estágio trabalham por consultas incrementais, sem carregar o acervo na memória. Centenas de milhares de documentos cabem num único banco. Para milhões, os estágios já são particionáveis por fonte (`--sources`), cada partição com seu banco.
 - Os blobs são endereçados por hash em dois níveis de diretório (65.536 pastas), e cada extração é um `.json.gz` ao lado do seu blob.
+- Referências sem PDF autorizado ficam no mesmo banco com `status = reference`. O catálogo cresce sem custo de download, e o relatório separa `references_only` de `fetch_candidates`.
 - A busca de quase-duplicatas usa bandas de SimHash indexadas (4 × 16 bits): o custo por documento é constante, sem comparação par a par.
 - A rede roda uma thread por host, com intervalo próprio. A extração usa processos (`spawn`) e a quantidade é configurável.
 - As exportações são em shards de 50.000 registros com manifesto de hashes.

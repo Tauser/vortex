@@ -17,7 +17,7 @@
    "level": "denied",
    "decided_by": "project owner",
    "date": "2026-12-06",
-   "rationale": "Terms allow only personal, non-commercial use; training is outside the personal-use grant, and NXP forbids training AI on its documentation. store/rag decided separately.",
+   "rationale": "Re-evaluated 2026-12-06 for personal non-commercial use: still denied, NXP terms state 'You may not use the NXP documentation ... to train AI systems or models' (express prohibition).",
    "evidence": "https://www.nxp.com/company/about-nxp/terms-of-use:TERMSOFUSE"
   },
   {
@@ -27,7 +27,7 @@
    "level": "denied",
    "decided_by": "project owner",
    "date": "2026-12-06",
-   "rationale": "Terms allow only personal, non-commercial use; training is outside the personal-use grant, and NXP forbids training AI on its documentation. store/rag decided separately.",
+   "rationale": "Re-evaluated 2026-12-06 for personal non-commercial use: still denied, NXP terms state 'You may not use the NXP documentation ... to train AI systems or models' (express prohibition).",
    "evidence": "https://www.nxp.com/company/about-nxp/terms-of-use:TERMSOFUSE"
   },
   {
@@ -37,7 +37,7 @@
    "level": "denied",
    "decided_by": "project owner",
    "date": "2026-12-06",
-   "rationale": "Terms allow only personal, non-commercial use; training is outside the personal-use grant, and NXP forbids training AI on its documentation. store/rag decided separately.",
+   "rationale": "Re-evaluated 2026-12-06 for personal non-commercial use: still denied, NXP terms state 'You may not use the NXP documentation ... to train AI systems or models' (express prohibition).",
    "evidence": "https://www.nxp.com/company/about-nxp/terms-of-use:TERMSOFUSE"
   },
   {
@@ -49,36 +49,6 @@
    "date": "2026-12-06",
    "rationale": "Terms allow only personal, non-commercial use; training is outside the personal-use grant, and NXP forbids training AI on its documentation. store/rag decided separately.",
    "evidence": "https://www.nxp.com/company/about-nxp/terms-of-use:TERMSOFUSE"
-  },
-  {
-   "source": "onsemi",
-   "version": null,
-   "purpose": "cpt",
-   "level": "denied",
-   "decided_by": "project owner",
-   "date": "2026-12-06",
-   "rationale": "Terms allow only personal, non-commercial use; training is outside the personal-use grant. store/rag decided separately.",
-   "evidence": "https://www.onsemi.com/terms-of-use"
-  },
-  {
-   "source": "onsemi",
-   "version": null,
-   "purpose": "sft",
-   "level": "denied",
-   "decided_by": "project owner",
-   "date": "2026-12-06",
-   "rationale": "Terms allow only personal, non-commercial use; training is outside the personal-use grant. store/rag decided separately.",
-   "evidence": "https://www.onsemi.com/terms-of-use"
-  },
-  {
-   "source": "onsemi",
-   "version": null,
-   "purpose": "multimodal",
-   "level": "denied",
-   "decided_by": "project owner",
-   "date": "2026-12-06",
-   "rationale": "Terms allow only personal, non-commercial use; training is outside the personal-use grant. store/rag decided separately.",
-   "evidence": "https://www.onsemi.com/terms-of-use"
   },
   {
    "source": "onsemi",
@@ -149,6 +119,296 @@
    "date": "2026-12-06",
    "rationale": "CC BY-NC-SA 4.0: VORTEX is for the owner's personal, non-commercial use. The model and any derived data are not distributed; if that changes, ShareAlike would require releasing adaptations under the same license and this decision must be revisited.",
    "evidence": "https://ocw.mit.edu/pages/privacy-and-terms-of-use/"
+  },
+  {
+   "source": "onsemi",
+   "version": null,
+   "purpose": "cpt",
+   "level": "allowed",
+   "decided_by": "project owner",
+   "date": "2026-12-06",
+   "rationale": "Re-evaluated 2026-12-06 under the personal non-commercial premise: onsemi allows 'storing one copy of the Content for non-commercial personal use' and has no clause against automated access or AI training; the copy stays private and nothing is redistributed.",
+   "evidence": "https://www.onsemi.com/terms-of-use"
+  },
+  {
+   "source": "onsemi",
+   "version": null,
+   "purpose": "sft",
+   "level": "allowed",
+   "decided_by": "project owner",
+   "date": "2026-12-06",
+   "rationale": "Re-evaluated 2026-12-06 under the personal non-commercial premise: onsemi allows 'storing one copy of the Content for non-commercial personal use' and has no clause against automated access or AI training; the copy stays private and nothing is redistributed.",
+   "evidence": "https://www.onsemi.com/terms-of-use"
+  },
+  {
+   "source": "onsemi",
+   "version": null,
+   "purpose": "multimodal",
+   "level": "allowed",
+   "decided_by": "project owner",
+   "date": "2026-12-06",
+   "rationale": "Re-evaluated 2026-12-06 under the personal non-commercial premise: onsemi allows 'storing one copy of the Content for non-commercial personal use' and has no clause against automated access or AI training; the copy stays private and nothing is redistributed.",
+   "evidence": "https://www.onsemi.com/terms-of-use"
+  },
+  {
+   "source": "ti",
+   "version": null,
+   "purpose": "rag",
+   "level": "denied",
+   "decided_by": "project owner",
+   "date": "2026-12-06",
+   "rationale": "Copies were obtained by the crawler before the terms review; the publisher's terms forbid robots/scraping, so these copies are not used. Authorized channels replace them: manual downloads (ti-manual inbox) or the official ESP-IDF repository.",
+   "evidence": "https://www.ti.com/legal/terms-conditions/terms-of-use.html"
+  },
+  {
+   "source": "ti",
+   "version": null,
+   "purpose": "cpt",
+   "level": "denied",
+   "decided_by": "project owner",
+   "date": "2026-12-06",
+   "rationale": "Copies were obtained by the crawler before the terms review; the publisher's terms forbid robots/scraping, so these copies are not used. Authorized channels replace them: manual downloads (ti-manual inbox) or the official ESP-IDF repository.",
+   "evidence": "https://www.ti.com/legal/terms-conditions/terms-of-use.html"
+  },
+  {
+   "source": "ti",
+   "version": null,
+   "purpose": "sft",
+   "level": "denied",
+   "decided_by": "project owner",
+   "date": "2026-12-06",
+   "rationale": "Copies were obtained by the crawler before the terms review; the publisher's terms forbid robots/scraping, so these copies are not used. Authorized channels replace them: manual downloads (ti-manual inbox) or the official ESP-IDF repository.",
+   "evidence": "https://www.ti.com/legal/terms-conditions/terms-of-use.html"
+  },
+  {
+   "source": "ti",
+   "version": null,
+   "purpose": "multimodal",
+   "level": "denied",
+   "decided_by": "project owner",
+   "date": "2026-12-06",
+   "rationale": "Copies were obtained by the crawler before the terms review; the publisher's terms forbid robots/scraping, so these copies are not used. Authorized channels replace them: manual downloads (ti-manual inbox) or the official ESP-IDF repository.",
+   "evidence": "https://www.ti.com/legal/terms-conditions/terms-of-use.html"
+  },
+  {
+   "source": "ti-datasheets",
+   "version": null,
+   "purpose": "rag",
+   "level": "denied",
+   "decided_by": "project owner",
+   "date": "2026-12-06",
+   "rationale": "Copies were obtained by the crawler before the terms review; the publisher's terms forbid robots/scraping, so these copies are not used. Authorized channels replace them: manual downloads (ti-manual inbox) or the official ESP-IDF repository.",
+   "evidence": "https://www.ti.com/legal/terms-conditions/terms-of-use.html"
+  },
+  {
+   "source": "ti-datasheets",
+   "version": null,
+   "purpose": "cpt",
+   "level": "denied",
+   "decided_by": "project owner",
+   "date": "2026-12-06",
+   "rationale": "Copies were obtained by the crawler before the terms review; the publisher's terms forbid robots/scraping, so these copies are not used. Authorized channels replace them: manual downloads (ti-manual inbox) or the official ESP-IDF repository.",
+   "evidence": "https://www.ti.com/legal/terms-conditions/terms-of-use.html"
+  },
+  {
+   "source": "ti-datasheets",
+   "version": null,
+   "purpose": "sft",
+   "level": "denied",
+   "decided_by": "project owner",
+   "date": "2026-12-06",
+   "rationale": "Copies were obtained by the crawler before the terms review; the publisher's terms forbid robots/scraping, so these copies are not used. Authorized channels replace them: manual downloads (ti-manual inbox) or the official ESP-IDF repository.",
+   "evidence": "https://www.ti.com/legal/terms-conditions/terms-of-use.html"
+  },
+  {
+   "source": "ti-datasheets",
+   "version": null,
+   "purpose": "multimodal",
+   "level": "denied",
+   "decided_by": "project owner",
+   "date": "2026-12-06",
+   "rationale": "Copies were obtained by the crawler before the terms review; the publisher's terms forbid robots/scraping, so these copies are not used. Authorized channels replace them: manual downloads (ti-manual inbox) or the official ESP-IDF repository.",
+   "evidence": "https://www.ti.com/legal/terms-conditions/terms-of-use.html"
+  },
+  {
+   "source": "ti-reference-designs",
+   "version": null,
+   "purpose": "rag",
+   "level": "denied",
+   "decided_by": "project owner",
+   "date": "2026-12-06",
+   "rationale": "Copies were obtained by the crawler before the terms review; the publisher's terms forbid robots/scraping, so these copies are not used. Authorized channels replace them: manual downloads (ti-manual inbox) or the official ESP-IDF repository.",
+   "evidence": "https://www.ti.com/legal/terms-conditions/terms-of-use.html"
+  },
+  {
+   "source": "ti-reference-designs",
+   "version": null,
+   "purpose": "cpt",
+   "level": "denied",
+   "decided_by": "project owner",
+   "date": "2026-12-06",
+   "rationale": "Copies were obtained by the crawler before the terms review; the publisher's terms forbid robots/scraping, so these copies are not used. Authorized channels replace them: manual downloads (ti-manual inbox) or the official ESP-IDF repository.",
+   "evidence": "https://www.ti.com/legal/terms-conditions/terms-of-use.html"
+  },
+  {
+   "source": "ti-reference-designs",
+   "version": null,
+   "purpose": "sft",
+   "level": "denied",
+   "decided_by": "project owner",
+   "date": "2026-12-06",
+   "rationale": "Copies were obtained by the crawler before the terms review; the publisher's terms forbid robots/scraping, so these copies are not used. Authorized channels replace them: manual downloads (ti-manual inbox) or the official ESP-IDF repository.",
+   "evidence": "https://www.ti.com/legal/terms-conditions/terms-of-use.html"
+  },
+  {
+   "source": "ti-reference-designs",
+   "version": null,
+   "purpose": "multimodal",
+   "level": "denied",
+   "decided_by": "project owner",
+   "date": "2026-12-06",
+   "rationale": "Copies were obtained by the crawler before the terms review; the publisher's terms forbid robots/scraping, so these copies are not used. Authorized channels replace them: manual downloads (ti-manual inbox) or the official ESP-IDF repository.",
+   "evidence": "https://www.ti.com/legal/terms-conditions/terms-of-use.html"
+  },
+  {
+   "source": "altium-docs",
+   "version": null,
+   "purpose": "rag",
+   "level": "denied",
+   "decided_by": "project owner",
+   "date": "2026-12-06",
+   "rationale": "Copies were obtained by the crawler before the terms review; the publisher's terms forbid robots/scraping, so these copies are not used. Authorized channels replace them: manual downloads (ti-manual inbox) or the official ESP-IDF repository.",
+   "evidence": "https://www.altium.com/terms-of-service"
+  },
+  {
+   "source": "altium-docs",
+   "version": null,
+   "purpose": "cpt",
+   "level": "denied",
+   "decided_by": "project owner",
+   "date": "2026-12-06",
+   "rationale": "Copies were obtained by the crawler before the terms review; the publisher's terms forbid robots/scraping, so these copies are not used. Authorized channels replace them: manual downloads (ti-manual inbox) or the official ESP-IDF repository.",
+   "evidence": "https://www.altium.com/terms-of-service"
+  },
+  {
+   "source": "altium-docs",
+   "version": null,
+   "purpose": "sft",
+   "level": "denied",
+   "decided_by": "project owner",
+   "date": "2026-12-06",
+   "rationale": "Copies were obtained by the crawler before the terms review; the publisher's terms forbid robots/scraping, so these copies are not used. Authorized channels replace them: manual downloads (ti-manual inbox) or the official ESP-IDF repository.",
+   "evidence": "https://www.altium.com/terms-of-service"
+  },
+  {
+   "source": "altium-docs",
+   "version": null,
+   "purpose": "multimodal",
+   "level": "denied",
+   "decided_by": "project owner",
+   "date": "2026-12-06",
+   "rationale": "Copies were obtained by the crawler before the terms review; the publisher's terms forbid robots/scraping, so these copies are not used. Authorized channels replace them: manual downloads (ti-manual inbox) or the official ESP-IDF repository.",
+   "evidence": "https://www.altium.com/terms-of-service"
+  },
+  {
+   "source": "espressif",
+   "version": null,
+   "purpose": "rag",
+   "level": "denied",
+   "decided_by": "project owner",
+   "date": "2026-12-06",
+   "rationale": "Copies were obtained by the crawler before the terms review; the publisher's terms forbid robots/scraping, so these copies are not used. Authorized channels replace them: manual downloads (ti-manual inbox) or the official ESP-IDF repository.",
+   "evidence": "https://www.espressif.com/en/content/terms-use"
+  },
+  {
+   "source": "espressif",
+   "version": null,
+   "purpose": "cpt",
+   "level": "denied",
+   "decided_by": "project owner",
+   "date": "2026-12-06",
+   "rationale": "Copies were obtained by the crawler before the terms review; the publisher's terms forbid robots/scraping, so these copies are not used. Authorized channels replace them: manual downloads (ti-manual inbox) or the official ESP-IDF repository.",
+   "evidence": "https://www.espressif.com/en/content/terms-use"
+  },
+  {
+   "source": "espressif",
+   "version": null,
+   "purpose": "sft",
+   "level": "denied",
+   "decided_by": "project owner",
+   "date": "2026-12-06",
+   "rationale": "Copies were obtained by the crawler before the terms review; the publisher's terms forbid robots/scraping, so these copies are not used. Authorized channels replace them: manual downloads (ti-manual inbox) or the official ESP-IDF repository.",
+   "evidence": "https://www.espressif.com/en/content/terms-use"
+  },
+  {
+   "source": "espressif",
+   "version": null,
+   "purpose": "multimodal",
+   "level": "denied",
+   "decided_by": "project owner",
+   "date": "2026-12-06",
+   "rationale": "Copies were obtained by the crawler before the terms review; the publisher's terms forbid robots/scraping, so these copies are not used. Authorized channels replace them: manual downloads (ti-manual inbox) or the official ESP-IDF repository.",
+   "evidence": "https://www.espressif.com/en/content/terms-use"
+  },
+  {
+   "source": "ti-manual",
+   "version": null,
+   "purpose": "store",
+   "level": "allowed",
+   "decided_by": "project owner",
+   "date": "2026-12-06",
+   "rationale": "TI terms allow downloading and reproducing 'solely for non-commercial or personal use' without modification (store, local RAG). Training is denied: each document's notice limits use to developing applications with TI products ('Other reproduction and display of these resources is prohibited').",
+   "evidence": "https://www.ti.com/legal/terms-conditions/terms-of-use.html"
+  },
+  {
+   "source": "ti-manual",
+   "version": null,
+   "purpose": "rag",
+   "level": "allowed",
+   "decided_by": "project owner",
+   "date": "2026-12-06",
+   "rationale": "TI terms allow downloading and reproducing 'solely for non-commercial or personal use' without modification (store, local RAG). Training is denied: each document's notice limits use to developing applications with TI products ('Other reproduction and display of these resources is prohibited').",
+   "evidence": "https://www.ti.com/legal/terms-conditions/terms-of-use.html"
+  },
+  {
+   "source": "ti-manual",
+   "version": null,
+   "purpose": "cpt",
+   "level": "denied",
+   "decided_by": "project owner",
+   "date": "2026-12-06",
+   "rationale": "TI terms allow downloading and reproducing 'solely for non-commercial or personal use' without modification (store, local RAG). Training is denied: each document's notice limits use to developing applications with TI products ('Other reproduction and display of these resources is prohibited').",
+   "evidence": "https://www.ti.com/legal/terms-conditions/terms-of-use.html"
+  },
+  {
+   "source": "ti-manual",
+   "version": null,
+   "purpose": "sft",
+   "level": "denied",
+   "decided_by": "project owner",
+   "date": "2026-12-06",
+   "rationale": "TI terms allow downloading and reproducing 'solely for non-commercial or personal use' without modification (store, local RAG). Training is denied: each document's notice limits use to developing applications with TI products ('Other reproduction and display of these resources is prohibited').",
+   "evidence": "https://www.ti.com/legal/terms-conditions/terms-of-use.html"
+  },
+  {
+   "source": "ti-manual",
+   "version": null,
+   "purpose": "multimodal",
+   "level": "denied",
+   "decided_by": "project owner",
+   "date": "2026-12-06",
+   "rationale": "TI terms allow downloading and reproducing 'solely for non-commercial or personal use' without modification (store, local RAG). Training is denied: each document's notice limits use to developing applications with TI products ('Other reproduction and display of these resources is prohibited').",
+   "evidence": "https://www.ti.com/legal/terms-conditions/terms-of-use.html"
+  },
+  {
+   "source": "ti-manual",
+   "version": null,
+   "purpose": "redistribute",
+   "level": "denied",
+   "decided_by": "project owner",
+   "date": "2026-12-06",
+   "rationale": "TI terms allow downloading and reproducing 'solely for non-commercial or personal use' without modification (store, local RAG). Training is denied: each document's notice limits use to developing applications with TI products ('Other reproduction and display of these resources is prohibited').",
+   "evidence": "https://www.ti.com/legal/terms-conditions/terms-of-use.html"
   }
  ]
 }

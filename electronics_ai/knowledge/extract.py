@@ -16,7 +16,7 @@ from html.parser import HTMLParser
 
 from . import pdf, poppler
 
-EXTRACTOR_VERSION = "vortex-knowledge-extract-2"
+EXTRACTOR_VERSION = "vortex-knowledge-extract-3"
 
 CAPTION = re.compile(r"^\s*(Figure|Fig\.|Figura|Table|Tabela|Tab\.)\s*([A-Z]?\d+(?:[-.]\d+)*)\s*[.:\-–—]?\s*(.{0,160})", re.I)
 SCHEMATIC = re.compile(r"(?i)schematic|esquem[aá]tic|circuit|application\s+(?:circuit|diagram)|typical\s+application|"
@@ -228,6 +228,9 @@ class _PLine:
         return join_words(self.words)
 
 
+OCR_MAX_PAGES = int(os.environ.get("VORTEX_OCR_MAX_PAGES", "400"))  # CPU bound: ~2-4 s per page
+
+
 def extract_pdf_poppler(data: bytes, max_pages=2000):
     with tempfile.NamedTemporaryFile(suffix=".pdf") as handle:
         handle.write(data)
@@ -239,7 +242,19 @@ def extract_pdf_poppler(data: bytes, max_pages=2000):
         except (RuntimeError, subprocess.TimeoutExpired):
             raster = {}
         out_pages, tables, formulas, figures, table_captions = [], [], [], [], []
+        ocr_ok, ocr_done, ocr_conf = poppler.ocr_available(), 0, []
         for number, width, height, blocks in poppler.bbox_pages(path, 1, min(max_pages, int(meta.get("Pages", max_pages) or max_pages))):
+            page_ocr = None
+            text_chars = sum(len(w[4]) for block in blocks for line in block for w in line)
+            if text_chars < 40 and ocr_ok and ocr_done < OCR_MAX_PAGES and (raster.get(number) or not blocks):
+                try:  # scanned page: no usable text layer, so read the rendered page
+                    ocr_blocks, conf = poppler.ocr_page(path, number)
+                    ocr_done += 1
+                    if sum(len(w[4]) for b in ocr_blocks for l in b for w in l) > text_chars:
+                        blocks, page_ocr = ocr_blocks, round(conf, 1)
+                        ocr_conf.append(conf)
+                except (RuntimeError, subprocess.TimeoutExpired):
+                    pass
             text = "\n".join("\n".join(join_words(line) for line in block) for block in blocks)
             plines = [_PLine(line) for block in blocks for line in block]
             spans = [pdf.Span(w[0], height - w[3], w[2], max(1.0, w[3] - w[1]), w[4], "") for line in
@@ -253,7 +268,7 @@ def extract_pdf_poppler(data: bytes, max_pages=2000):
             formulas += stacked + [f for f in formulas_of(plines, number) if f["text"] not in numbered]
             big = [im for im in raster.get(number, []) if im[0] * im[1] >= 10000 and im[2] != "smask"]
             out_pages.append({"page": number, "text": normalize(text), "chars": len(text), "images": len(big),
-                              "vector_paths": 0, "lines": len(plines)})
+                              "vector_paths": 0, "lines": len(plines), **({"ocr_confidence": page_ocr} if page_ocr is not None else {})})
     outline, info = [], {k: meta[k] for k in ("Title", "Author", "Subject", "Keywords", "Creator", "Producer",
                                                "CreationDate", "ModDate") if meta.get(k)}
     try:
@@ -266,7 +281,9 @@ def extract_pdf_poppler(data: bytes, max_pages=2000):
             "page_count": int(meta.get("Pages") or len(out_pages)), "pages": out_pages, "tables": tables,
             "table_captions": table_captions, "formulas": formulas, "figures": figures, "outline": outline,
             "encrypted": meta.get("Encrypted", "no").startswith("yes"),
-            "errors": {"pages_failed": 0, "unmapped_glyphs": replacement}}
+            "errors": {"pages_failed": 0, "unmapped_glyphs": replacement},
+            **({"ocr": {"engine": poppler.ocr_version(), "pages": len(ocr_conf), "dpi": poppler.OCR_DPI,
+                        "mean_confidence": round(sum(ocr_conf) / len(ocr_conf), 1)}} if ocr_conf else {})}
 
 
 # ---------------------------------------------------------------- HTML
@@ -384,10 +401,156 @@ def extract(data: bytes, content_type: str):
         result = extract_pdf(data)
         result["backend"] = "vortex-pure-python"
         return result
+    if (content_type or "").startswith("application/x-kicad-symbol"):
+        return extract_kicad_symbols(data)
+    if (content_type or "").startswith(("text/x-rst", "text/markdown", "text/plain")):
+        return extract_text(data, content_type)
     if "html" in (content_type or "") or data.lstrip()[:1] == b"<":
         charset = re.search(r"charset=([\w-]+)", content_type or "")
         return extract_html(data, charset.group(1) if charset else None)
     raise ValueError(f"Unsupported content type: {content_type}")
+
+
+# ---------------------------------------------------------------- reStructuredText / Markdown
+
+RST_UNDERLINE = re.compile(r"^([=\-~^\"'`#*+:.])\1{2,}\s*$")
+MD_HEADING = re.compile(r"^(#{1,4})\s+(.+?)\s*#*\s*$")
+DIRECTIVE = re.compile(r"^\.\.\s+([\w-]+)::\s*(.*)$")
+
+
+def extract_text(data: bytes, content_type: str):
+    """Documentation sources (ESP-IDF, Zephyr, KiCad, hardware READMEs). One "page" per top-level section,
+    so every chunk still points to a stable anchor; math, tables, figures and code blocks are kept."""
+    text = data.decode("utf-8", errors="replace").replace("\r\n", "\n")
+    rst = "rst" in content_type
+    lines = text.split("\n")
+    sections, current, title, headings = [], [], "", []
+    formulas, figures, tables, table_rows = [], [], [], []
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        nxt = lines[i + 1] if i + 1 < len(lines) else ""
+        heading = None
+        if rst and line.strip() and RST_UNDERLINE.match(nxt) and len(nxt.strip()) >= len(line.strip()) - 1 \
+                and not RST_UNDERLINE.match(line):
+            heading, skip = line.strip(), 2
+        elif not rst and MD_HEADING.match(line):
+            heading, skip = MD_HEADING.match(line).group(2), 1
+        if heading:
+            if current and any(l.strip() for l in current[1:]):  # a heading alone does not make a page
+                sections.append(current)
+            current = [heading]
+            headings.append((heading, len(sections) + 1))
+            title = title or heading
+            i += skip
+            continue
+        directive = DIRECTIVE.match(line.strip()) if rst else None
+        page = len(sections) + 1
+        if directive and directive.group(1) == "math" or (not rst and line.strip() == "$$"):
+            body, i = [], i + 1
+            while i < len(lines) and (lines[i].startswith((" ", "\t")) or not lines[i].strip()) and lines[i].strip() != "$$":
+                if lines[i].strip() and not lines[i].strip().startswith(":"):
+                    body.append(lines[i].strip())
+                i += 1
+            if not rst:
+                i += 1
+            if body:
+                formulas.append({"text": " ⏎ ".join(body), "page": page, "numbered": False, "lines": len(body)})
+                current.append(" ".join(body))
+            continue
+        if directive and directive.group(1) in ("figure", "image", "blockdiag", "seqdiag", "wavedrom"):
+            caption, j = "", i + 1
+            while j < len(lines) and (lines[j].startswith((" ", "\t")) or not lines[j].strip()):
+                if lines[j].strip() and not lines[j].strip().startswith(":") and not caption:
+                    caption = lines[j].strip()
+                j += 1
+            figures.append({"label": directive.group(1), "caption": caption[:200] or directive.group(2)[:200],
+                            "page": page, "kind": "block-diagram" if "diag" in directive.group(1) else "figure",
+                            "src": directive.group(2)[:300]})
+        piped = line.strip().startswith("|") and line.strip().endswith("|")
+        if piped and not set(line.strip()) <= set("|-:=+ "):
+            table_rows.append([c.strip() for c in line.strip().strip("|").split("|")])
+        elif piped:
+            pass  # header separator row of a Markdown table
+        elif table_rows:
+            if len(table_rows) >= 2:
+                tables.append({"page": page, "rows": table_rows, "columns": max(map(len, table_rows))})
+            table_rows = []
+        for inline in re.findall(r":math:`([^`]+)`|(?<!\$)\$([^$\n]{3,80})\$(?!\$)", line):
+            expr = inline[0] or inline[1]
+            if re.search(r"[=<>]|\\frac|\^", expr):
+                formulas.append({"text": expr, "page": page, "numbered": False, "lines": 1})
+        current.append(line)
+        i += 1
+    if table_rows and len(table_rows) >= 2:
+        tables.append({"page": len(sections) + 1, "rows": table_rows, "columns": max(map(len, table_rows))})
+    if current and any(l.strip() for l in current[1:]):
+        sections.append(current)
+    pages = []
+    for number, section in enumerate(sections, start=1):
+        body = normalize("\n".join(section))
+        pages.append({"page": number, "text": body, "chars": len(body), "images": 0, "vector_paths": 0,
+                      "lines": len(section)})
+    outline = [{"title": h, "page": min(n, max(1, len(sections))), "level": 1} for h, n in headings][:500]
+    return {"format": "rst" if rst else "markdown" if "markdown" in content_type else "text",
+            "extractor": EXTRACTOR_VERSION, "backend": "vortex-text", "info": {"Title": title[:200]} if title else {},
+            "page_count": len(pages), "pages": pages, "tables": tables, "table_captions": [], "formulas": formulas,
+            "figures": figures, "outline": outline, "encrypted": False,
+            "errors": {"pages_failed": 0, "unmapped_glyphs": 0}}
+
+
+# ---------------------------------------------------------------- KiCad symbol libraries (component pinouts)
+
+SYM_START = re.compile(r'^\t\(symbol "([^"]+)"', re.M)
+SYM_PROP = re.compile(r'\(property "([^"]+)" "((?:[^"\\]|\\.)*)"')
+SYM_PIN = re.compile(r'\(pin (\w+) \w+[\s\S]*?\(name "((?:[^"\\]|\\.)*)"[\s\S]*?\(number "((?:[^"\\]|\\.)*)"')
+SYM_EXTENDS = re.compile(r'\(extends "([^"]+)"\)')
+
+
+def extract_kicad_symbols(data: bytes, per_page=25):
+    """A ``.kicad_sym`` library becomes one record per part: description, keywords, footprint, datasheet link and
+    the pin table (number, name, electrical type), which feeds pinout questions in the SFT collection."""
+    text = data.decode("utf-8", errors="replace")
+    starts = [m for m in SYM_START.finditer(text)]
+    parts, tables = [], []
+    for i, match in enumerate(starts):
+        body = text[match.start(): starts[i + 1].start() if i + 1 < len(starts) else len(text)]
+        props = {k: v.replace('\\"', '"') for k, v in SYM_PROP.findall(body)}
+        pins = sorted({(num, name, kind) for kind, name, num in SYM_PIN.findall(body)},
+                      key=lambda p: (len(p[0]), p[0]))
+        parent = SYM_EXTENDS.search(body)
+        parts.append((match.group(1), props, pins, parent.group(1) if parent else None))
+    pages = []
+    for start in range(0, len(parts), per_page):
+        lines = []
+        number = start // per_page + 1
+        for name, props, pins, parent in parts[start:start + per_page]:
+            desc = props.get("Description") or props.get("ki_description") or ""
+            line = f"{name}: {desc}".strip()
+            if props.get("ki_keywords"):
+                line += f" Keywords: {props['ki_keywords']}."
+            if props.get("Footprint"):
+                line += f" Footprint: {props['Footprint']}."
+            if props.get("ki_fp_filters"):
+                line += f" Footprint filters: {props['ki_fp_filters']}."
+            if props.get("Datasheet") and props["Datasheet"] != "~":
+                line += f" Datasheet: {props['Datasheet']}."
+            if parent:
+                line += f" Same symbol and pinout as {parent}."
+            if pins:
+                visible = [p for p in pins if p[1] not in ("~", "")] or pins
+                line += " Pins: " + ", ".join(f"{n} {nm} ({k})" for n, nm, k in visible) + "."
+                tables.append({"page": number, "caption": f"Pinout of {name}", "columns": 3,
+                               "rows": [["Pin", "Name", "Type"]] + [list(p) for p in pins]})
+            lines.append(line)
+        body = normalize("\n".join(lines))
+        pages.append({"page": number, "text": body, "chars": len(body), "images": 0, "vector_paths": 0,
+                      "lines": len(lines)})
+    return {"format": "kicad_sym", "extractor": EXTRACTOR_VERSION, "backend": "vortex-kicad-sym",
+            "info": {"Title": f"KiCad symbol library ({len(parts)} parts)"}, "page_count": len(pages), "pages": pages,
+            "tables": tables, "table_captions": [], "formulas": [], "figures": [],
+            "outline": [{"title": p[0], "page": i // per_page + 1, "level": 1} for i, p in enumerate(parts)][:2000],
+            "encrypted": False, "errors": {"pages_failed": 0, "unmapped_glyphs": 0}}
 
 
 # ---------------------------------------------------------------- metadata
