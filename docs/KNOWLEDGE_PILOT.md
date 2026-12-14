@@ -229,7 +229,7 @@ O Tesseract 4.1.1 portátil leu 931 páginas em 216 documentos, com confiança m
 | Quarentena | 466 | 762 |
 | Livro-razão de permissões | — | 8.550 registros |
 
-As metas foram cumpridas: mais de 10.000 referências (31.639) e mais de 1.000 documentos novos elegíveis para treinamento (5.720). Restam 3.625 candidatos pendentes. A seleção parou em 8.571 de 9.000 porque o teto de 30 % por fonte (`max_share`) segura o OpenAlex e o Zephyr. Um `run --limit 12000` os processa sem baixar de novo o que já está no acervo.
+As metas foram cumpridas: mais de 10.000 referências (31.639) e mais de 1.000 documentos novos elegíveis para treinamento (5.720). Os 3.625 candidatos ainda pendentes são todos URLs da TI (`ti`, `ti-datasheets`, `ti-reference-designs`) descobertas pelo robô antes da pausa. Como os termos da TI proíbem robôs, eles não serão baixados, e a seleção parou em 8.571 de 9.000. As demais fontes foram processadas por inteiro. O conteúdo da TI só entra pelo `inbox` manual.
 
 Na quarentena, 177 documentos do OpenAlex têm a licença CC declarada só nos metadados, sem confirmação no texto nem host autoritativo. Ficam em revisão por desenho.
 
