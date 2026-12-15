@@ -10,6 +10,8 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import sqlite3
+from difflib import SequenceMatcher
 from pathlib import Path
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
@@ -238,9 +240,12 @@ def inbox(source, client, log):
     """Files the owner downloaded through an authorized manual channel (e.g. vendor sites that forbid robots)."""
     folder = Path(client.workdir) / "inbox" / source["id"]
     folder.mkdir(parents=True, exist_ok=True)
-    for path in sorted(f for f in folder.rglob("*") if f.is_file()):
+    sidecar = folder / "_meta.json"  # optional per-file metadata (license, DOI, OpenAlex id) keyed by file name
+    extra = json.loads(sidecar.read_text(encoding="utf-8")) if sidecar.is_file() else {}
+    channel = source["adapter"].get("acquired_by", "manual")
+    for path in sorted(f for f in folder.rglob("*") if f.is_file() and f != sidecar):
         yield {"url": f"file://{path.resolve()}", "hint": source["adapter"].get("kind"),
-               "meta": {"channel": "manual", "file": path.name}}
+               "meta": {**extra.get(path.name, {}), "channel": channel, "file": path.name}}
 
 
 def _host_ok(url, adapter):
@@ -256,7 +261,8 @@ def openalex(source, client, log):
     licenses, per_topic = set(adapter.get("licenses", ["cc-by"])), adapter.get("per_topic", 300)
     select = "id,doi,title,publication_year,type,language,primary_topic,locations,best_oa_location,cited_by_count"
     # numbered pages: without an API key OpenAlex answers 401 to cursor pagination beyond the first page
-    passes = [("", per_topic)] + [(f",{extra['filter']}", extra.get("per_topic", per_topic)) for extra in adapter.get("passes", [])]
+    # "base": false skips the general pass (already catalogued by another source) and keeps only the filtered passes
+    passes = ([("", per_topic)] if adapter.get("base", True) else []) + [(f",{extra['filter']}", extra.get("per_topic", per_topic)) for extra in adapter.get("passes", [])]
     for topic in adapter["topics"]:
       for extra, cap in passes:
         number, seen = 0, 0
@@ -264,11 +270,19 @@ def openalex(source, client, log):
             number += 1
             url = (f"{adapter['api']}?filter=primary_topic.id:{topic},{adapter.get('filter', 'is_oa:true')}{extra}"
                    f"&sort={adapter.get('sort', 'cited_by_count:desc')}&per-page=200&select={select}&page={number}")
-            response = client.get(url, max_bytes=50 << 20)
-            if response["status"] != 200:
+            page = None
+            for _ in range(3):  # a connection cut mid-body arrives as truncated JSON: ask for the page again
+                response = client.get(url, max_bytes=50 << 20)
+                if response["status"] != 200:
+                    break
+                try:
+                    page = json.loads(response["body"])
+                    break
+                except ValueError:
+                    log({"event": "discover-truncated", "source": source["id"], "url": url, "bytes": len(response["body"])})
+            if page is None:
                 log({"event": "discover-error", "source": source["id"], "url": url, "status": response["status"]})
                 break
-            page = json.loads(response["body"])
             if not page["results"]:
                 break
             for work in page["results"]:
@@ -333,8 +347,71 @@ def doaj(source, client, log):
                                                                               "not_fetched": "host not reviewed or license not accepted"}}
 
 
+def arxiv_license(url):
+    """Policy label for the license URL recorded by arXiv OAI-PMH. No URL means arXiv's default non-exclusive licence."""
+    url = (url or "").lower()
+    if "publicdomain/zero" in url:
+        return "cc0"
+    match = re.search(r"creativecommons\.org/licenses/([a-z-]+)/", url)
+    return f"cc-{match.group(1)}" if match else "arxiv-nonexclusive"
+
+
+def _norm_title(text):
+    return " ".join(re.sub(r"[^a-z0-9]+", " ", (text or "").lower()).split())
+
+
+def arxiv_match(source, client, log):
+    """Authorized second copy of works catalogued only as references because their publisher blocks robots.
+    DOIs go in batches to the Semantic Scholar API, which returns the arXiv id when one exists. arXiv OAI-PMH gives
+    the per-paper license and title (checked against the reference), and the PDF comes from arxiv.org/pdf, whose
+    robots.txt allows it (export.arxiv.org disallows everything and is never used)."""
+    adapter = source["adapter"]
+    hosts, suffixes = set(adapter.get("hosts", [])), tuple(adapter.get("host_suffixes", []))
+    db = sqlite3.connect(f"file:{Path(client.workdir) / 'knowledge.sqlite3'}?mode=ro", uri=True)
+    try:
+        works = []
+        for (meta,) in db.execute("SELECT meta FROM urls WHERE status='reference'").fetchall():
+            meta = json.loads(meta or "{}")
+            host = urlsplit(meta.get("oa_url") or "").netloc
+            if meta.get("doi") and (host in hosts or (suffixes and host.endswith(suffixes))):
+                works.append(meta)
+    finally:
+        db.close()
+    batch, minimum = adapter.get("batch", 500), adapter.get("min_title_similarity", 0.85)
+    for start in range(0, len(works), batch):
+        chunk = works[start:start + batch]
+        ids = ["DOI:" + work["doi"].split("doi.org/")[-1] for work in chunk]
+        response = client.post_json(f"{adapter['lookup']}?fields=externalIds,title", {"ids": ids})
+        if response["status"] != 200:
+            log({"event": "discover-error", "source": source["id"], "url": adapter["lookup"], "status": response["status"]})
+            continue
+        for work, found in zip(chunk, json.loads(response["body"])):
+            arxiv_id = ((found or {}).get("externalIds") or {}).get("ArXiv")
+            if not arxiv_id:
+                continue
+            record = client.get(f"{adapter['oai']}?verb=GetRecord&identifier=oai:arXiv.org:{arxiv_id}&metadataPrefix=arXiv")
+            if record["status"] != 200:
+                log({"event": "discover-error", "source": source["id"], "url": arxiv_id, "status": record["status"]})
+                continue
+            xml = record["body"].decode("utf-8", "replace")
+            title = re.search(r"<title>(.*?)</title>", xml, re.S)
+            similarity = SequenceMatcher(None, _norm_title(title.group(1) if title else ""),
+                                         _norm_title(work.get("title"))).ratio()
+            if similarity < minimum:
+                log({"event": "arxiv-title-mismatch", "source": source["id"], "arxiv": arxiv_id, "similarity": round(similarity, 3)})
+                continue
+            license_url = re.search(r"<license>(.*?)</license>", xml)
+            meta = {key: value for key, value in work.items() if key not in ("oa_url", "not_fetched")}
+            yield {"url": f"https://arxiv.org/pdf/{arxiv_id}", "hint": adapter.get("kind", "article"),
+                   "meta": {**meta, "arxiv": arxiv_id, "license": arxiv_license(license_url.group(1) if license_url else None),
+                            "license_url": license_url.group(1) if license_url else None, "license_source": "arxiv-oai",
+                            "host": "arxiv.org", "metadata_authoritative": True, "published_copy": work.get("oa_url"),
+                            "title_similarity": round(similarity, 3)}}
+
+
 ADAPTERS = {"seeds": seeds, "sitemap": sitemap, "links": link_pages, "openstax": openstax, "git": git_repo,
-            "inbox": inbox, "openalex": openalex, "doaj": doaj}
+            "inbox": inbox, "openalex": openalex, "doaj": doaj,
+            "arxiv_match": arxiv_match}
 
 
 def openstax_license(meta):

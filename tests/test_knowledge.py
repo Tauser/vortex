@@ -411,6 +411,107 @@ class FetchTests(unittest.TestCase):
                          [("https://arxiv.test/pdf/1", "pending"), ("https://doi.org/10.1/b", "reference"), ("W3", "reference")])
         self.assertTrue(items[0]["meta"]["metadata_authoritative"])
 
+    def test_openalex_without_base_pass_requests_only_filtered_passes(self):
+        from electronics_ai.knowledge import discover
+        works = {"results": [{"id": "W9", "doi": None, "title": "Gate driver", "locations": [
+            {"is_oa": True, "pdf_url": "https://zenodo.test/9.pdf", "license": "cc-by"}]}]}
+        api = "https://api.test/works"
+        select = "id,doi,title,publication_year,type,language,primary_topic,locations,best_oa_location,cited_by_count"
+        prefix = f"{api}?filter=primary_topic.id:T1,is_oa:true,locations.source.id:S9&sort=cited_by_count:desc&per-page=200&select={select}"
+        routes = {f"{prefix}&page=1": FakeResponse(200, json.dumps(works).encode(), {"Content-Type": "application/json"}),
+                  f"{prefix}&page=2": FakeResponse(200, b'{"results": []}', {"Content-Type": "application/json"})}
+        source = {"id": "oa", "adapter": {"type": "openalex", "api": api, "topics": ["T1"], "base": False,
+                                          "passes": [{"filter": "locations.source.id:S9", "per_topic": 5}],
+                                          "fetch_hosts": {"zenodo.test": {}}}}
+        events = []
+        items = list(discover.discover(source, self.client(routes), events.append))
+        self.assertEqual([i["url"] for i in items], ["https://zenodo.test/9.pdf"])
+        self.assertFalse([e for e in events if e.get("event") == "discover-error"])
+        # a body cut mid-transfer (truncated JSON) is requested again instead of aborting the source
+        served = []
+        good = json.dumps(works).encode()
+        routes[f"{prefix}&page=1"] = lambda h: (served.append(1), FakeResponse(
+            200, good[:40] if len(served) == 1 else good, {"Content-Type": "application/json"}))[1]
+        events = []
+        items = list(discover.discover(source, self.client(routes), events.append))
+        self.assertEqual(([i["url"] for i in items], len(served)), (["https://zenodo.test/9.pdf"], 2))
+        self.assertTrue(any(e.get("event") == "discover-truncated" for e in events))
+
+    def test_reference_promoted_to_candidate_is_counted_once(self):
+        from electronics_ai.knowledge.store import Store
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Store(Path(tmp))
+            with store.db:
+                store.db.execute("INSERT INTO urls(url,source,meta,discovered,status) VALUES (?,?,?,?,?)",
+                                 ("https://doi.org/10.1/x", "oa", json.dumps({"openalex": "W1"}), 0, "reference"))
+                store.db.execute("INSERT INTO urls(url,source,meta,discovered,status) VALUES (?,?,?,?,?)",
+                                 ("https://doi.org/10.1/y", "oa", json.dumps({"openalex": "W2"}), 0, "reference"))
+            items = [{"url": "https://mdpi.test/x.pdf", "meta": {"openalex": "W1"}}]
+            with mock.patch("electronics_ai.knowledge.discover.discover", lambda s, c, l: iter(items)):
+                pipeline.stage_discover(store, [{"id": "oa2"}], None)
+            rows = store.db.execute("SELECT url,status FROM urls ORDER BY url").fetchall()
+            self.assertEqual([tuple(r) for r in rows], [("https://doi.org/10.1/y", "reference"),
+                                                        ("https://mdpi.test/x.pdf", "pending")])
+
+    def test_arxiv_match_finds_authorized_copy_of_blocked_article(self):
+        from electronics_ai.knowledge import discover
+        from electronics_ai.knowledge.store import Store
+        self.assertEqual(discover.arxiv_license("http://creativecommons.org/licenses/by-nc-nd/4.0/"), "cc-by-nc-nd")
+        self.assertEqual(discover.arxiv_license(None), "arxiv-nonexclusive")
+        self.assertEqual(discover.arxiv_license("http://arxiv.org/licenses/nonexclusive-distrib/1.0/"), "arxiv-nonexclusive")
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Store(Path(tmp))
+            refs = [("https://doi.org/10.1/a", {"openalex": "W1", "doi": "https://doi.org/10.1/a", "title": "Buck Converter Design",
+                                                "oa_url": "https://ieeexplore.ieee.org/a.pdf"}),
+                    ("https://doi.org/10.1/b", {"openalex": "W2", "doi": "https://doi.org/10.1/b", "title": "LDO Noise",
+                                                "oa_url": "https://ieeexplore.ieee.org/b.pdf"}),
+                    ("https://doi.org/10.1/c", {"openalex": "W3", "doi": "https://doi.org/10.1/c", "title": "Other host",
+                                                "oa_url": "https://www.mdpi.com/c.pdf"})]
+            with store.db:
+                for url, meta in refs:
+                    store.db.execute("INSERT INTO urls(url,source,meta,discovered,status) VALUES (?,?,?,?,?)",
+                                     (url, "oa", json.dumps(meta), 0, "reference"))
+            calls = []
+
+            class Stub:
+                workdir = Path(tmp)
+
+                def post_json(self, url, payload):
+                    calls.append(payload["ids"])
+                    return {"status": 200, "body": json.dumps([{"externalIds": {"ArXiv": "2001.00001"}},
+                                                                {"externalIds": {"ArXiv": "2001.00002"}}]).encode()}
+
+                def get(self, url):
+                    title = "Buck converter design" if "2001.00001" in url else "Something unrelated entirely"
+                    lic = "<license>http://creativecommons.org/licenses/by/4.0/</license>" if "2001.00001" in url else ""
+                    return {"status": 200, "body": f"<title>{title}</title>{lic}".encode()}
+
+            source = {"id": "am", "adapter": {"type": "arxiv_match", "lookup": "https://s2.test/batch", "oai": "https://oai.test/oai",
+                                              "hosts": ["ieeexplore.ieee.org"]}}
+            events = []
+            items = list(discover.discover(source, Stub(), events.append))
+            self.assertEqual(calls, [["DOI:10.1/a", "DOI:10.1/b"]])  # MDPI reference is not looked up
+            self.assertEqual([i["url"] for i in items], ["https://arxiv.org/pdf/2001.00001"])  # title mismatch dropped
+            self.assertEqual((items[0]["meta"]["license"], items[0]["meta"]["openalex"]), ("cc-by", "W1"))
+            self.assertTrue(items[0]["meta"]["metadata_authoritative"])
+            self.assertTrue(any(e.get("event") == "arxiv-title-mismatch" for e in events))
+        levels = catalog.license_levels("arXiv-nonexclusive-1.0")
+        self.assertEqual((levels["rag"], levels["cpt"], levels["redistribute"]), ("allowed", "review", "denied"))
+        self.assertEqual(catalog.license_levels("arXiv-nonexclusive-1.0", "personal-noncommercial")["cpt"], "allowed")
+
+    def test_owner_override_lifts_everything_but_keeps_evidence_and_redistribution(self):
+        perms = {"store": ("allowed", "decision:x"), "rag": ("denied", "decision:owner"), "cpt": ("review", "x+notice:TI"),
+                 "sft": ("denied", "decision:nxp-ai-clause"), "multimodal": ("review", "default:not-assumed"),
+                 "redistribute": ("denied", "decision:x")}
+        self.assertEqual(catalog.apply_owner_override(perms, {"decisions": []}), perms)
+        human = {"owner_override": {"purposes": ["store", "rag", "cpt", "sft", "multimodal"], "date": "2026-12-14"}}
+        out = catalog.apply_owner_override(perms, human)
+        self.assertEqual({p: v[0] for p, v in out.items()},
+                         {"store": "allowed", "rag": "allowed", "cpt": "allowed", "sft": "allowed", "multimodal": "allowed",
+                          "redistribute": "denied"})
+        self.assertEqual(out["store"], perms["store"])  # already allowed: basis untouched
+        self.assertEqual(out["sft"][1], "owner-override:2026-12-14(was denied:decision:nxp-ai-clause)")
+
     def test_local_files_only_inside_allowed_roots(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "inbox"

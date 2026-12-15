@@ -66,3 +66,10 @@
 - Adaptadores `git`, `inbox`, `openalex` e `doaj`, e extração de reStructuredText/Markdown e de símbolos KiCad. Novas fontes: OpenAlex, Zephyr, ESP-IDF, SkyWater PDK, KiCad symbols e TU Delft.
 - Catálogo com 31.639 referências. Acervo com 8.552 documentos, 6.119 em CPT e 3.645 multimodais.
 
+## 2026-12-14 · Knowledge Pipeline: ampliação, importações e decisão do responsável
+
+- Hosts revistos por robots.txt e termos: MDPI, IAES ijpeds/ijape, Atlantis Press e KTU liberados. IEEE, IOP, ScienceDirect, SpringerOpen, Research Square, Wiley e Hindawi continuam fora do download automático.
+- Fonte `openalex-ee-hosts` (passadas Springer Nature, Frontiers e Zenodo, sem a passada geral), adaptador `arxiv_match` (cópias autorizadas no arXiv por DOI, com título conferido no OAI-PMH, 208 documentos) e `Client.post_json`. Também: novas tentativas para JSON truncado do OpenAlex, 413 de volta à fila quando o `max_mb` aumenta e referências promovidas a candidato contadas uma só vez.
+- Inbox com `_meta.json` e `acquired_by`. Importações `ti-manual` (86), `ti-bulk` (3.924) e `articles-bulk` (2.392), com a procedência automatizada registrada como tal.
+- `owner_override`: o responsável liberou todo o acervo para treinamento pessoal. A base anterior fica no livro-razão, e a redistribuição continua negada.
+- Acervo com 24.491 documentos (542.502 páginas): RAG 24.243, CPT 24.224, SFT 24.243 (1,12 milhão de unidades), multimodal 21.078 e quarentena 124.

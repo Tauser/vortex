@@ -67,6 +67,16 @@ def stage_discover(store, sources, client, refresh=False):
         store.meta(key, {"at": time.time(), "new": count})
         store.log({"event": "discovered", "source": source["id"], "new": count})
         print(f"discover {source['id']}: {count} new candidates", flush=True)
+    # a scholarly work catalogued as a bare reference that has since gained an authorized PDF (new reviewed host,
+    # another source) is counted once: the reference row is dropped, the candidate keeps the full metadata
+    with store.db:
+        dropped = store.db.execute(
+            "DELETE FROM urls WHERE status='reference' AND json_extract(meta,'$.openalex') IN "
+            "(SELECT json_extract(meta,'$.openalex') FROM urls WHERE status!='reference' "
+            "AND json_extract(meta,'$.openalex') IS NOT NULL)").rowcount
+    if dropped:
+        store.log({"event": "references-promoted", "count": dropped})
+        print(f"discover: {dropped} references now have an authorized PDF", flush=True)
 
 
 def stage_select(store, sources, limit, per_source=None, max_share=0.3):
@@ -123,7 +133,10 @@ def stage_select(store, sources, limit, per_source=None, max_share=0.3):
 def stage_fetch(store, sources, client, max_attempts=3):
     by_id = {s["id"]: s for s in sources}
     rows = store.db.execute("SELECT url,source,etag,last_modified FROM urls WHERE selected=1 AND "
-                            "(status='pending' OR (status='error' AND attempts<?)) ORDER BY rowid", (max_attempts,)).fetchall()
+                            "(status='pending' OR (status='error' AND attempts<?) "
+                            # too large (413) is retried: the size cap is catalog configuration and may have been raised
+                            "OR (status='rejected' AND http_status=413 AND attempts<?)) ORDER BY rowid",
+                            (max_attempts, max_attempts)).fetchall()
     for source in sources:
         interval = source.get("rate", {}).get("min_interval_s")
         if interval:
@@ -375,7 +388,7 @@ def stage_route(store, sources, human):
         from .discover import openstax_license
         metadata_license = openstax_license(meta) if source["adapter"]["type"] == "openstax" else None
         trust = source["license"].get("document_license") == "trusted-metadata"
-        if source["adapter"]["type"] in ("openalex", "doaj") or source["license"].get("document_license") == "per-document":
+        if source["adapter"]["type"] in ("openalex", "doaj", "arxiv_match") or source["license"].get("document_license") == "per-document":
             # per-work license from the index metadata; trusted only when the document itself carries a CC BY notice,
             # or when the hosting repository is the authoritative licence registry (arXiv records the author's choice)
             metadata_license = catalog.SCHOLARLY_LICENSES.get((meta.get("license") or "").lower().replace(" ", "-"))
@@ -388,6 +401,7 @@ def stage_route(store, sources, human):
                 and not meta.get("license_evidence"):
             findings.append({"restriction": "declared license notice not found in document"})
             perms = {p: (catalog.lower(v[0], "review"), v[1] + "+notice-missing") for p, v in perms.items()}
+        perms = catalog.apply_owner_override(perms, human)
         quality = json.loads(quality_json)
         has_figures = bool(result["figures"]) or any(p["images"] for p in result["pages"])
         chosen, reasons = decide(quality, perms, duplicate, superseded, has_figures)
@@ -496,6 +510,7 @@ def stage_export(store, sources, catalog_digest):
         ledger.write({"sha256": digest, "source": sid, "doc_number": number, "revision": revision, "url": final_url or url,
                       "channel": adapter.get("previous", adapter)["type"] if adapter["type"] == "disabled" else adapter["type"],
                       "source_active": adapter["type"] != "disabled",
+                      "acquired_by": adapter.get("acquired_by"),
                       "purposes": record["permissions"], "collections": chosen,
                       "evidence": {"license": source["license"].get("spdx"), "license_verified": source["license"].get("verified"),
                                    "terms_url": source["terms"].get("url"), "terms_summary": source["terms"].get("summary"),

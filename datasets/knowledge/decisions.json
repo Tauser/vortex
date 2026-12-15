@@ -409,6 +409,119 @@
    "date": "2026-12-06",
    "rationale": "TI terms allow downloading and reproducing 'solely for non-commercial or personal use' without modification (store, local RAG). Training is denied: each document's notice limits use to developing applications with TI products ('Other reproduction and display of these resources is prohibited').",
    "evidence": "https://www.ti.com/legal/terms-conditions/terms-of-use.html"
+  },
+  {
+   "source": "ti-bulk",
+   "version": null,
+   "purpose": "store",
+   "level": "allowed",
+   "decided_by": "project owner",
+   "date": "2026-12-14",
+   "rationale": "Owner's explicit decision (2026-12-14, 'importe e use') to import and use, for personal non-commercial RAG, the copies the owner downloaded with an automated tool despite the publisher's ban on automated acquisition. Recorded as acquired_by=automated-download-by-owner.",
+   "evidence": "https://www.ti.com/legal/terms-conditions/terms-of-use.html"
+  },
+  {
+   "source": "ti-bulk",
+   "version": null,
+   "purpose": "rag",
+   "level": "allowed",
+   "decided_by": "project owner",
+   "date": "2026-12-14",
+   "rationale": "Owner's explicit decision (2026-12-14, 'importe e use') to import and use, for personal non-commercial RAG, the copies the owner downloaded with an automated tool despite the publisher's ban on automated acquisition. Recorded as acquired_by=automated-download-by-owner.",
+   "evidence": "https://www.ti.com/legal/terms-conditions/terms-of-use.html"
+  },
+  {
+   "source": "ti-bulk",
+   "version": null,
+   "purpose": "cpt",
+   "level": "denied",
+   "decided_by": "project owner",
+   "date": "2026-12-14",
+   "rationale": "TI's in-document notice limits use ('Other reproduction and display of these resources is prohibited'); training stays denied as for ti-manual.",
+   "evidence": "https://www.ti.com/legal/terms-conditions/terms-of-use.html"
+  },
+  {
+   "source": "ti-bulk",
+   "version": null,
+   "purpose": "sft",
+   "level": "denied",
+   "decided_by": "project owner",
+   "date": "2026-12-14",
+   "rationale": "TI's in-document notice limits use ('Other reproduction and display of these resources is prohibited'); training stays denied as for ti-manual.",
+   "evidence": "https://www.ti.com/legal/terms-conditions/terms-of-use.html"
+  },
+  {
+   "source": "ti-bulk",
+   "version": null,
+   "purpose": "multimodal",
+   "level": "denied",
+   "decided_by": "project owner",
+   "date": "2026-12-14",
+   "rationale": "TI's in-document notice limits use ('Other reproduction and display of these resources is prohibited'); training stays denied as for ti-manual.",
+   "evidence": "https://www.ti.com/legal/terms-conditions/terms-of-use.html"
+  },
+  {
+   "source": "ti-bulk",
+   "version": null,
+   "purpose": "redistribute",
+   "level": "denied",
+   "decided_by": "project owner",
+   "date": "2026-12-14",
+   "rationale": "TI's in-document notice limits use ('Other reproduction and display of these resources is prohibited'); training stays denied as for ti-manual.",
+   "evidence": "https://www.ti.com/legal/terms-conditions/terms-of-use.html"
+  },
+  {
+   "source": "articles-bulk-rs",
+   "version": null,
+   "purpose": "cpt",
+   "level": "denied",
+   "decided_by": "project owner",
+   "date": "2026-12-14",
+   "rationale": "Research Square robots.txt declares 'Content-Signal: ai-train=no', an express reservation against AI training. RAG under the per-article license only.",
+   "evidence": "https://www.researchsquare.com/robots.txt"
+  },
+  {
+   "source": "articles-bulk-rs",
+   "version": null,
+   "purpose": "sft",
+   "level": "denied",
+   "decided_by": "project owner",
+   "date": "2026-12-14",
+   "rationale": "Research Square robots.txt declares 'Content-Signal: ai-train=no', an express reservation against AI training. RAG under the per-article license only.",
+   "evidence": "https://www.researchsquare.com/robots.txt"
+  },
+  {
+   "source": "articles-bulk-rs",
+   "version": null,
+   "purpose": "multimodal",
+   "level": "denied",
+   "decided_by": "project owner",
+   "date": "2026-12-14",
+   "rationale": "Research Square robots.txt declares 'Content-Signal: ai-train=no', an express reservation against AI training. RAG under the per-article license only.",
+   "evidence": "https://www.researchsquare.com/robots.txt"
+  },
+  {
+   "source": "articles-bulk-rs",
+   "version": null,
+   "purpose": "redistribute",
+   "level": "denied",
+   "decided_by": "project owner",
+   "date": "2026-12-14",
+   "rationale": "Research Square robots.txt declares 'Content-Signal: ai-train=no', an express reservation against AI training. RAG under the per-article license only.",
+   "evidence": "https://www.researchsquare.com/robots.txt"
   }
- ]
+ ],
+ "owner_override": {
+  "purposes": [
+   "store",
+   "rag",
+   "cpt",
+   "sft",
+   "multimodal"
+  ],
+  "decided_by": "project owner",
+  "date": "2026-12-14",
+  "rationale": "Owner's explicit decision ('é expressamente local e meu próprio uso, então use tudo para o treinamento'): VORTEX is exclusively local and private, so every acquired document may be stored, retrieved and used for training. This knowingly overrides express publisher restrictions, including NXP's 'You may not use the NXP documentation ... to train AI', Research Square's Content-Signal ai-train=no, TI's in-document notices and the robot bans under which some copies were obtained. Redistribution is not included and stays as computed. Remove this block to restore the per-source policy.",
+  "evidence": "conversation 2026-12-14"
+ }
 }

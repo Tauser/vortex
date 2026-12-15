@@ -285,7 +285,7 @@
     "min_interval_s": 3
    },
    "pilot_quota": 1,
-   "max_mb": 250,
+   "max_mb": 300,
    "robots": {
     "rfc9309_hosts": [
      "assets.openstax.org"
@@ -844,6 +844,26 @@
      "www.frontiersin.org": {
       "terms": "https://www.frontiersin.org/about/open-access",
       "evidence": "'Frontiers' articles ... are published under the CC-BY license'; robots.txt allows; no automated-access restriction found."
+     },
+     "www.mdpi.com": {
+      "terms": "https://www.mdpi.com/about/openaccess",
+      "evidence": "'All articles published by MDPI are made immediately available worldwide under an open access license' (CC BY); robots.txt 'User-agent: * Allow: /' with no AI-crawler or content-signal reservation (checked 2026-12-13)."
+     },
+     "ijpeds.iaescore.com": {
+      "terms": "https://ijpeds.iaescore.com/index.php/IJPEDS/about",
+      "evidence": "IAES open-access journal (OJS), CC BY-SA per article; robots.txt allows /article/download, no AI reservation (checked 2026-12-13). Sibling IAES hosts answering 403 are not used."
+     },
+     "ijape.iaescore.com": {
+      "terms": "https://ijape.iaescore.com/index.php/IJAPE/about",
+      "evidence": "IAES open-access journal (OJS), CC BY-SA per article; robots.txt allows /article/download, no AI reservation (checked 2026-12-13)."
+     },
+     "www.atlantis-press.com": {
+      "terms": "https://www.atlantis-press.com/policies/open-access-policy",
+      "evidence": "Springer Nature imprint; proceedings open access under CC BY-NC 4.0; robots.txt allows the PDFs, no AI reservation (checked 2026-12-13)."
+     },
+     "eejournal.ktu.lt": {
+      "terms": "https://eejournal.ktu.lt/index.php/elt/about",
+      "evidence": "Elektronika ir Elektrotechnika (KTU), open access CC BY 4.0; robots.txt allows /article/download, no AI reservation (checked 2026-12-13)."
      }
     },
     "passes": [
@@ -858,7 +878,7 @@
     "spdx": null,
     "verified": false,
     "document_license": "per-document",
-    "notes": "License per work from the OpenAlex location (CC0 metadata). Trusted only with a CC notice inside the PDF, or when the host is the authoritative license registry (arXiv). Unreviewed hosts (MDPI, IEEE, Elsevier, Wiley, IOP...) are catalogued as references and never requested."
+    "notes": "License per work from the OpenAlex location (CC0 metadata). Trusted only with a CC notice inside the PDF, or when the host is the authoritative license registry (arXiv). Unreviewed hosts (MDPI, IEEE, Elsevier, Wiley, IOP...) are catalogued as references and never requested. Not fetched after the 2026-12-13 review: ieeexplore and iopscience (robots disallow the PDFs), sciencedirect, ijece/ijeecs.iaescore and beei (403), springeropen (robots reserve against anthropic-ai/ClaudeBot/CCBot), researchsquare (Content-Signal ai-train=no), onlinelibrary.wiley and hindawi (GPTBot blocked; Wiley terms require its TDM API)."
    },
    "terms": {
     "url": "https://help.openalex.org/how-to-use-the-api/rate-limits-and-authentication",
@@ -868,7 +888,188 @@
     "min_interval_s": 3
    },
    "pilot_quota": null,
-   "max_mb": 40
+   "max_mb": 100
+  },
+  {
+   "id": "openalex-ee-hosts",
+   "publisher": "OpenAlex (scholarly works index) — passes restricted to reviewed hosts",
+   "homepage": "https://openalex.org",
+   "kinds": [
+    "article"
+   ],
+   "adapter": {
+    "type": "openalex",
+    "api": "https://api.openalex.org/works",
+    "topics": [
+     "T10323",
+     "T10175",
+     "T10228",
+     "T10573",
+     "T10278",
+     "T10504",
+     "T12898",
+     "T11249",
+     "T10361",
+     "T10472",
+     "T10558",
+     "T14117",
+     "T11005",
+     "T12495",
+     "T11444",
+     "T11851",
+     "T12146",
+     "T10187",
+     "T11248",
+     "T11417",
+     "T10262",
+     "T11607",
+     "T10069",
+     "T11946",
+     "T11263",
+     "T10363",
+     "T11522",
+     "T11527",
+     "T13292",
+     "T10904",
+     "T12941",
+     "T11032",
+     "T13420",
+     "T10460",
+     "T12300",
+     "T12692",
+     "T12737",
+     "T10933",
+     "T13093",
+     "T10125",
+     "T10767"
+    ],
+    "filter": "is_oa:true,language:en,type:article|book-chapter|preprint|review|book",
+    "sort": "cited_by_count:desc",
+    "per_topic": 400,
+    "licenses": [
+     "cc-by",
+     "cc-by-sa",
+     "cc-by-nc",
+     "cc-by-nc-sa"
+    ],
+    "kind": "article",
+    "fetch_hosts": {
+     "arxiv.org": {
+      "metadata_authoritative": true,
+      "terms": "https://info.arxiv.org/help/api/tou.html",
+      "evidence": "'Retrieve, store, and use the content of arXiv e-prints for your own personal use, or for research purposes'; robots.txt allows arxiv.org/pdf (export.arxiv.org disallows /pdf). Per-paper license is the author's declaration recorded by arXiv."
+     },
+     "www.nature.com": {
+      "terms": "https://www.springernature.com/gp/researchers/text-and-data-mining",
+      "evidence": "'Individual researchers can download subscription (and open access) journal articles and books for TDM purposes directly from Springer Nature's content platforms', 1 request per second, non-commercial research."
+     },
+     "link.springer.com": {
+      "terms": "https://www.springernature.com/gp/researchers/text-and-data-mining",
+      "evidence": "'Individual researchers can download subscription (and open access) journal articles and books for TDM purposes directly from Springer Nature's content platforms', 1 request per second, non-commercial research."
+     },
+     "zenodo.org": {
+      "terms": "https://about.zenodo.org/terms/",
+      "evidence": "'Use and re-use is subject to the license under which the data objects were deposited'; robots.txt allows."
+     },
+     "www.frontiersin.org": {
+      "terms": "https://www.frontiersin.org/about/open-access",
+      "evidence": "'Frontiers' articles ... are published under the CC-BY license'; robots.txt allows; no automated-access restriction found."
+     },
+     "www.mdpi.com": {
+      "terms": "https://www.mdpi.com/about/openaccess",
+      "evidence": "'All articles published by MDPI are made immediately available worldwide under an open access license' (CC BY); robots.txt 'User-agent: * Allow: /' with no AI-crawler or content-signal reservation (checked 2026-12-13)."
+     },
+     "ijpeds.iaescore.com": {
+      "terms": "https://ijpeds.iaescore.com/index.php/IJPEDS/about",
+      "evidence": "IAES open-access journal (OJS), CC BY-SA per article; robots.txt allows /article/download, no AI reservation (checked 2026-12-13). Sibling IAES hosts answering 403 are not used."
+     },
+     "ijape.iaescore.com": {
+      "terms": "https://ijape.iaescore.com/index.php/IJAPE/about",
+      "evidence": "IAES open-access journal (OJS), CC BY-SA per article; robots.txt allows /article/download, no AI reservation (checked 2026-12-13)."
+     },
+     "www.atlantis-press.com": {
+      "terms": "https://www.atlantis-press.com/policies/open-access-policy",
+      "evidence": "Springer Nature imprint; proceedings open access under CC BY-NC 4.0; robots.txt allows the PDFs, no AI reservation (checked 2026-12-13)."
+     },
+     "eejournal.ktu.lt": {
+      "terms": "https://eejournal.ktu.lt/index.php/elt/about",
+      "evidence": "Elektronika ir Elektrotechnika (KTU), open access CC BY 4.0; robots.txt allows /article/download, no AI reservation (checked 2026-12-13)."
+     }
+    },
+    "passes": [
+     {
+      "filter": "locations.source.publisher_lineage:P4310319965|P4310320527",
+      "per_topic": 1000,
+      "note": "Springer Nature and Frontiers Media venues (hosts already reviewed above)"
+     },
+     {
+      "filter": "locations.source.id:S4306400562",
+      "per_topic": 600,
+      "note": "Zenodo copies (license-governed host)"
+     }
+    ],
+    "base": false
+   },
+   "license": {
+    "spdx": null,
+    "verified": false,
+    "document_license": "per-document",
+    "notes": "License per work from the OpenAlex location (CC0 metadata). Trusted only with a CC notice inside the PDF, or when the host is the authoritative license registry (arXiv). Unreviewed hosts (MDPI, IEEE, Elsevier, Wiley, IOP...) are catalogued as references and never requested. Not fetched after the 2026-12-13 review: ieeexplore and iopscience (robots disallow the PDFs), sciencedirect, ijece/ijeecs.iaescore and beei (403), springeropen (robots reserve against anthropic-ai/ClaudeBot/CCBot), researchsquare (Content-Signal ai-train=no), onlinelibrary.wiley and hindawi (GPTBot blocked; Wiley terms require its TDM API)."
+   },
+   "terms": {
+    "url": "https://help.openalex.org/how-to-use-the-api/rate-limits-and-authentication",
+    "summary": "No key needed, 10 requests/s per IP; metadata CC0. Reviewed 2026-12-06."
+   },
+   "rate": {
+    "min_interval_s": 3
+   },
+   "pilot_quota": null,
+   "max_mb": 100
+  },
+  {
+   "id": "arxiv-match",
+   "publisher": "arXiv (authorized second copy of robot-blocked articles)",
+   "homepage": "https://arxiv.org",
+   "kinds": [
+    "article"
+   ],
+   "adapter": {
+    "type": "arxiv_match",
+    "lookup": "https://api.semanticscholar.org/graph/v1/paper/batch",
+    "oai": "https://oaipmh.arxiv.org/oai",
+    "batch": 500,
+    "min_title_similarity": 0.85,
+    "kind": "article",
+    "hosts": [
+     "ieeexplore.ieee.org",
+     "iopscience.iop.org",
+     "www.sciencedirect.com",
+     "onlinelibrary.wiley.com",
+     "downloads.hindawi.com",
+     "www.researchsquare.com",
+     "ijece.iaescore.com",
+     "ijeecs.iaescore.com",
+     "beei.org"
+    ],
+    "host_suffixes": [
+     "springeropen.com"
+    ]
+   },
+   "license": {
+    "spdx": null,
+    "verified": false,
+    "document_license": "per-document",
+    "notes": "License per paper from arXiv OAI-PMH (authoritative: the author's choice recorded by arXiv). No licence URL means arXiv's non-exclusive distribution licence; arXiv terms allow users to 'retrieve, store, and use the content of arXiv e-prints for your own personal use, or for research purposes'. Only works whose publisher copy is robot-blocked are looked up; the publisher copy itself is never requested."
+   },
+   "terms": {
+    "url": "https://info.arxiv.org/help/api/tou.html",
+    "summary": "Semantic Scholar Graph API batch lookup (no key, shared pool, back-off on 429; robots.txt absent). arXiv OAI-PMH host has no robots.txt; arxiv.org robots.txt allows /pdf with Crawl-delay 15 (honoured); export.arxiv.org disallows everything and is not used. Reviewed 2026-12-14."
+   },
+   "rate": {
+    "min_interval_s": 3
+   },
+   "pilot_quota": null,
+   "max_mb": 100
   },
   {
    "id": "doaj-ee",
@@ -1137,6 +1338,82 @@
    },
    "pilot_quota": null,
    "max_mb": 60
+  },
+  {
+   "id": "ti-bulk",
+   "publisher": "Texas Instruments (automated download by the owner)",
+   "homepage": "https://www.ti.com",
+   "kinds": [
+    "application_note",
+    "datasheet",
+    "reference_design"
+   ],
+   "adapter": {
+    "type": "inbox",
+    "kind": "application_note",
+    "acquired_by": "automated-download-by-owner"
+   },
+   "license": {
+    "spdx": null,
+    "verified": false,
+    "notes": "Downloaded by the owner with an automated tool on 2026-12-14 (1,576 PDFs in 63 minutes, median 1.1 s apart), although the publisher's terms or robots.txt forbid automated acquisition. Imported and used by the owner's explicit decision of 2026-12-14 ('importe e use'); the ledger records acquired_by=automated-download-by-owner. Express AI-training reservations and in-document notices still apply. TI's in-document notice limits use, so training stays denied as for ti-manual."
+   },
+   "terms": {
+    "url": "https://www.ti.com/legal/terms-conditions/terms-of-use.html",
+    "summary": "Personal non-commercial use permitted; data mining, robots and scraping prohibited. Reviewed 2026-12-06."
+   },
+   "pilot_quota": null,
+   "max_mb": 60
+  },
+  {
+   "id": "articles-bulk",
+   "publisher": "Open-access articles from robot-blocked publishers (automated download by the owner)",
+   "homepage": "https://openalex.org",
+   "kinds": [
+    "article"
+   ],
+   "adapter": {
+    "type": "inbox",
+    "kind": "article",
+    "acquired_by": "automated-download-by-owner"
+   },
+   "license": {
+    "spdx": null,
+    "verified": false,
+    "document_license": "per-document",
+    "notes": "Downloaded by the owner with an automated tool on 2026-12-14 (1,576 PDFs in 63 minutes, median 1.1 s apart), although the publisher's terms or robots.txt forbid automated acquisition. Imported and used by the owner's explicit decision of 2026-12-14 ('importe e use'); the ledger records acquired_by=automated-download-by-owner. Express AI-training reservations and in-document notices still apply. License per article from OpenAlex (sidecar _meta.json), trusted only when the CC notice is printed in the PDF."
+   },
+   "terms": {
+    "url": "https://openalex.org",
+    "summary": "IEEE, IOP and IAES copies; per-article CC license governs reuse."
+   },
+   "pilot_quota": null,
+   "max_mb": 100
+  },
+  {
+   "id": "articles-bulk-rs",
+   "publisher": "Research Square preprints (automated download by the owner)",
+   "homepage": "https://www.researchsquare.com",
+   "kinds": [
+    "article"
+   ],
+   "adapter": {
+    "type": "inbox",
+    "kind": "article",
+    "acquired_by": "automated-download-by-owner"
+   },
+   "license": {
+    "spdx": null,
+    "verified": false,
+    "document_license": "per-document",
+    "notes": "Downloaded by the owner with an automated tool on 2026-12-14 (1,576 PDFs in 63 minutes, median 1.1 s apart), although the publisher's terms or robots.txt forbid automated acquisition. Imported and used by the owner's explicit decision of 2026-12-14 ('importe e use'); the ledger records acquired_by=automated-download-by-owner. Express AI-training reservations and in-document notices still apply. Research Square declares Content-Signal ai-train=no (an express reservation): training is denied, RAG only."
+   },
+   "terms": {
+    "url": "https://www.researchsquare.com/robots.txt",
+    "summary": "Content-Signal: search=yes, ai-train=no, use=reference."
+   },
+   "pilot_quota": null,
+   "max_mb": 100
   }
  ],
  "use_profile": "personal-noncommercial",

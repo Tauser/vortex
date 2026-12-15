@@ -169,3 +169,18 @@ class Client:
             return {"status": response.status_code, "url": current, "headers": dict(response.headers), "body": body,
                     "not_modified": False}
         return {"status": 599, "url": current, "headers": {}, "body": b"", "not_modified": False, "error": "retries"}
+
+    def post_json(self, url, payload, retries=6):
+        """JSON POST to a metadata API (batch lookups), with the same robots, interval and back-off rules as get()."""
+        for attempt in range(retries + 1):
+            if not self.allowed(url):
+                raise Disallowed(url)
+            self._wait(url)
+            response = self.session.post(url, json=payload, timeout=self.timeout)
+            if response.status_code in (429, 500, 502, 503, 504) and attempt < retries:
+                wait = response.headers.get("Retry-After")
+                self.sleep(min(600.0, float(wait) if wait and wait.isdigit() else 10.0 * 2 ** min(attempt, 4)))
+                continue
+            return {"status": response.status_code, "url": url, "headers": dict(response.headers),
+                    "body": response.content}
+        return {"status": 599, "url": url, "headers": {}, "body": b"", "error": "retries"}

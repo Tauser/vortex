@@ -46,17 +46,26 @@ OPEN_LICENSES.update({
     "CC-BY-SA-3.0": dict(_SA), "CC-BY-NC-4.0": {**_SA, "redistribute": "denied"},
     "GPL-2.0-or-later": dict(_SA), "GPL-3.0-or-later": dict(_SA), "CERN-OHL-S-2.0": dict(_SA), "CERN-OHL-W-2.0": dict(_SA),
     "CERN-OHL-P-2.0": dict(_PERMISSIVE), "MIT": dict(_PERMISSIVE), "BSD-3-Clause": dict(_PERMISSIVE),
+    "CC0-1.0": dict(_PERMISSIVE),
+    # NoDerivatives: adapted material may not be shared; reading and private use are free
+    "CC-BY-ND-4.0": {**_SA, "redistribute": "denied"}, "CC-BY-NC-ND-4.0": {**_SA, "redistribute": "denied"},
+    # arXiv default licence: distribution right for arXiv only. arXiv's terms let users "retrieve, store, and use the
+    # content of arXiv e-prints for your own personal use, or for research purposes"
+    "arXiv-nonexclusive-1.0": {**_SA, "redistribute": "denied"},
 })
 # Use profile "personal-noncommercial": private, local use with no distribution of data or weights. Share-alike,
 # copyleft and non-commercial conditions apply to distribution or commercial use, so for this profile they do not
 # block training. They never override an express prohibition (catalog permissions, human decisions, in-document notices).
 PERSONAL_UPGRADES = {spdx: {"cpt": "allowed", "sft": "allowed", "multimodal": "allowed"}
                      for spdx in ("CC-BY-SA-4.0", "CC-BY-SA-3.0", "CC-BY-NC-4.0", "CC-BY-NC-SA-4.0", "GPL-2.0-or-later",
-                                  "GPL-3.0-or-later", "GPL-3.0-or-later OR CC-BY-3.0", "CERN-OHL-S-2.0", "CERN-OHL-W-2.0")}
-for _spdx in ("CC-BY-4.0", "CC-BY-3.0", "CC-BY-1.0", "Apache-2.0", "CERN-OHL-P-2.0", "MIT", "BSD-3-Clause"):
+                                  "GPL-3.0-or-later", "GPL-3.0-or-later OR CC-BY-3.0", "CERN-OHL-S-2.0", "CERN-OHL-W-2.0",
+                                  "CC-BY-ND-4.0", "CC-BY-NC-ND-4.0", "arXiv-nonexclusive-1.0")}
+for _spdx in ("CC-BY-4.0", "CC-BY-3.0", "CC-BY-1.0", "CC0-1.0", "Apache-2.0", "CERN-OHL-P-2.0", "MIT", "BSD-3-Clause"):
     PERSONAL_UPGRADES[_spdx] = {"multimodal": "allowed"}
 SCHOLARLY_LICENSES = {"cc-by": "CC-BY-4.0", "cc-by-4.0": "CC-BY-4.0", "cc-by-3.0": "CC-BY-3.0", "cc-by-sa": "CC-BY-SA-4.0",
-                      "cc-by-nc": "CC-BY-NC-4.0", "cc-by-nc-sa": "CC-BY-NC-SA-4.0"}  # index labels → policy
+                      "cc-by-nc": "CC-BY-NC-4.0", "cc-by-nc-sa": "CC-BY-NC-SA-4.0", "cc-by-nd": "CC-BY-ND-4.0",
+                      "cc-by-nc-nd": "CC-BY-NC-ND-4.0", "cc0": "CC0-1.0",
+                      "arxiv-nonexclusive": "arXiv-nonexclusive-1.0"}  # index labels → policy
 
 
 def license_levels(spdx, profile=None):
@@ -99,6 +108,10 @@ def load(catalog=CATALOG, decisions=DECISIONS):
         validate_source(source)
     human = json.loads(Path(decisions).read_text(encoding="utf-8")) if Path(decisions).is_file() else {"decisions": []}
     human["use_profile"] = data.get("use_profile")  # travels with the decisions to every permission computation
+    override = human.get("owner_override")
+    if override:
+        if not set(override.get("purposes", [])) <= set(PURPOSES) or not override.get("decided_by") or not override.get("rationale"):
+            raise ValueError("owner_override needs valid purposes, decided_by and rationale")
     for d in human["decisions"]:
         if d["purpose"] not in PURPOSES or d["level"] not in LEVELS or d["source"] not in ids:
             raise ValueError(f"Invalid license decision: {d}")
@@ -116,7 +129,7 @@ def validate_source(source):
         raise ValueError(f"Source {source.get('id')} misses {missing}")
     if not set(source["kinds"]) <= set(KINDS):
         raise ValueError(f"Unknown kind in {source['id']}: {source['kinds']}")
-    if source["adapter"]["type"] not in ("seeds", "sitemap", "openstax", "links", "git", "inbox", "openalex", "doaj", "disabled"):
+    if source["adapter"]["type"] not in ("seeds", "sitemap", "openstax", "links", "git", "inbox", "openalex", "doaj", "arxiv_match", "disabled"):
         raise ValueError(f"Unknown adapter for {source['id']}")
     for purpose, level in source.get("permissions", {}).items():
         if purpose not in PURPOSES or level not in LEVELS:
@@ -165,3 +178,15 @@ def document_permissions(source_perms, text, metadata_license=None, trust_metada
         if pattern.search(sample):
             findings.append({"license_notice": spdx})
     return {p: tuple(v) for p, v in perms.items()}, findings
+
+
+def apply_owner_override(perms, human):
+    """Owner's blanket decision for a private, local deployment. Applied last, so it lifts licenses, human decisions and
+    in-document notices alike, but the original level and basis stay in the basis string as evidence of what was
+    overridden. Purposes outside the override (e.g. redistribute) keep their computed level."""
+    override = human.get("owner_override")
+    if not override:
+        return perms
+    tag = f"owner-override:{override.get('date', '')}"
+    return {p: (("allowed", f"{tag}(was {v[0]}:{v[1]})") if p in override["purposes"] and v[0] != "allowed" else v)
+            for p, v in perms.items()}

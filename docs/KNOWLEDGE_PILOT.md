@@ -241,6 +241,51 @@ Relatório: `runs/knowledge-pilot/report-industrial.json`. Execuções: `runs/kn
 - Fontes ainda não ativadas: CERN OHWR e projetos OSHW (licenças CERN-OHL já estão na política), modelos SPICE (licença por modelo), Wikibooks de eletrônica (CC BY-SA) e repositórios institucionais com OAI-PMH.
 - O banco e os estágios já particionam por `--sources`. Acima de ~200 mil documentos, o recomendado é um banco por família de fontes e exportações incrementais por shard.
 
+## Ampliação, importações e decisão do responsável (14/12/2026)
+
+### Hosts revistos
+
+O responsável pediu para tentar também os artigos bloqueados. Cada host foi revisto de novo por robots.txt e termos:
+
+| Decisão | Host | Motivo |
+| --- | --- | --- |
+| Liberado para download | MDPI, IAES (ijpeds, ijape), Atlantis Press, KTU | robots.txt permite os PDFs. A licença CC fica registrada por artigo |
+| Mantido fora | IEEE Xplore, IOP | robots.txt proíbe os PDFs |
+| Mantido fora | ScienceDirect, IAES ijece, ijeecs e beei | 403 para clientes automatizados |
+| Mantido fora | SpringerOpen | bloqueia ClaudeBot, anthropic-ai e CCBot |
+| Mantido fora | Research Square | `Content-Signal: ai-train=no` |
+| Mantido fora | Wiley, Hindawi | bloqueiam GPTBot. A Wiley exige a API de TDM própria |
+
+A fonte `openalex-ee-hosts` repete a busca com mais 4 tópicos e passadas dedicadas às linhagens Springer Nature e Frontiers e ao Zenodo, sem a passada geral (`base: false`). O `arxiv-match` procurou no arXiv cópias dos artigos dos hosts bloqueados e encontrou 208 versões com título conferido. A taxa ficou em 1,4 % na primeira amostra, porque a maioria dos artigos de periódico não tem preprint.
+
+### Listas e importações
+
+- `inbox/LISTA-DOWNLOADS.md` e `lista-downloads.csv` listam 9.485 itens com link para download manual: TI por prioridade e artigos dos hosts bloqueados. `inbox/LISTA-PENDENTES.md` e `lista-pendentes.csv` mostram o que ainda falta. Depois das importações, faltam 3.320 itens, quase todos artigos.
+- `ti-manual`: 86 PDFs baixados à mão pelo responsável.
+- `ti-bulk`, `articles-bulk` e `articles-bulk-rs`: a pasta `downloads_organizados` foi baixada por uma ferramenta, com intervalo mediano de 1,1 a 1,5 s entre arquivos. Os horários mostram que foi automatizado. Por isso a procedência registra `acquired_by: automated-download-by-owner`, e os arquivos não são chamados de manuais. Entraram 3.924 PDFs da TI e 2.392 artigos (IEEE, IAES, IOP, Hindawi/Wiley e 2 da Research Square). Os artigos são ligados à referência do catálogo pelo ID do artigo (IAES) ou por similaridade de título ≥ 0,8, com os metadados num `_meta.json`. 2.230 foram ligados, e os demais entram sem referência. Os 6.391 arquivos de origem foram conferidos por SHA-256 contra o inbox antes de o responsável apagar a pasta.
+- Dois erros do importador foram encontrados e corrigidos. Nomes longos eram cortados em 150 caracteres, perdendo a extensão `.pdf` (37 arquivos). O `setdefault` recalculava os hashes da pasta inteira a cada arquivo.
+
+### Decisão do responsável
+
+Depois de ver os lotes, o responsável decidiu: "é expressamente local e meu próprio uso, então use tudo para o treinamento". A decisão está em `decisions.json` como `owner_override` (ver [KNOWLEDGE_PIPELINE.md](KNOWLEDGE_PIPELINE.md#decisão-do-responsável-owner_override)). Ela libera `store`, `rag`, `cpt`, `sft` e `multimodal` para todo o acervo, com a base anterior preservada no livro-razão. A redistribuição continua negada. As fontes com proibição expressa (NXP, Research Square, TI) passam a treinar por essa decisão, e o registro mostra isso.
+
+### Resultado
+
+| | 7/12 | 14/12 |
+| --- | ---: | ---: |
+| Documentos processados | 8.552 (292.077 páginas) | **24.491 (542.502 páginas)** |
+| RAG | 7.733 documentos, 332.143 chunks | **24.243 documentos, 789.260 chunks** |
+| CPT | 6.119 | **24.224** |
+| SFT | 6.123 documentos, 216.072 unidades | **24.243 documentos, 1.121.149 unidades** |
+| Multimodal | 3.645 documentos | **21.078 documentos, 326.639 figuras** |
+| Quarentena | 762 | **124** |
+| Referências catalogadas | 19.443 | 31.395 |
+| Livro-razão | 8.550 | 24.487 |
+
+Por fonte, os maiores volumes são `openalex-ee-hosts` (8.487), `openalex-ee` (3.742), `ti-bulk` (3.517), `articles-bulk` (2.383), Zephyr (2.153) e NXP (1.601). A diferença entre arquivos importados e documentos processados vem de duplicatas por conteúdo (661) e versões repetidas. Os 3.625 candidatos `pending` continuam sendo URLs do robô da TI, que não serão baixadas.
+
+Execuções: `runs/knowledge-industrial3.log` a `runs/knowledge-industrial5.log`. Relatório: `runs/knowledge-pilot/report.json`. O pipeline rodou em CPU. O corpus alimenta os experimentos de treinamento da Fase 4.3 (branch `claude/phase43-knowledge`).
+
 ## Limitações
 
 - **OCR só em inglês**, a 200 dpi. Páginas com fórmulas complexas e tabelas escaneadas saem com confiança baixa.
