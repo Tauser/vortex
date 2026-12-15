@@ -55,4 +55,4 @@
 - `electronics_ai.phase43`: pré-treino continuado com LoRA BF16 em trechos do corpus do Knowledge Pipeline, com replay do Forge. Reutiliza o treinador da Fase 4 e os avaliadores da Fase 4.1.
 - Variantes K1–K4: só o corpus, mais replay, instrução de formato (780 exemplos reescritos) e recusas procedurais (400).
 - K3: texto público 47/77 contra 44/77 do E0, erros de unidade de 19 para 5 e ferramentas de desenvolvimento 10/10, mas 3 falhas de permissão no público. K4: zero falhas de permissão, texto público 44/77. O E0 continua como referência. Relatório em `docs/FASE43_CONHECIMENTO.md`.
-
+- K5: exemplos de fronteira com a mesma regra de permissão das recusas e 395 questões procedurais com e sem dado faltando. Texto público 47/77, informação insuficiente 10/10, zero falhas de permissão e estrutural 3/25. As ferramentas públicas continuam em 16/20.

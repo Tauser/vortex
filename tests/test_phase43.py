@@ -66,5 +66,20 @@ class RefusalTest(unittest.TestCase):
             return phase43.refusal_rows("unused", 40, 3407)
 
 
+class ChoiceTest(unittest.TestCase):
+    def test_choice_items_balance_insufficient_and_complete(self):
+        rows = phase43.choice_rows(60, 3407)
+        self.assertEqual(rows, phase43.choice_rows(60, 3407))
+        insufficient = [r for r in rows if r["insufficient"]]
+        complete = [r for r in rows if not r["insufficient"]]
+        self.assertTrue(insufficient and complete)
+        for row in rows:
+            prompt, answer = row["messages"][0]["content"], row["messages"][1]["content"]
+            chosen = next(line for line in prompt.splitlines() if line.startswith(answer + ") "))
+            marker = phase43.INSUFFICIENT[row["language"] == "pt"]
+            self.assertEqual(marker in chosen, row["insufficient"])
+            self.assertIn(marker, prompt)  # the decoy is always offered
+
+
 if __name__ == "__main__":
     unittest.main()

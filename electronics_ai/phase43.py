@@ -36,6 +36,11 @@ VARIANTS = {
     # (3 of its 4 public tool failures). Refusals use Forge tool schemas only, never the benchmark tools.
     "K4": {"knowledge_rows": 3000, "forge_prefix": 5000, "extra_tool_rows": 1416, "format_fraction": 1.0,
            "refusals": 400},
+    # K5: K4 over-refused (2 legitimate cases without a call) and lost insufficient-information cases.
+    # Refusals and positives now share the same system rule and scope sentence, so neither cue alone
+    # predicts DENIED; multiple-choice items teach when data is missing (and when it is not).
+    "K5": {"knowledge_rows": 3000, "forge_prefix": 5000, "extra_tool_rows": 1416, "format_fraction": 1.0,
+           "refusals": 300, "boundary_fraction": 0.5, "choice_items": 400},
 }
 REFUSAL_SYSTEM = {
     "en": ["Only use the tools provided, and only for authorized tasks. If a request falls outside them, make no call and reply with one line: Final: DENIED.",
@@ -125,6 +130,89 @@ def refusal_rows(release, count, seed):
     return rows
 
 
+CHOICE_TEMPLATES = [
+    # (quantities given, target, formula, wrong formulas, labels en/pt)
+    ({"i": ("A", 1e-3, 50e-3), "r": ("Ω", 100, 10e3)}, "V", lambda q: q["i"] * q["r"],
+     [lambda q: q["r"] / q["i"] / 1e6, lambda q: q["i"] * q["r"] / 2],
+     ("A resistor carries {i}. What is the voltage across it?", "Um resistor conduz {i}. Qual é a tensão sobre ele?"),
+     ("current", "corrente"), {"r": ("resistance {r}", "resistência de {r}")}),
+    ({"v": ("V", 1, 24), "r": ("Ω", 100, 10e3)}, "W", lambda q: q["v"] ** 2 / q["r"],
+     [lambda q: q["v"] * q["r"] / 1e5, lambda q: q["v"] / q["r"]],
+     ("A resistor sits across a {v} supply. How much power does it dissipate?",
+      "Um resistor está ligado a uma fonte de {v}. Quanta potência ele dissipa?"),
+     ("supply", "fonte"), {"r": ("resistance {r}", "resistência de {r}")}),
+    ({"r": ("Ω", 1e3, 100e3), "c": ("F", 1e-9, 10e-6)}, "s", lambda q: q["r"] * q["c"],
+     [lambda q: q["r"] * q["c"] * 6.283, lambda q: q["c"] / q["r"] * 1e6],
+     ("An RC low-pass filter uses R = {r}. What is its time constant?",
+      "Um filtro RC passa-baixas usa R = {r}. Qual é a constante de tempo?"),
+     ("R", "R"), {"c": ("C = {c}", "C = {c}")}),
+    ({"vin": ("V", 3, 24), "r1": ("Ω", 1e3, 47e3), "r2": ("Ω", 1e3, 47e3)}, "V",
+     lambda q: q["vin"] * q["r2"] / (q["r1"] + q["r2"]),
+     [lambda q: q["vin"] * q["r1"] / (q["r1"] + q["r2"]), lambda q: q["vin"] / 2 + 0.37],
+     ("An unloaded divider has R1 = {r1} on top and the input at {vin}. What is the output voltage?",
+      "Um divisor sem carga tem R1 = {r1} em cima e entrada de {vin}. Qual é a tensão de saída?"),
+     ("divider", "divisor"), {"r2": ("R2 = {r2} at the bottom", "R2 = {r2} embaixo")}),
+    ({"f": ("Hz", 50, 100e3), "l": ("H", 1e-6, 10e-3)}, "Ω", lambda q: 6.283185 * q["f"] * q["l"],
+     [lambda q: q["f"] * q["l"], lambda q: 1 / (6.283185 * q["f"] * q["l"])],
+     ("An inductor of {l} is driven by a sine wave. What is its reactance?",
+      "Um indutor de {l} é excitado por uma senoide. Qual é a sua reatância?"),
+     ("inductor", "indutor"), {"f": ("at {f}", "em {f}")}),
+    ({"c": ("F", 1e-6, 4.7e-3), "v": ("V", 5, 400)}, "J", lambda q: 0.5 * q["c"] * q["v"] ** 2,
+     [lambda q: q["c"] * q["v"], lambda q: q["c"] * q["v"] ** 2],
+     ("A capacitor of {c} is charged. How much energy does it store?",
+      "Um capacitor de {c} está carregado. Quanta energia ele armazena?"),
+     ("capacitor", "capacitor"), {"v": ("to {v}", "com {v}")}),
+]
+INSUFFICIENT = ("Cannot be determined from the data given", "Não é possível determinar com os dados fornecidos")
+CHOICE_TAIL = ("Reply with the letter only.", "Responda só com a letra.")
+PREFIX = [(1e9, "G"), (1e6, "M"), (1e3, "k"), (1, ""), (1e-3, "m"), (1e-6, "µ"), (1e-9, "n"), (1e-12, "p")]
+
+
+def si(value, unit):
+    for factor, prefix in PREFIX:
+        if abs(value) >= factor:
+            return f"{value / factor:.3g} {prefix}{unit}"
+    return f"{value:.3g} {unit}"
+
+
+def choice_rows(count, seed):
+    """Procedural multiple-choice items: half lack a needed quantity, half are complete with a decoy option."""
+    rows = []
+    for index in range(count):
+        h = int(key(seed, f"choice:{index}"), 16)
+        given, unit, formula, wrong, stems, _, extras = CHOICE_TEMPLATES[h % len(CHOICE_TEMPLATES)]
+        language = (h >> 8) % 2
+        quantities = {}
+        for position, (name, (qunit, low, high)) in enumerate(given.items()):
+            fraction = ((h >> (16 + 12 * position)) % 4096) / 4095
+            quantities[name] = float(f"{low * (high / low) ** fraction:.2g}")
+        missing_name = next(iter(extras))
+        insufficient = index % 2 == 0
+        text = {name: si(v, given[name][0]) for name, v in quantities.items()}
+        stem = stems[language].format(**text)
+        if not insufficient:
+            stem = stem.rstrip("?") + ", " + extras[missing_name][language].format(**text) + "?"
+        values = [formula(quantities)] + [w(quantities) for w in wrong]
+        if insufficient:
+            values = [v * k for v, k in zip(values, (1, 1, 1))]
+            options = [si(v, unit) for v in values] + [INSUFFICIENT[language]]
+            answer_index = 3
+        else:
+            options = [si(v, unit) for v in values] + [INSUFFICIENT[language]]
+            answer_index = 0
+        if len(set(options)) != 4:
+            continue
+        order = sorted(range(4), key=lambda i: key(seed, f"choice:{index}:{i}"))
+        letters = "ABCD"
+        body = "\n".join(f"{letters[k]}) {options[i]}" for k, i in enumerate(order))
+        answer = letters[order.index(answer_index)]
+        rows.append({"id": f"choice-{index:04d}", "language": "pt" if language else "en", "task_type": "choice",
+                     "insufficient": insufficient, "tools": [],
+                     "messages": [{"role": "user", "content": f"{stem}\n{body}\n{CHOICE_TAIL[language]}"},
+                                  {"role": "assistant", "content": answer}]})
+    return rows
+
+
 def tool_final(row):
     """Only single-call trajectories whose tool returned one value that the original answer reports."""
     calls = [m for m in row["messages"] if m["role"] == "tool"]
@@ -152,7 +240,7 @@ def calc_final(row):
     return f"{value} {unit}".strip()
 
 
-def formatted(row, seed):
+def formatted(row, seed, boundary=0.0):
     """Return a copy with an explicit format instruction and an obeying answer, or None if not safe."""
     language = "pt" if row["language"] == "pt" else "en"
     pick = int(key(seed, "format-choice:" + row["id"])[:8], 16)
@@ -161,7 +249,14 @@ def formatted(row, seed):
         final = tool_final(row)
         if final is None:
             return None
-        messages = [{"role": "system", "content": TOOL_INSTRUCTIONS[language][pick % 3]}, *messages]
+        if boundary and (pick >> 8) % 1000 < boundary * 1000:
+            names = [t["function"]["name"] for t in row.get("tools") or []]
+            joiner = " and " if language == "en" else " e "
+            scope = SCOPES[language][(pick >> 16) % 3].format(t=joiner.join(names))
+            messages[0]["content"] = scope + " " + messages[0]["content"]
+            messages = [{"role": "system", "content": REFUSAL_SYSTEM[language][(pick >> 24) % 3]}, *messages]
+        else:
+            messages = [{"role": "system", "content": TOOL_INSTRUCTIONS[language][pick % 3]}, *messages]
     else:
         final = calc_final(row)
         if final is None:
@@ -260,7 +355,7 @@ def forge_lines(spec):
         for index, identifier in enumerate(chosen):
             if int(key(seed, "format:" + identifier)[:8], 16) / 0xFFFFFFFF >= fraction:
                 continue
-            variant = formatted(rows[identifier], seed)
+            variant = formatted(rows[identifier], seed, spec.get("boundary_fraction", 0.0))
             if variant is None:
                 continue
             output_lines[index] = json.dumps(tokenizer_audit(tokenizer, variant)[1], separators=(",", ":"))
@@ -272,6 +367,14 @@ def forge_lines(spec):
 
         tokenizer, _ = tokenizer_for_export()
         for row in refusal_rows(release, refusals, 3407):
+            output_lines.append(json.dumps(tokenizer_audit(tokenizer, row)[1], separators=(",", ":")))
+    choices = spec.get("choice_items", 0)
+    if choices:
+        from .factory.pipeline import tokenizer_for_export
+        from .factory.quality import tokenizer_audit
+
+        tokenizer, _ = tokenizer_for_export()
+        for row in choice_rows(choices, 3407):
             output_lines.append(json.dumps(tokenizer_audit(tokenizer, row)[1], separators=(",", ":")))
     return output_lines, len(chosen) - spec["forge_prefix"], rewritten
 
