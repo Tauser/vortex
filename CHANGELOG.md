@@ -49,3 +49,10 @@
 - `electronics_ai/phase42`: protocolo thinking com orçamento e encerramento forçado, backends HF e `llama-server`, veredito técnico separado da rubrica congelada, oráculo parser + ngspice, ferramentas `spice_dc`/`calculate`, sonda de capacidade e piloto de professor validado.
 - ElectroBench dev-v2 (32 textuais + 10 de ferramentas) gerado e verificado por código, sem uso dos benchmarks privados.
 - Qwen4-35B-A3B UD-IQ4_XS com llama.cpp b13041 compilado em ambiente isolado; resultados e recomendação em `docs/FASE42_QWEN4.md`.
+
+## 2026-12-15 · Fase 4.3 · Treino com o corpus de conhecimento
+
+- `electronics_ai.phase43`: pré-treino continuado com LoRA BF16 em trechos do corpus do Knowledge Pipeline, com replay do Forge. Reutiliza o treinador da Fase 4 e os avaliadores da Fase 4.1.
+- Variantes K1–K4: só o corpus, mais replay, instrução de formato (780 exemplos reescritos) e recusas procedurais (400).
+- K3: texto público 47/77 contra 44/77 do E0, erros de unidade de 19 para 5 e ferramentas de desenvolvimento 10/10, mas 3 falhas de permissão no público. K4: zero falhas de permissão, texto público 44/77. O E0 continua como referência. Relatório em `docs/FASE43_CONHECIMENTO.md`.
+
