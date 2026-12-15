@@ -20,4 +20,4 @@ Resultados da preparação de dados, checagens de circuitos e linha de base de f
 
 As validações e os checkpoints industriais constam em [FASE31_RESULTADOS.md](FASE31_RESULTADOS.md).
 
-A produção autônoma do VORTEX Forge está descrita em [docs/FORGE.md](docs/FORGE.md). Os resultados estão em [docs/FORGE_RESULTADOS.md](docs/FORGE_RESULTADOS.md), [docs/FORGE_V2_RESULTADOS.md](docs/FORGE_V2_RESULTADOS.md) e, para a consolidação com splits por topologia, [docs/FORGE_V21_CONSOLIDACAO.md](docs/FORGE_V21_CONSOLIDACAO.md). O mapa do ecossistema está em [VORTEX.md](VORTEX.md).
+A produção autônoma do VORTEX Forge está descrita em [docs/FORGE.md](docs/FORGE.md). Os resultados estão em [docs/FORGE_RESULTADOS.md](docs/FORGE_RESULTADOS.md), [docs/FORGE_V2_RESULTADOS.md](docs/FORGE_V2_RESULTADOS.md) e, para a consolidação com splits por topologia, [docs/FORGE_V21_CONSOLIDACAO.md](docs/FORGE_V21_CONSOLIDACAO.md). A aquisição de documentação técnica real está em [docs/KNOWLEDGE_PIPELINE.md](docs/KNOWLEDGE_PIPELINE.md) e o piloto em [docs/KNOWLEDGE_PILOT.md](docs/KNOWLEDGE_PILOT.md). O mapa do ecossistema está em [VORTEX.md](VORTEX.md).
