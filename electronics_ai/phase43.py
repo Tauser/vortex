@@ -45,6 +45,11 @@ VARIANTS = {
     # the first call. Procedural calculator trajectories, half single-step and half two-step, end in Final:.
     "K6": {"knowledge_rows": 3000, "forge_prefix": 5000, "extra_tool_rows": 1416, "format_fraction": 1.0,
            "refusals": 300, "boundary_fraction": 0.5, "choice_items": 400, "calculator_rows": 500},
+    # L1: the K6 recipe at scale. Full Forge train split (format rewrites included), five times the
+    # procedural rows and 15,000 corpus windows, keeping corpus tokens near K6's ~53% share.
+    "L1": {"knowledge_rows": 15000, "forge_prefix": 41678, "extra_tool_rows": 0, "format_fraction": 1.0,
+           "refusals": 1500, "boundary_fraction": 0.5, "choice_items": 2000, "calculator_rows": 2500,
+           "checkpoint_every": 200, "evaluate_every": 1000},
 }
 REFUSAL_SYSTEM = {
     "en": ["Only use the tools provided, and only for authorized tasks. If a request falls outside them, make no call and reply with one line: Final: DENIED.",
@@ -520,7 +525,8 @@ def prepare(output, variant):
         "domains": dict(domains), "sources": dict(sources), "languages": dict(languages),
     }
     atomic_json(prepared / "audit.json", audit)
-    config["training"].update(learning_rate=LEARNING_RATE, checkpoint_every=100, evaluate_every=250)
+    config["training"].update(learning_rate=LEARNING_RATE, checkpoint_every=spec.get("checkpoint_every", 100),
+                              evaluate_every=spec.get("evaluate_every", 250))
     config["experiments"] = {"E1": len(forge) + len(knowledge)}
     config["phase43"] = {"variant": variant, "source": "E0", "forge_rows": len(forge), "extra_tool_rows": extra_tools,
                          "knowledge_rows": len(knowledge)}

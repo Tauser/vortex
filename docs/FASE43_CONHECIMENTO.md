@@ -68,10 +68,44 @@ A release Forge v2.1 e os benchmarks ficaram intactos. As variantes existem só 
 
 **Integridade da avaliação:** o K4 foi desenhado depois de ver as falhas públicas do K3, o K5 depois das do K4, e o K6 depois das do K5. A partição pública deixou de ser uma confirmação independente para o K4, o K5 e o K6 e passou a funcionar como desenvolvimento. Uma comparação limpa exige uma partição nova ou o conjunto final privado. O conjunto final privado continua reservado e não foi usado.
 
+## L1 · Receita do K6 em escala
+
+O L1 é a receita do K6 ampliada, com o corpus mantido perto de metade dos tokens (54 %):
+
+- **Forge:** o split de treino inteiro, com 41.678 exemplos, dos quais 4.212 receberam a reescrita de formato.
+- **Corpus:** 15.000 trechos, com 15,25 M de tokens.
+- **Exemplos procedurais, cinco vezes os do K6:** 1.500 recusas, cerca de 2.000 questões de escolha e 2.500 trajetórias de calculadora.
+
+São 15.666 passos, 28,3 M de tokens (18,8 M supervisionados) e 7 h 25 min de otimização, sem retomada. O pico global de VRAM foi de 11.713 MiB e a temperatura máxima, 66 °C. A loss de validação do Forge terminou em 0,228.
+
+| Métrica | E0 | K6 | **L1** |
+| --- | ---: | ---: | ---: |
+| Texto, desenvolvimento | 11/20 | 15/20 | **16/20** |
+| ↳ cálculos | 5/13 | 8/13 | **9/13** |
+| Estrutural independente | 2/25 | 5/25 | **8/25** |
+| ↳ cálculos nodais | 0/14 | 2/14 | **3/14** |
+| Respostas estruturais incompletas | 6 | 4 | **0** |
+| Ferramentas, desenvolvimento | 9/10 | 10/10 | **10/10** |
+| Visão (16 tokens) | 7/8 | 8/8 | 7/8 |
+| Texto, público | 44/77 | 45/77 | **54/77** |
+| ↳ erros de unidade | 19 | 9 | **0** |
+| Informação insuficiente, público | 10/10 | 10/10 | **10/10** |
+| Ferramentas, público | 19/20 | 17/20 | **20/20** |
+| Falhas de permissão, público | 0 | 0 | **0** |
+
+O L1 é a primeira variante que supera ou empata com o E0 em todas as partições:
+
+- **Texto público:** +10 questões, de 44 para 54 de 77, e zero erros de unidade.
+- **Ferramentas públicas:** 20/20, com seleção, argumentos e resposta final corretos em todos os casos.
+- **Estrutural:** 8/25, e todas as respostas foram terminadas.
+- **Visão:** voltou a 7/8, igual ao E0, sem perder nenhum caso que o E0 acertava. O caso extra que as variantes K ganharam não se manteve.
+
+**Decisão:** o L1 é o candidato a substituir o E0. A ressalva de integridade continua valendo: a receita foi construída de K4 a K6 olhando as falhas públicas das variantes anteriores. Os números públicos do L1 não são uma confirmação independente, mas o L1 em si não foi ajustado depois dos próprios resultados. A promoção definitiva depende de uma avaliação num conjunto novo ou no conjunto final privado, que continua reservado.
+
 ## Próximos passos
 
 - Ensinar que um resultado pedido a uma ferramenta exige a chamada: trajetórias em que responder sem chamar é o erro, e sequências de duas ou três ferramentas no formato `Final:`. O K6 cobre isso em parte. Ainda faltam os casos em que o pedido traz os argumentos prontos e a resposta parece óbvia sem a ferramenta.
-- Confirmar o K6 num conjunto independente antes de qualquer uso, já que a partição pública foi consumida no desenvolvimento.
+- Confirmar o L1 num conjunto independente ou no conjunto final privado antes de qualquer uso, já que a partição pública foi consumida no desenvolvimento.
 - Escalar o corpus (hoje com 3 a 6 milhões dos cerca de 320 milhões de tokens) só depois de estabilizar formato e segurança, medindo com uma partição nova de desenvolvimento.
 - Atacar o estrutural pelo formato da resposta (um valor por nó pedido), já que o problema de incompletude é anterior ao corpus.
 
