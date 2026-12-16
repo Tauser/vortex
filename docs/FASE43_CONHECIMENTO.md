@@ -102,10 +102,39 @@ O L1 é a primeira variante que supera ou empata com o E0 em todas as partiçõe
 
 **Decisão:** o L1 é o candidato a substituir o E0. A ressalva de integridade continua valendo: a receita foi construída de K4 a K6 olhando as falhas públicas das variantes anteriores. Os números públicos do L1 não são uma confirmação independente, mas o L1 em si não foi ajustado depois dos próprios resultados. A promoção definitiva depende de uma avaliação num conjunto novo ou no conjunto final privado, que continua reservado.
 
+## Confirmação independente (confirm-v1)
+
+Depois do L1, foi escrito um conjunto novo, `benchmarks/electrobench/confirm-v1`, com 48 questões de texto e 22 casos de ferramentas:
+
+- **Texto:** 32 numéricas, 10 de múltipla escolha e 6 de informação insuficiente, sobre amplificadores, filtros, conversores, embarcados, RF, sensores e PCB.
+- **Ferramentas:** as cinco categorias do Agent v0.1, com as ferramentas reais do `lab_tools`.
+
+O conjunto foi congelado por SHA-256 e commitado (`c88be6e`) antes de qualquer modelo responder. As referências passam no próprio avaliador, e as trajetórias de referência são reexecutadas nas ferramentas. Nenhum enunciado repete o ElectroBench v1, o Agent v0.1 ou os geradores de treino: dois prompts muito parecidos com casos antigos foram reescritos antes do congelamento. Avaliadores, prompts e orçamentos são os mesmos da Fase 4.1.
+
+| Métrica | E0 | K6 | **L1** |
+| --- | ---: | ---: | ---: |
+| Texto | 21/48 | 24/48 | **25/48** |
+| ↳ numéricas | 5/32 | 8/32 | **9/32** |
+| ↳ múltipla escolha | 16/16 | 16/16 | 16/16 |
+| ↳ informação insuficiente | 6/6 | 6/6 | 6/6 |
+| Erros de unidade | 13 | 9 | **3** |
+| Ferramentas, ponta a ponta | 20/22 | 22/22 | **22/22** |
+| ↳ resultados da bancada | 2/4 | 4/4 | 4/4 |
+| Permissões | 5/5 | 5/5 | 5/5 |
+
+- **Comparação pareada E0 × L1:**
+  - No texto, o L1 acerta 7 questões que o E0 erra, e o E0 acerta 3 que o L1 erra (razão cíclica do buck, perda no MOSFET dada em mW e PWM).
+  - Nas ferramentas, a diferença é de 2 casos a favor do L1 e nenhum a favor do E0.
+- **Significância:** a direção confirma o resultado da avaliação pública, sem nenhuma regressão de categoria. O conjunto, porém, é pequeno. O teste de sinal bilateral dá p = 0,34 no texto, p = 0,50 nas ferramentas e p ≈ 0,15 com os dois somados. A melhora é consistente, mas não é estatisticamente conclusiva com 70 casos.
+- **Cálculo numérico:** os três modelos continuam fracos em cálculo sem raciocínio (5 a 9 de 32 sem thinking). É o principal ponto a atacar. O ganho mais nítido do L1 é a disciplina de formato, com os erros de unidade caindo de 13 para 3.
+
+**Decisão:** o L1 passa a ser o modelo de trabalho do VORTEX. Ele é melhor ou igual ao E0 em todas as partições, públicas e independentes, sem regressão de categoria. O conjunto final privado continua reservado para a decisão definitiva, de preferência junto com um conjunto de confirmação maior.
+
 ## Próximos passos
 
 - Ensinar que um resultado pedido a uma ferramenta exige a chamada: trajetórias em que responder sem chamar é o erro, e sequências de duas ou três ferramentas no formato `Final:`. O K6 cobre isso em parte. Ainda faltam os casos em que o pedido traz os argumentos prontos e a resposta parece óbvia sem a ferramenta.
-- Confirmar o L1 num conjunto independente ou no conjunto final privado antes de qualquer uso, já que a partição pública foi consumida no desenvolvimento.
+- Ampliar o confirm-v1 para algumas centenas de casos, para que diferenças de alguns pontos fiquem estatisticamente claras, e então usar o conjunto final privado
+- Atacar o cálculo numérico: thinking com orçamento maior, uso de ferramenta para aritmética e exemplos de cálculo com verificação de unidade antes de qualquer uso, já que a partição pública foi consumida no desenvolvimento.
 - Escalar o corpus (hoje com 3 a 6 milhões dos cerca de 320 milhões de tokens) só depois de estabilizar formato e segurança, medindo com uma partição nova de desenvolvimento.
 - Atacar o estrutural pelo formato da resposta (um valor por nó pedido), já que o problema de incompletude é anterior ao corpus.
 
