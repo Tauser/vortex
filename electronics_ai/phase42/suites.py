@@ -18,7 +18,8 @@ from .protocol import case_seed, think_then_answer
 from .technical import agent_final_ok, technical
 
 SEED = 3407
-SUITES = ("text-development", "structural-independent", "agent-development", "dev-v2-text", "dev-v2-agent")
+SUITES = ("text-development", "structural-independent", "agent-development", "dev-v2-text", "dev-v2-agent",
+          "confirm-text", "confirm-agent")
 
 
 def text_questions(suite):
@@ -35,6 +36,15 @@ def text_questions(suite):
         questions, digest = phase4_structural.verified_questions(ROOT / "prepared/audit.json")
         questions = independent_structural(questions)
         return questions, canonical_hash({"full_suite": digest, "independent_ids": [q["id"] for q in questions]})
+    if suite == "confirm-text":
+        import json
+
+        from ..benchmark_data import file_sha
+        from ..confirm43 import ROOT, freeze
+
+        freeze()
+        rows = [json.loads(line) for line in (ROOT / "text.jsonl").read_text(encoding="utf-8").splitlines()]
+        return rows, file_sha(ROOT / "manifest.json")
     if suite == "dev-v2-text":
         from .devcases import verified_text
 
@@ -48,6 +58,14 @@ def agent_cases(suite):
     if suite == "agent-development":
         cases, digest = agent_benchmark.dataset(agent_benchmark.ROOT)
         return [case for case in cases if case.split == "development"], digest
+    if suite == "confirm-agent":
+        from ..benchmark_data import file_sha
+        from ..confirm43 import ROOT, freeze
+
+        freeze()
+        rows = [agent_benchmark.Case.model_validate_json(line)
+                for line in (ROOT / "agent.jsonl").read_text(encoding="utf-8").splitlines()]
+        return rows, file_sha(ROOT / "manifest.json")
     if suite == "dev-v2-agent":
         from .devcases import verified_agent
 
@@ -139,7 +157,7 @@ def summary(rows, agent=False):
 
 def evaluate(backend, suite, settings, output, identity, log=print):
     output.mkdir(parents=True, exist_ok=True)
-    agent = suite in ("agent-development", "dev-v2-agent")
+    agent = suite in ("agent-development", "dev-v2-agent", "confirm-agent")
     digest = (agent_cases if agent else text_questions)(suite)[1]
     meta = {"suite": suite, "suite_sha256": digest, "settings": settings, "seed": SEED, **identity,
             "code_sha256": {p.name: file_sha(p) for p in sorted(Path(__file__).parent.glob("*.py"))}}

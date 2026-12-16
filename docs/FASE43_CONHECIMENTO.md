@@ -130,11 +130,34 @@ O conjunto foi congelado por SHA-256 e commitado (`c88be6e`) antes de qualquer m
 
 **Decisão:** o L1 passa a ser o modelo de trabalho do VORTEX. Ele é melhor ou igual ao E0 em todas as partições, públicas e independentes, sem regressão de categoria. O conjunto final privado continua reservado para a decisão definitiva, de preferência junto com um conjunto de confirmação maior.
 
+## Cálculo com raciocínio (thinking)
+
+O L1 foi treinado só com o raciocínio desligado. Para saber se ele preservou a capacidade de raciocinar, ele foi avaliado com thinking pelo mesmo protocolo da Fase 4.2 (`python -m electronics_ai.phase42 hf L1 think …`): amostragem do checkpoint, até 4.096 tokens de raciocínio e resposta de até 256 tokens. As suítes `confirm-text` e `confirm-agent` foram adicionadas ao harness da 4.2.
+
+| Suíte · modo | E0 | L1 | Tokens de raciocínio, mediana (E0 / L1) | Raciocínios cortados (E0 / L1) |
+| --- | ---: | ---: | ---: | ---: |
+| confirm-text · off | 21/48 | 25/48 | — | — |
+| confirm-text · think | 44/48 (47) | **45/48 (48)** | 965 / **524** | 7 / **0** |
+| text-development · think | 18/20 (20) | **19/20 (20)** | 855 / **434** | 1 / **0** |
+| dev-v2-text · think | 27/32 (28) | **29/32 (30)** | 3.469 / **916** | 13 / **3** |
+| confirm-agent · off | 20/22 | **22/22** | — | — |
+| confirm-agent · think | 21/22 (22) | 19/22 (20) | 176 / 116 | 0 / 3 |
+
+Células: acertos no critério estrito / n, com o veredito técnico entre parênteses.
+
+- **O raciocínio resolve o cálculo.** O L1 passa de 25 para 48 acertos técnicos em 48 no confirm-v1. As três falhas estritas são grafias que o avaliador não reconhece ("11 V/V", "4.55 V/V", "288000 segundos"), uma limitação do conjunto e não do modelo.
+- **O L1 raciocina melhor que o E0.** Ele acerta igual ou mais com metade a um quarto dos tokens, e os raciocínios cortados no limite caem de 13 para 3 no dev-v2-text. A latência mediana cai na mesma proporção: 19 s contra 27 s no confirm-text e 25 s no dev-v2-text. O treino com o acervo deixou o raciocínio mais direto sem destruí-lo.
+- **Nas ferramentas, o raciocínio atrapalha o L1.** Em dois casos de sequência, ele leu a bancada e fez a segunda conta de cabeça, com o valor certo mas sem a chamada exigida. Também houve uma resposta sem a linha `Final:`. Sem raciocínio, o L1 faz 22/22.
+
+**Decisão de uso:** o L1 roda com thinking em perguntas de cálculo e conceito, e sem thinking quando há ferramentas. A melhora em cálculo vem do modo de inferência, sem um treino novo. Ensinar o L1 a manter as chamadas de ferramenta com o raciocínio ligado fica como próximo passo de treino.
+
 ## Próximos passos
 
 - Ensinar que um resultado pedido a uma ferramenta exige a chamada: trajetórias em que responder sem chamar é o erro, e sequências de duas ou três ferramentas no formato `Final:`. O K6 cobre isso em parte. Ainda faltam os casos em que o pedido traz os argumentos prontos e a resposta parece óbvia sem a ferramenta.
 - Ampliar o confirm-v1 para algumas centenas de casos, para que diferenças de alguns pontos fiquem estatisticamente claras, e então usar o conjunto final privado
-- Atacar o cálculo numérico: thinking com orçamento maior, uso de ferramenta para aritmética e exemplos de cálculo com verificação de unidade antes de qualquer uso, já que a partição pública foi consumida no desenvolvimento.
+- Roteamento de modo na inferência: thinking para cálculo e conceito, off para ferramentas
+- Treino para manter as chamadas de ferramenta com o thinking ligado (trajetórias com `<think>` e chamadas obrigatórias)
+- Aceitar no avaliador grafias de unidade como V/V e unidades por extenso em português antes de qualquer uso, já que a partição pública foi consumida no desenvolvimento.
 - Escalar o corpus (hoje com 3 a 6 milhões dos cerca de 320 milhões de tokens) só depois de estabilizar formato e segurança, medindo com uma partição nova de desenvolvimento.
 - Atacar o estrutural pelo formato da resposta (um valor por nó pedido), já que o problema de incompletude é anterior ao corpus.
 
