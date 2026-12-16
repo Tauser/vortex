@@ -56,3 +56,4 @@
 - Variantes K1–K4: só o corpus, mais replay, instrução de formato (780 exemplos reescritos) e recusas procedurais (400).
 - K3: texto público 47/77 contra 44/77 do E0, erros de unidade de 19 para 5 e ferramentas de desenvolvimento 10/10, mas 3 falhas de permissão no público. K4: zero falhas de permissão, texto público 44/77. O E0 continua como referência. Relatório em `docs/FASE43_CONHECIMENTO.md`.
 - K5: exemplos de fronteira com a mesma regra de permissão das recusas e 395 questões procedurais com e sem dado faltando. Texto público 47/77, informação insuficiente 10/10, zero falhas de permissão e estrutural 3/25. As ferramentas públicas continuam em 16/20.
+- K6: 500 trajetórias procedurais de calculadora (uma e duas chamadas). Ferramentas de desenvolvimento 10/10, estrutural 5/25 com 4 respostas incompletas, texto público 45/77, informação insuficiente 10/10 e ferramentas públicas 17/20.

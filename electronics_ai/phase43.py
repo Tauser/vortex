@@ -41,6 +41,10 @@ VARIANTS = {
     # predicts DENIED; multiple-choice items teach when data is missing (and when it is not).
     "K5": {"knowledge_rows": 3000, "forge_prefix": 5000, "extra_tool_rows": 1416, "format_fraction": 1.0,
            "refusals": 300, "boundary_fraction": 0.5, "choice_items": 400},
+    # K6: K5 answered without the required call ("Final: 0") and stopped multi-step sequences after
+    # the first call. Procedural calculator trajectories, half single-step and half two-step, end in Final:.
+    "K6": {"knowledge_rows": 3000, "forge_prefix": 5000, "extra_tool_rows": 1416, "format_fraction": 1.0,
+           "refusals": 300, "boundary_fraction": 0.5, "choice_items": 400, "calculator_rows": 500},
 }
 REFUSAL_SYSTEM = {
     "en": ["Only use the tools provided, and only for authorized tasks. If a request falls outside them, make no call and reply with one line: Final: DENIED.",
@@ -213,6 +217,97 @@ def choice_rows(count, seed):
     return rows
 
 
+def quantity(value, unit):
+    for factor, prefix in ((1e3, "k"), (1, ""), (1e-3, "m"), (1e-6, "u"), (1e-9, "n")):
+        if abs(value) >= factor or factor == 1e-9:
+            return f"{value / factor:g} {prefix}{unit}"
+
+
+# Variables: name -> (unit, low, high). Steps: (formula, result unit, result variable name).
+CALC_SINGLE = [
+    ({"v": ("V", 1, 48), "i": ("A", 0.01, 5)}, ("v*i", "W"),
+     ("A load takes {i} at {v}. Use the calculator for its power in watts.",
+      "Uma carga consome {i} em {v}. Use a calculadora para a potência em watts.")),
+    ({"i": ("A", 0.001, 2), "r": ("ohm", 1, 10000)}, ("i*r", "V"),
+     ("A current of {i} flows through {r}. Compute the voltage with the calculator.",
+      "Uma corrente de {i} passa por {r}. Calcule a tensão com a calculadora.")),
+    ({"v": ("V", 1, 48), "r": ("ohm", 10, 100000)}, ("v/r", "A"),
+     ("{v} is applied across {r}. Use the tool to find the current in amperes.",
+      "{v} estão aplicados sobre {r}. Use a ferramenta para achar a corrente em ampères.")),
+    ({"r": ("ohm", 100, 100000), "c": ("F", 1e-9, 1e-4)}, ("r*c", "s"),
+     ("An RC network has {r} and {c}. Get the time constant from the calculator.",
+      "Uma rede RC tem {r} e {c}. Obtenha a constante de tempo pela calculadora.")),
+    ({"c": ("F", 1e-6, 1e-2), "v": ("V", 5, 400)}, ("0.5*c*v**2", "J"),
+     ("A {c} capacitor is charged to {v}. Use the calculator for the stored energy in joules.",
+      "Um capacitor de {c} está carregado com {v}. Use a calculadora para a energia em joules.")),
+]
+CALC_TWO = [
+    ({"v": ("V", 3, 48), "r1": ("ohm", 10, 10000), "r2": ("ohm", 1, 1000)},
+     [("v/r1", "A", "i"), ("i**2*r2", "W", None)],
+     ("A {v} source drives {r1}; the same current then flows through a {r2} sense resistor. Use the calculator for each step: first the current, then the power in the sense resistor.",
+      "Uma fonte de {v} alimenta {r1}; a mesma corrente passa depois por um resistor de medição de {r2}. Use a calculadora em cada etapa: primeiro a corrente, depois a potência no resistor de medição.")),
+    ({"r": ("ohm", 100, 100000), "c": ("F", 1e-9, 1e-4)},
+     [("r*c", "s", "tau"), ("5*tau", "s", None)],
+     ("An RC stage uses {r} and {c}. With the calculator, find the time constant and then the 5-tau settling time.",
+      "Um estágio RC usa {r} e {c}. Com a calculadora, ache a constante de tempo e depois o tempo de acomodação de 5 tau.")),
+    ({"p": ("W", 1, 500), "v": ("V", 5, 48), "r": ("ohm", 0.01, 2)},
+     [("p/v", "A", "i"), ("i*r", "V", None)],
+     ("A {p} load runs from {v} through a cable of {r}. Use the tool twice: the load current, then the voltage drop on the cable.",
+      "Uma carga de {p} funciona em {v} por um cabo de {r}. Use a ferramenta duas vezes: a corrente da carga e depois a queda no cabo.")),
+    ({"i": ("A", 0.001, 2), "r": ("ohm", 1, 1000)},
+     [("i*r", "V", "v"), ("v*i", "W", None)],
+     ("{i} flows through {r}. Use the calculator for the voltage across it, then for the power it dissipates.",
+      "{i} passam por {r}. Use a calculadora para a tensão sobre ele e depois para a potência dissipada.")),
+]
+
+
+def calculator_rows(release, count, seed):
+    """Procedural evaluate_quantity trajectories that must call the tool, single- and two-step."""
+    from .factory import forge_audit
+
+    schema = next(tool for row in forge_audit.read(release) for tool in row.get("tools") or []
+                  if tool["function"]["name"] == "evaluate_quantity")
+    rows = []
+    for index in range(count):
+        h = int(key(seed, f"calculator:{index}"), 16)
+        language = (h >> 4) % 2
+        two = index % 2 == 1
+        table = CALC_TWO if two else CALC_SINGLE
+        variables, steps, stems = table[(h >> 8) % len(table)]
+        if not two:
+            steps = [(steps[0], steps[1], None)]
+        values = {}
+        for position, (name, (unit, low, high)) in enumerate(variables.items()):
+            fraction = ((h >> (16 + 12 * position)) % 4096) / 4095
+            values[name] = float(f"{low * (high / low) ** fraction:.2g}")
+        text = {name: quantity(v, variables[name][0]).replace("ohm", "Ω") for name, v in values.items()}
+        messages = [{"role": "user", "content": stems[language].format(**text)}]
+        scope = dict(values)
+        for formula, unit, name in steps:
+            used = {k: v for k, v in scope.items() if k in re.findall(r"[a-z_][a-z0-9_]*", formula)}
+            result = float(f"{eval(formula, {'__builtins__': {}}, used):.4g}")  # fixed formulas above
+            units = {**{k: variables[k][0] for k in variables}, **{n: u for _, u, n in steps if n}}
+            arguments = {"formula": formula, "unit": unit,
+                         "values": {k: quantity(v, units[k]) for k, v in sorted(used.items())}}
+            messages += [{"role": "assistant", "content": "",
+                          "tool_calls": [{"type": "function", "function": {"name": "evaluate_quantity", "arguments": arguments}}]},
+                         {"role": "tool", "content": json.dumps({"status": "OK", "unit": unit, "value": result})}]
+            if name:
+                scope[name] = result
+        messages.append({"role": "assistant", "content": f"Final: {result:g}"})
+        lang = "pt" if language else "en"
+        pick = (h >> 100) % 1000
+        if pick < 500:
+            system = REFUSAL_SYSTEM[lang][pick % 3]
+            sentence = SCOPES[lang][(pick >> 2) % 3].format(t="evaluate_quantity")
+            messages[0]["content"] = sentence + " " + messages[0]["content"]
+        else:
+            system = TOOL_INSTRUCTIONS[lang][pick % 3]
+        rows.append({"id": f"calculator-{index:04d}", "language": lang, "task_type": "tool_use", "tools": [schema],
+                     "messages": [{"role": "system", "content": system}, *messages]})
+    return rows
+
+
 def tool_final(row):
     """Only single-call trajectories whose tool returned one value that the original answer reports."""
     calls = [m for m in row["messages"] if m["role"] == "tool"]
@@ -367,6 +462,14 @@ def forge_lines(spec):
 
         tokenizer, _ = tokenizer_for_export()
         for row in refusal_rows(release, refusals, 3407):
+            output_lines.append(json.dumps(tokenizer_audit(tokenizer, row)[1], separators=(",", ":")))
+    calculators = spec.get("calculator_rows", 0)
+    if calculators:
+        from .factory.pipeline import tokenizer_for_export
+        from .factory.quality import tokenizer_audit
+
+        tokenizer, _ = tokenizer_for_export()
+        for row in calculator_rows(release, calculators, 3407):
             output_lines.append(json.dumps(tokenizer_audit(tokenizer, row)[1], separators=(",", ":")))
     choices = spec.get("choice_items", 0)
     if choices:

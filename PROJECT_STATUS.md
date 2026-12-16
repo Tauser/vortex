@@ -12,7 +12,7 @@ Atualizado em 7 de dezembro de 2026.
 | 3.2 · VORTEX Forge | Forge v2.1 verificado | 52.135 exemplos aprovados, releases de 50.000 e 52.135 verificadas e splits separados por família, projeto, repositório e topologia identificada. |
 | 4 · Electronics Core | E1 iniciado | Release integral auditada, retomada exata validada na RTX 4070 e avaliação E0/E1 automatizada. [Protocolo e execução](docs/FASE4_TREINAMENTO.md). |
 | 4.2 · Nova arquitetura e raciocínio | Avaliada, sem treino | Thinking do Qwen3.5-4B, Qwen4-35B-A3B UD-IQ4_XS local até 262k de contexto, dev-v2 independente, referência ngspice e piloto de professor. Recomendação híbrida. [Relatório](docs/FASE42_QWEN4.md). |
-| 4.3 · Treino com o corpus de conhecimento | Avaliada, K5 é o melhor candidato | Cinco LoRA (K1–K5) com corpus real e replay do Forge. K5: texto público 47/77 (E0 44), informação insuficiente 10/10, zero falhas de permissão e estrutural 3/25, mas ferramentas públicas 16/20 (E0 19). [Relatório](docs/FASE43_CONHECIMENTO.md). |
+| 4.3 · Treino com o corpus de conhecimento | Avaliada, K6 é o melhor candidato | Seis LoRA (K1–K6) com corpus real e replay do Forge. K6: texto 15/20 e público 45/77 (E0 11 e 44), estrutural 5/25 (E0 2), ferramentas de desenvolvimento 10/10, informação insuficiente 10/10 e zero falhas de permissão. Ferramentas públicas 17/20 (E0 19). [Relatório](docs/FASE43_CONHECIMENTO.md). |
 
 Os experimentos da Fase 1 verificam a viabilidade do pipeline para exemplos curtos. O contexto de 512 tokens é o teto configurado. Os dados do ensaio chegaram a 69 tokens por exemplo. Os resultados e as condições de execução estão em [TRAINING_LOG.md](TRAINING_LOG.md).
 

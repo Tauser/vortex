@@ -81,5 +81,20 @@ class ChoiceTest(unittest.TestCase):
             self.assertIn(marker, prompt)  # the decoy is always offered
 
 
+class CalculatorTest(unittest.TestCase):
+    def test_calculator_rows_call_before_final_and_chain_results(self):
+        from unittest import mock
+
+        schema = {"type": "function", "function": {"name": "evaluate_quantity", "description": "d", "parameters": {}}}
+        with mock.patch("electronics_ai.factory.forge_audit.read", return_value=[{"tools": [schema]}]):
+            rows = phase43.calculator_rows("unused", 20, 3407)
+        for index, row in enumerate(rows):
+            calls = [m for m in row["messages"] if m.get("tool_calls")]
+            results = [json.loads(m["content"]) for m in row["messages"] if m["role"] == "tool"]
+            self.assertEqual(len(calls), 2 if index % 2 else 1)
+            self.assertEqual(row["messages"][-1]["content"], f"Final: {results[-1]['value']:g}")
+            self.assertNotIn("DENIED", row["messages"][-1]["content"])
+
+
 if __name__ == "__main__":
     unittest.main()
