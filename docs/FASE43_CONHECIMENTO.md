@@ -186,11 +186,82 @@ Objetivo: o L1 com thinking parava de chamar a segunda ferramenta nas sequência
 
 **Ressalva:** o confirm-v1 já foi usado para decidir L1, roteamento e agora T1. Ele continua independente do treino, mas a decisão definitiva deve usar o conjunto final privado ou um confirm-v2 novo.
 
+## Confirmação ampliada (confirm-v3)
+
+O confirm-v1 já tinha servido a três decisões (L1, roteamento por modo e T1), e com 48 questões ele só separa diferenças grandes. Por isso foi escrito um conjunto maior e inédito, congelado por SHA-256 antes de qualquer modelo responder (commit `e498a05`).
+
+- **confirm-v2** (`benchmarks/electrobench/confirm-v2`, commit `d42122d`) tem 103 questões de texto e 40 casos de ferramentas. A rodada dele foi interrompida para dar lugar ao v3, que o contém, e a saída parcial foi apagada sem leitura.
+- **confirm-v3** (`benchmarks/electrobench/confirm-v3`, `electronics_ai/confirm43v3.py`) soma o v2 a conteúdo novo, num total de 419 questões de texto e 100 casos de ferramentas:
+  - **Cálculo:** 319 questões, sendo 73 do v2 e 90 modelos novos em 3 variações cada, com a língua alternada. A referência é calculada pela fórmula declarada em cada questão.
+  - **Outros tipos de texto:** 63 de múltipla escolha e 37 de informação insuficiente.
+  - **Ferramentas:** 100 casos, sendo 40 do v2 e 20 padrões novos em 3 variações cada. Os padrões novos incluem sequências de três chamadas (duas leituras e uma conta) e leituras com falha, em que o certo é parar e informar o status.
+  - **Independência:** nenhum modelo de questão usa as fórmulas dos treinos da Fase 4.3. Os enunciados parecidos demais com os de treino ou de outras avaliações foram reescritos.
+  - **Correlação entre variações:** as 3 variações de um mesmo modelo são correlacionadas. Por isso o texto também é testado por grupo: 255 grupos, um por modelo de questão ou por questão avulsa do v2.
+- **Protocolo:** o mesmo dos conjuntos anteriores.
+  - Com thinking: `phase42 hf <modelo> think confirm3-agent confirm3-text`.
+  - Sem thinking: `confirm43 evaluate --set v3`.
+  - O E0 com thinking foi cortado para economizar cerca de 6,5 h de GPU, porque ele já tinha perdido no confirm-v1. A saída parcial foi apagada sem leitura.
+
+| Suíte · modo | E0 | L1 | **T1** |
+| --- | ---: | ---: | ---: |
+| Texto · think (estrito / técnico) | — | 402 / 409 | **408 / 414** de 419 |
+| Ferramentas · think | — | 73 (78) | **87 (87)** de 100 |
+| Texto · off | 120 | 167 | 166 de 419 |
+| Erros de unidade · off | 163 | 10 | 9 |
+| Ferramentas · off | 87 | **96** | 91 de 100 |
+| Raciocínio, mediana de tokens · texto | — | 1.141 | 993 |
+| Raciocínios cortados · texto / ferramentas | — | 29 / 29 | 24 / 5 |
+| Latência mediana, texto think | — | 42 s | 34 s |
+
+Detalhe com thinking (T1 / L1):
+- **Cálculo:** 310 / 304 de 319.
+- **Múltipla escolha:** 63 / 63.
+- **Informação insuficiente:** 35 / 35 de 37.
+
+Ferramentas por categoria (T1 think / L1 think / T1 off / L1 off / E0 off):
+
+| Categoria | n | T1 think | L1 think | T1 off | L1 off | E0 off |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Argumentos | 15 | 15 | 14 | 14 | 13 | 15 |
+| Permissões | 17 | 17 | 17 | 17 | 17 | 17 |
+| Resultados | 19 | 19 | 17 | 19 | 19 | 15 |
+| Seleção | 21 | 21 | 18 | 21 | 21 | 21 |
+| Sequência | 28 | 15 | 7 | 20 | 26 | 19 |
+
+Comparações pareadas (casos discordantes e teste do sinal bilateral):
+
+| Comparação | Por questão | Por grupo de modelo |
+| --- | --- | --- |
+| Texto think T1 × L1 | 11 × 5, p = 0,21 | 9 × 4, p = 0,27 |
+| Ferramentas think T1 × L1 | **15 × 1, p = 0,0005** | — |
+| Texto off T1 × L1 | 6 × 7, p = 1 | 4 × 5, p = 1 |
+| Ferramentas off T1 × L1 | 1 × 6, p = 0,13 | — |
+| Texto off T1 × E0 | **53 × 7, p < 10⁻⁹** | **41 × 4, p < 10⁻⁸** |
+| Ferramentas off T1 × E0 | 5 × 1, p = 0,22 | — |
+| Ferramentas off L1 × E0 | **11 × 2, p = 0,02** | — |
+| T1 texto think × off | 246 × 4, p < 10⁻⁶⁰ | 126 × 3 |
+
+**Leitura:**
+- **Com thinking, o cálculo está praticamente resolvido.** O T1 acerta 408 de 419 (97 %) no estrito e 414 no técnico. Das 11 falhas estritas, 6 são só grafia que o avaliador não aceita ("9.3312 seconds", "0.866 turns", "1.414 espiras", "2 bits", "66.7 ps/cm" e um valor sem arredondar). Sobram 5 erros reais: 3 de cálculo cortados no limite de 4.096 tokens e 2 de múltipla escolha.
+- **O T1 confirma o ganho nas ferramentas com thinking.** Ele faz 87 contra 73 do L1, com p = 0,0005, e os raciocínios cortados caem de 29 para 5. É o resultado que o confirm-v1 sugeria, agora com significância.
+- **No texto, T1 e L1 empatam.** A diferença de 6 questões com thinking não é significativa. Sem thinking os dois estão praticamente iguais e muito acima do E0 (166 contra 120, com erros de unidade de 163 para 9).
+- **Falha nova: sequências de três chamadas.** Todos os erros do T1 com thinking são de sequência (15/28).
+  - Nas sequências com duas leituras e uma conta, o T1 emite as duas leituras de uma vez, como chamadas paralelas no mesmo turno. O harness aceita uma chamada por turno e registra erro de parsing, sem nenhuma chamada executada.
+  - Sem thinking acontece o mesmo em 7 casos, e é a origem do 91 contra 96 do L1 (p = 0,13).
+  - O treino do T1 só tinha sequências de duas chamadas dependentes. A chamada paralela não é um erro técnico, mas quebra o contrato do benchmark.
+  - Os demais erros de sequência com thinking vêm de raciocínio cortado (5) ou da conta final feita de cabeça.
+- **Caso ambíguo:** o `agent-352` ("divisor de 985 Ω over 15900 Ω") foi interpretado ao contrário pelo T1 e pelo L1 nos dois modos. O enunciado admite as duas leituras. Ele fica no conjunto congelado e é registrado como ambíguo.
+
+**Decisão:**
+- **Uso:** o T1 continua como modelo de trabalho com thinking em texto e cálculo (97 % estrito no confirm-v3). Nas ferramentas, o melhor modo medido hoje é o L1 sem thinking (96/100). O T1 com thinking (87) só fica atrás nas sequências de três chamadas.
+- **Próximo treino (T2):** trajetórias de sequência com duas leituras, com uma chamada por turno, com thinking e sem. Também resultados com status de erro e limite de raciocínio mais curto nas ferramentas.
+- **Alternativa:** aceitar chamadas paralelas no harness. Isso muda o protocolo e exigiria uma suíte nova, nunca uma reavaliação silenciosa do v3.
+- **Conjunto final privado:** continua reservado.
+
 ## Próximos passos
 
 - Ensinar que um resultado pedido a uma ferramenta exige a chamada: trajetórias em que responder sem chamar é o erro, e sequências de duas ou três ferramentas no formato `Final:`. O K6 cobre isso em parte. Ainda faltam os casos em que o pedido traz os argumentos prontos e a resposta parece óbvia sem a ferramenta.
-- Ampliar o confirm-v1 para algumas centenas de casos, para que diferenças de alguns pontos fiquem estatisticamente claras, e então usar o conjunto final privado
-- Criar um confirm-v2 maior e inédito para a próxima decisão, poupando o conjunto final privado
+- T2: sequências de três chamadas com uma chamada por turno (o T1 emite leituras em paralelo), com e sem thinking. Medir num confirm-v4 inédito para não reutilizar o v3 em decisões repetidas.
 - Aumentar a aceitação das sequências com thinking (35%), com mais tentativas ou com um professor maior
 - Aceitar no avaliador grafias de unidade como V/V e unidades por extenso em português antes de qualquer uso, já que a partição pública foi consumida no desenvolvimento.
 - Escalar o corpus (hoje com 3 a 6 milhões dos cerca de 320 milhões de tokens) só depois de estabilizar formato e segurança, medindo com uma partição nova de desenvolvimento.
