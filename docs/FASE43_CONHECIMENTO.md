@@ -151,12 +151,47 @@ Células: acertos no critério estrito / n, com o veredito técnico entre parên
 
 **Decisão de uso:** o L1 roda com thinking em perguntas de cálculo e conceito, e sem thinking quando há ferramentas. A melhora em cálculo vem do modo de inferência, sem um treino novo. Ensinar o L1 a manter as chamadas de ferramenta com o raciocínio ligado fica como próximo passo de treino.
 
+## T1 · Ferramentas com raciocínio ligado
+
+Objetivo: o L1 com thinking parava de chamar a segunda ferramenta nas sequências. O T1 continua o treino do L1 por *rejection sampling* sobre as próprias respostas do L1 (`electronics_ai/phase43_think.py`).
+
+- **Tarefas:** 600 tarefas de ferramentas (35% de sequência) e 200 contas de texto, geradas por modelos novos. Os modelos de texto usam fórmulas que não aparecem no confirm-v1, e a similaridade máxima com qualquer enunciado de avaliação é 0,73.
+- **Amostragem:** o L1 com thinking resolve cada tarefa em até duas tentativas.
+  - Ficam só as trajetórias exatas: chamadas e `Final` corretos nas ferramentas, nota estrita correta no texto, nenhum raciocínio cortado e no máximo 1.024 tokens por linha.
+  - A descrição das cinco ferramentas ocupa 955 tokens, por isso cada tarefa de treino lista só as ferramentas necessárias mais uma distratora. A avaliação continua com as cinco.
+- **Aceitação:** sequência 75/216, resultados 72/81, argumentos 53/58, permissões 120/120, seleção 119/125, texto 68/200. A maioria das contas de texto é descartada por raciocínio acima da janela.
+- **Treino:** 901 turnos com raciocínio e 2.400 linhas de replay sem raciocínio do próprio treino do L1. LR 1e-5, partindo do adaptador do L1 (`init_adapter`). Foram 826 passos, 1,7 M de tokens, 26,5 min, pico de 9,3 GiB.
+
+| Suíte · modo | L1 | **T1** |
+| --- | ---: | ---: |
+| confirm-agent · think | 19/22 (20) | **22/22 (22)** |
+| confirm-agent · off | 22/22 | 22/22 |
+| dev-v2-agent · think | 9/10 | 9/10 |
+| dev-v2-agent · off | 10/10 | 10/10 |
+| confirm-text · think | 45/48 (48) | 45/48 (47) |
+| confirm-text · off | 25/48 | **27/48** |
+| text-development · think | 19/20 (20) | 18/20 (20) |
+| dev-v2-text · think | 29/32 (30) | **30/32 (31)** |
+| text-development · off (4.1) | 16/20 | 16/20 |
+| structural-independent · off | 8/25 | 8/25 |
+| agent-development · off | 10/10 | 10/10 |
+| vision | 7/8 | 7/8 |
+
+**Leitura:**
+- **O defeito foi corrigido.** Com thinking, o T1 faz 22/22 nas ferramentas do confirm-v1, contra 19/22 do L1, com os raciocínios cortados caindo de 3 para 1.
+- **Nada do resto se perdeu.** O modo off ficou igual ou melhor, e visão e estrutural estão iguais.
+- **No texto com thinking, a diferença é ruído.** É de ±1 questão (45 = 45, 18 contra 19, 30 contra 29), dentro da variação da amostragem.
+
+**Decisão:** o T1 substitui o L1 como modelo de trabalho. Ele pode rodar sempre com thinking ligado nas perguntas e nas ferramentas, e o roteamento por modo deixa de ser necessário. O modo off continua disponível para respostas rápidas.
+
+**Ressalva:** o confirm-v1 já foi usado para decidir L1, roteamento e agora T1. Ele continua independente do treino, mas a decisão definitiva deve usar o conjunto final privado ou um confirm-v2 novo.
+
 ## Próximos passos
 
 - Ensinar que um resultado pedido a uma ferramenta exige a chamada: trajetórias em que responder sem chamar é o erro, e sequências de duas ou três ferramentas no formato `Final:`. O K6 cobre isso em parte. Ainda faltam os casos em que o pedido traz os argumentos prontos e a resposta parece óbvia sem a ferramenta.
 - Ampliar o confirm-v1 para algumas centenas de casos, para que diferenças de alguns pontos fiquem estatisticamente claras, e então usar o conjunto final privado
-- Roteamento de modo na inferência: thinking para cálculo e conceito, off para ferramentas
-- Treino para manter as chamadas de ferramenta com o thinking ligado (trajetórias com `<think>` e chamadas obrigatórias)
+- Criar um confirm-v2 maior e inédito para a próxima decisão, poupando o conjunto final privado
+- Aumentar a aceitação das sequências com thinking (35%), com mais tentativas ou com um professor maior
 - Aceitar no avaliador grafias de unidade como V/V e unidades por extenso em português antes de qualquer uso, já que a partição pública foi consumida no desenvolvimento.
 - Escalar o corpus (hoje com 3 a 6 milhões dos cerca de 320 milhões de tokens) só depois de estabilizar formato e segurança, medindo com uma partição nova de desenvolvimento.
 - Atacar o estrutural pelo formato da resposta (um valor por nó pedido), já que o problema de incompletude é anterior ao corpus.

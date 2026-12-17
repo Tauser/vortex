@@ -158,6 +158,17 @@ def run(prepared, output, config, smoke=False, stop_after=None):
             torch.use_deterministic_algorithms(True)
             set_seed(cfg["seed"])
             model, trainable, optimizer = probe.load_training(cfg, checkpoint)
+            if cfg.get("init_adapter") and not state_path.exists():
+                # Continued training (Phase 4.3 T1): start from a previous adapter's weights.
+                from safetensors.torch import load_file
+
+                initial = load_file(cfg["init_adapter"])
+                result = set_peft_model_state_dict(model, initial)
+                if getattr(result, "unexpected_keys", None):
+                    raise RuntimeError("Initial adapter keys do not match the model")
+                loaded = {name: p.detach().cpu() for name, p in get_peft_model_state_dict(model).items()}
+                if len(loaded) != len(initial):
+                    raise RuntimeError("Initial adapter was not restored completely")
             warmup = min(budget - 1, round(budget * cfg["warmup_fraction"]))
             scheduler = get_cosine_schedule_with_warmup(optimizer, warmup, budget)
             stale, best, stopped = 0, None, False
