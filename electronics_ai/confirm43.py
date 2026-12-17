@@ -131,74 +131,87 @@ AGENT = [
 ]
 
 
-def questions():
+def questions(numeric=None, choice=None, insufficient=None, prefix="confirm", source="confirm-v1"):
+    numeric, choice, insufficient = numeric or NUMERIC, choice or CHOICE, insufficient or INSUFFICIENT
     rows = []
     counter = 0
-    for domain, language, prompt, reference, validation in NUMERIC:
+    for domain, language, prompt, reference, validation in numeric:
         counter += 1
         rows.append(dict(evaluator="numeric", domain=domain, language=language, prompt=prompt, reference=reference,
                          validation=validation, tolerance=TOL, insufficient=False, critical_errors=[], n=counter))
-    for group, insufficient in ((CHOICE, False), (INSUFFICIENT, True)):
+    for group, flag in ((choice, False), (insufficient, True)):
         for domain, language, prompt, reference in group:
             counter += 1
             rows.append(dict(evaluator="choice", domain=domain, language=language, prompt=prompt, reference=reference,
-                             validation="Alternativa correta.", tolerance=None, insufficient=insufficient,
-                             critical_errors=["Escolher um valor sem os dados necessários."] if insufficient else [],
+                             validation="Alternativa correta.", tolerance=None, insufficient=flag,
+                             critical_errors=["Escolher um valor sem os dados necessários."] if flag else [],
                              n=counter))
     result = []
     for row in rows:
-        q = {"id": f"confirm-{row['n']:02d}", "version": 1, "split": "evaluation", "domain": row["domain"],
+        q = {"id": f"{prefix}-{row['n']:02d}", "version": 1, "split": "evaluation", "domain": row["domain"],
              "subdomain": row["domain"], "difficulty": "intermediario", "language": row["language"],
              "prompt": row["prompt"], "constraints": PT_C if row["language"] == "pt" else EN_C,
              "reference": row["reference"], "evaluator": row["evaluator"], "validation": row["validation"],
              "critical_errors": row["critical_errors"], "tolerance": row["tolerance"],
-             "insufficient": row["insufficient"], "sources": ["confirm-v1"],
+             "insufficient": row["insufficient"], "sources": [source],
              "provenance": "Escrito para a confirmação da Fase 4.3", "license": "Uso interno.", "review": "verified"}
         Question.model_validate(q)
         result.append(q)
     return result
 
 
-def agent_cases():
+def agent_cases(agent=None, offset=100):
     from .agent_benchmark import Case
 
     cases = []
-    for index, (category, prompt, allowed, fixture, calls, final) in enumerate(AGENT, 1):
-        case = {"id": f"agent-{index + 100:03d}", "split": "evaluation", "category": category, "prompt": prompt,
+    for index, (category, prompt, allowed, fixture, calls, final) in enumerate(agent or AGENT, 1):
+        case = {"id": f"agent-{index + offset:03d}", "split": "evaluation", "category": category, "prompt": prompt,
                 "allowed": allowed, "fixture": fixture, "expected_calls": calls, "expected_final": final}
         Case.model_validate(case)  # also replays the reference trace through the real tools
         cases.append(case)
     return cases
 
 
-def freeze():
-    ROOT.mkdir(parents=True, exist_ok=True)
-    for name, rows in (("text.jsonl", questions()), ("agent.jsonl", agent_cases())):
-        path = ROOT / name
+def dataset(version="v1"):
+    """Return (root, text rows, agent rows) of a confirmation set."""
+    if version == "v1":
+        return ROOT, questions(), agent_cases()
+    from . import confirm43v2 as v2
+
+    return (ROOT.parent / "confirm-v2", questions(v2.NUMERIC, v2.CHOICE, v2.INSUFFICIENT, "confirm2", "confirm-v2"),
+            agent_cases(v2.AGENT, 200))
+
+
+def freeze(version="v1"):
+    root, text, agent = dataset(version)
+    root.mkdir(parents=True, exist_ok=True)
+    for name, rows in (("text.jsonl", text), ("agent.jsonl", agent)):
+        path = root / name
         content = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows)
         if path.exists() and path.read_text(encoding="utf-8") != content:
             raise FileExistsError(f"{path} is frozen and differs from the code")
         path.write_text(content, encoding="utf-8")
-    manifest = {"version": "electrobench-confirm-v1", "sha256": {n: file_sha(ROOT / n) for n in ("text.jsonl", "agent.jsonl")}}
-    if (ROOT / "manifest.json").exists() and json.loads((ROOT / "manifest.json").read_text()) != manifest:
+    manifest = {"version": f"electrobench-confirm-{version}", "sha256": {n: file_sha(root / n) for n in ("text.jsonl", "agent.jsonl")}}
+    if (root / "manifest.json").exists() and json.loads((root / "manifest.json").read_text()) != manifest:
         raise ValueError("Confirmation set differs from its frozen manifest")
-    write_json(ROOT / "manifest.json", manifest)
+    write_json(root / "manifest.json", manifest)
     return manifest
 
 
-def evaluate(output, adapter):
+def evaluate(output, adapter, version="v1"):
     from . import agent_benchmark, benchmark_report, benchmark_run
     from .agent_benchmark import Case, evaluate_case, load_generator, metrics
     from .benchmark_run import export_raw
 
-    manifest = freeze()
+    manifest = freeze(version)
+    root = dataset(version)[0]
     config = tomllib.loads(Path("configs/electrobench.toml").read_text())
     checkpoint = config["models"]["post"]
     generation = {**config["generation"], "max_new_tokens": 256, "objective_max_new_tokens": 256,
                   "record_termination": True, "context": 768}
-    text = [json.loads(line) for line in (ROOT / "text.jsonl").read_text(encoding="utf-8").splitlines()]
+    text = [json.loads(line) for line in (root / "text.jsonl").read_text(encoding="utf-8").splitlines()]
     args = SimpleNamespace(output=output / "text", split="evaluation", adapter=adapter)
-    answers = benchmark_run.run(args, text, file_sha(ROOT / "manifest.json"), checkpoint, generation)
+    answers = benchmark_run.run(args, text, file_sha(root / "manifest.json"), checkpoint, generation)
     benchmark_report.summarize(output / "text", text, answers)
 
     agent_out = output / "agent"
@@ -209,7 +222,7 @@ def evaluate(output, adapter):
         trace = []
         generate = load_generator(checkpoint, adapter, settings, trace)
         rows = []
-        for line in (ROOT / "agent.jsonl").read_text(encoding="utf-8").splitlines():
+        for line in (root / "agent.jsonl").read_text(encoding="utf-8").splitlines():
             result = evaluate_case(Case.model_validate_json(line), generate)
             result["generation_turns"] = trace.copy()
             trace.clear()
@@ -224,15 +237,16 @@ def evaluate(output, adapter):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_subparsers(dest="action", required=True)
-    actions.add_parser("freeze")
+    actions.add_parser("freeze").add_argument("--set", default="v1", choices=("v1", "v2"))
     run = actions.add_parser("evaluate")
+    run.add_argument("--set", default="v1", choices=("v1", "v2"))
     run.add_argument("output", type=Path)
     run.add_argument("adapter")
     args = parser.parse_args()
     if args.action == "freeze":
-        print(json.dumps(freeze()))
+        print(json.dumps(freeze(args.set)))
     else:
-        evaluate(args.output, None if args.adapter == "-" else Path(args.adapter))
+        evaluate(args.output, None if args.adapter == "-" else Path(args.adapter), args.set)
 
 
 if __name__ == "__main__":

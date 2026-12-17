@@ -22,5 +22,14 @@ class ConfirmSetTest(unittest.TestCase):
                          {"selection", "arguments", "results", "sequence", "permissions"})
 
 
+    def test_confirm_v2_is_frozen_and_self_grades(self):
+        root, questions, cases = confirm43.dataset("v2")
+        manifest = json.loads((root / "manifest.json").read_text())
+        self.assertEqual(confirm43.freeze("v2"), manifest)
+        self.assertEqual((len(questions), len(cases)), (103, 40))
+        for question in questions:
+            self.assertEqual(grade(question, question["reference"])["status"], "correct", question["id"])
+
+
 if __name__ == "__main__":
     unittest.main()
