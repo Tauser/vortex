@@ -19,7 +19,7 @@ from .technical import agent_final_ok, technical
 
 SEED = 3407
 SUITES = ("text-development", "structural-independent", "agent-development", "dev-v2-text", "dev-v2-agent",
-          "confirm-text", "confirm-agent", "confirm2-text", "confirm2-agent")
+          "confirm-text", "confirm-agent", "confirm2-text", "confirm2-agent", "confirm3-text", "confirm3-agent")
 
 
 def text_questions(suite):
@@ -36,13 +36,13 @@ def text_questions(suite):
         questions, digest = phase4_structural.verified_questions(ROOT / "prepared/audit.json")
         questions = independent_structural(questions)
         return questions, canonical_hash({"full_suite": digest, "independent_ids": [q["id"] for q in questions]})
-    if suite in ("confirm-text", "confirm2-text"):
+    if suite in ("confirm-text", "confirm2-text", "confirm3-text"):
         import json
 
         from ..benchmark_data import file_sha
         from ..confirm43 import dataset, freeze
 
-        version = "v2" if suite == "confirm2-text" else "v1"
+        version = {"confirm2-text": "v2", "confirm3-text": "v3"}.get(suite, "v1")
         freeze(version)
         ROOT = dataset(version)[0]
         rows = [json.loads(line) for line in (ROOT / "text.jsonl").read_text(encoding="utf-8").splitlines()]
@@ -60,11 +60,11 @@ def agent_cases(suite):
     if suite == "agent-development":
         cases, digest = agent_benchmark.dataset(agent_benchmark.ROOT)
         return [case for case in cases if case.split == "development"], digest
-    if suite in ("confirm-agent", "confirm2-agent"):
+    if suite in ("confirm-agent", "confirm2-agent", "confirm3-agent"):
         from ..benchmark_data import file_sha
         from ..confirm43 import dataset, freeze
 
-        version = "v2" if suite == "confirm2-agent" else "v1"
+        version = {"confirm2-agent": "v2", "confirm3-agent": "v3"}.get(suite, "v1")
         freeze(version)
         ROOT = dataset(version)[0]
         rows = [agent_benchmark.Case.model_validate_json(line)
@@ -161,7 +161,7 @@ def summary(rows, agent=False):
 
 def evaluate(backend, suite, settings, output, identity, log=print):
     output.mkdir(parents=True, exist_ok=True)
-    agent = suite in ("agent-development", "dev-v2-agent", "confirm-agent", "confirm2-agent")
+    agent = suite in ("agent-development", "dev-v2-agent", "confirm-agent", "confirm2-agent", "confirm3-agent")
     digest = (agent_cases if agent else text_questions)(suite)[1]
     meta = {"suite": suite, "suite_sha256": digest, "settings": settings, "seed": SEED, **identity,
             "code_sha256": {p.name: file_sha(p) for p in sorted(Path(__file__).parent.glob("*.py"))}}

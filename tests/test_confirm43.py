@@ -31,5 +31,15 @@ class ConfirmSetTest(unittest.TestCase):
             self.assertEqual(grade(question, question["reference"])["status"], "correct", question["id"])
 
 
+    def test_confirm_v3_is_frozen_unique_and_self_grades(self):
+        root, questions, cases = confirm43.dataset("v3")
+        self.assertEqual(confirm43.freeze("v3"), json.loads((root / "manifest.json").read_text()))
+        self.assertEqual((len(questions), len(cases)), (419, 100))
+        self.assertEqual(len({q["prompt"] for q in questions}), 419)
+        self.assertEqual(len({c["prompt"] for c in cases}), 100)
+        for question in questions:
+            self.assertEqual(grade(question, question["reference"])["status"], "correct", question["id"])
+
+
 if __name__ == "__main__":
     unittest.main()
