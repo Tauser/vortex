@@ -178,6 +178,10 @@ def dataset(version="v1"):
         return ROOT, questions(), agent_cases()
     from . import confirm43v2 as v2
 
+    if version == "v4":
+        from . import confirm43v4 as v4
+
+        return ROOT.parent / "confirm-v4", [], agent_cases(v4.AGENT, 400)
     if version == "v3":
         from . import confirm43v3 as v3
 
@@ -216,9 +220,10 @@ def evaluate(output, adapter, version="v1"):
     generation = {**config["generation"], "max_new_tokens": 256, "objective_max_new_tokens": 256,
                   "record_termination": True, "context": 768}
     text = [json.loads(line) for line in (root / "text.jsonl").read_text(encoding="utf-8").splitlines()]
-    args = SimpleNamespace(output=output / "text", split="evaluation", adapter=adapter)
-    answers = benchmark_run.run(args, text, file_sha(root / "manifest.json"), checkpoint, generation)
-    benchmark_report.summarize(output / "text", text, answers)
+    if text:  # confirm-v4 is tool-only
+        args = SimpleNamespace(output=output / "text", split="evaluation", adapter=adapter)
+        answers = benchmark_run.run(args, text, file_sha(root / "manifest.json"), checkpoint, generation)
+        benchmark_report.summarize(output / "text", text, answers)
 
     agent_out = output / "agent"
     agent_out.mkdir(parents=True, exist_ok=True)
@@ -243,9 +248,9 @@ def evaluate(output, adapter, version="v1"):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_subparsers(dest="action", required=True)
-    actions.add_parser("freeze").add_argument("--set", default="v1", choices=("v1", "v2", "v3"))
+    actions.add_parser("freeze").add_argument("--set", default="v1", choices=("v1", "v2", "v3", "v4"))
     run = actions.add_parser("evaluate")
-    run.add_argument("--set", default="v1", choices=("v1", "v2", "v3"))
+    run.add_argument("--set", default="v1", choices=("v1", "v2", "v3", "v4"))
     run.add_argument("output", type=Path)
     run.add_argument("adapter")
     args = parser.parse_args()

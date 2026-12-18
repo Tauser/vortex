@@ -1,0 +1,7 @@
+{
+  "version": "electrobench-confirm-v4",
+  "sha256": {
+    "text.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "agent.jsonl": "738b350f4def9cb7ae93ef77fe8b70445382ec8cbffc735257255ab3a1716a66"
+  }
+}
