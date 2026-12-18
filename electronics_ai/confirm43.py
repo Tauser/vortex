@@ -178,6 +178,10 @@ def dataset(version="v1"):
         return ROOT, questions(), agent_cases()
     from . import confirm43v2 as v2
 
+    if version == "v5":
+        from . import confirm43v5 as v5
+
+        return ROOT.parent / "confirm-v5", [], agent_cases(v5.AGENT, 500)
     if version == "v4":
         from . import confirm43v4 as v4
 
@@ -248,9 +252,9 @@ def evaluate(output, adapter, version="v1"):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_subparsers(dest="action", required=True)
-    actions.add_parser("freeze").add_argument("--set", default="v1", choices=("v1", "v2", "v3", "v4"))
+    actions.add_parser("freeze").add_argument("--set", default="v1", choices=("v1", "v2", "v3", "v4", "v5"))
     run = actions.add_parser("evaluate")
-    run.add_argument("--set", default="v1", choices=("v1", "v2", "v3", "v4"))
+    run.add_argument("--set", default="v1", choices=("v1", "v2", "v3", "v4", "v5"))
     run.add_argument("output", type=Path)
     run.add_argument("adapter")
     args = parser.parse_args()

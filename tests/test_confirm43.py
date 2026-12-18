@@ -47,6 +47,13 @@ class ConfirmSetTest(unittest.TestCase):
         self.assertEqual(len({c["prompt"] for c in cases}), 72)
         self.assertEqual(sum(c["category"] == "sequence" for c in cases), 40)
 
+    def test_confirm_v5_is_frozen_tool_only_and_unique(self):
+        root, questions, cases = confirm43.dataset("v5")
+        self.assertEqual(confirm43.freeze("v5"), json.loads((root / "manifest.json").read_text()))
+        self.assertEqual((len(questions), len(cases)), (0, 80))
+        self.assertEqual(len({c["prompt"] for c in cases}), 80)
+        self.assertEqual(sum(c["category"] == "sequence" for c in cases), 32)
+
 
 if __name__ == "__main__":
     unittest.main()
