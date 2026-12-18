@@ -17,7 +17,7 @@ from .protocol import mode
 from .suites import SUITES, evaluate
 
 OUTPUT = Path("runs/phase42")
-ADAPTERS = {"E0": None, "E1.1-B": Path("runs/phase41/E1.1-B/adapter")}
+ADAPTERS = {"E0": None, "E1.1-B": Path("runs/phase41/E1.1-B/adapter"), "L1": Path("runs/phase43/L1/adapter"), "T1": Path("runs/phase43/T1/adapter"), "T2": Path("runs/phase43/T2/adapter"), "T3": Path("runs/phase43/T3/adapter")}
 
 
 def log(message):
