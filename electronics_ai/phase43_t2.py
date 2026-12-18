@@ -139,21 +139,22 @@ def first_call_only(content):
     return content[:end], True
 
 
-def sample(count, attempts=2):
+def sample(count, attempts=2, teacher=T1, root=ROOT, tasks=None, repair=first_call_only, salt=11,
+           off_categories=("sequence",)):
     from .agent_benchmark import evaluate_case
     from .phase42.hf_backend import HFBackend
     from .phase42.protocol import case_seed, mode, think_then_answer
 
-    ROOT.mkdir(parents=True, exist_ok=True)
-    out = ROOT / "samples.jsonl"
+    root.mkdir(parents=True, exist_ok=True)
+    out = root / "samples.jsonl"
     done = {(s["task"], s["mode"]) for s in map(json.loads, out.open())} if out.exists() else set()
     checkpoint = tomllib.loads(Path("configs/electrobench.toml").read_text())["models"]["post"]
-    backend = HFBackend(checkpoint, T1 / "adapter", context=4096)
+    backend = HFBackend(checkpoint, teacher / "adapter", context=4096)
     settings = {"think": mode("think", "qwen3.5", 1024, 256), "off": mode("off", "qwen3.5", 0, 256)}
     with out.open("a", encoding="utf-8") as stream:
-        for index, case in enumerate(agent_tasks(count)):
+        for index, case in enumerate((tasks or agent_tasks)(count)):
             for name in ("think", "off"):
-                if (case.id, name) in done or (name == "off" and case.category != "sequence"):
+                if (case.id, name) in done or (name == "off" and case.category not in off_categories):
                     continue
                 kept, rows, repaired = False, [], 0
                 for attempt in range(attempts if name == "think" else 1):
@@ -162,8 +163,8 @@ def sample(count, attempts=2):
                     def generate(messages, spec):
                         prompt = backend.render(messages, spec, settings[name]["thinking"])
                         turn = think_then_answer(backend, messages, spec, settings[name],
-                                                 case_seed(11, case.id, name, attempt, len(turns)))
-                        turn["content"], fixed = first_call_only(turn["content"])
+                                                 case_seed(salt, case.id, name, attempt, len(turns)))
+                        turn["content"], fixed = repair(turn["content"])
                         turn["repaired"] = fixed
                         turn["prompt"] = prompt
                         turns.append(turn)
