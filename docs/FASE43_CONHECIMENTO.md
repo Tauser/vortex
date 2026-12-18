@@ -304,10 +304,56 @@ Linha de base do L1 no confirm-v4: 39/72 com thinking e 48/72 sem.
   - Reforçar que as duas leituras pedidas são obrigatórias, mesmo quando o enunciado traz um valor parecido.
 - **Ressalva:** o confirm-v4 decidiu o T2 e não serve mais como confirmação independente para a próxima variante.
 
+## T3 · Linha `Final` sem unidade e leituras obrigatórias
+
+O T3 continua o treino do T2 para atacar as duas pendências: a unidade ou o `OK` escritos na linha `Final`, e as leituras puladas quando o enunciado traz um valor parecido (`electronics_ai/phase43_t3.py`).
+
+**Conjunto de decisão (confirm-v5).** É inédito, congelado antes do treino (commit `d477c6e`).
+- **Tamanho:** 80 casos de ferramentas, em 20 padrões com 4 variações.
+- **Conteúdo:**
+  - Resultados com unidades que convidam a escrevê-las no `Final`.
+  - Seleção com unidade explícita no pedido.
+  - 32 sequências, com distratores nominais, três chamadas e falha na segunda leitura.
+- **Independência:** similaridade máxima de 0,67.
+
+**Dados:**
+- **Tarefas:** 600 novas, gerando 2.747 linhas aceitas.
+  - O professor é o T2, com e sem thinking.
+  - O reparo deixa só a primeira chamada do turno e remove a unidade depois do número. `Final: OK` nunca é reparado.
+  - Reparos usados: 1. O T2 já gerava quase tudo no formato certo.
+- **Mistura:** 1.000 linhas do T2, 300 de raciocínio do T1 e 1.600 sem thinking do L1.
+
+**Treino:** LR 1e-5, partindo do adaptador do T2. Foram 1.412 passos em 49 min.
+
+| Suíte · modo | T2 | T3 | Discordantes (T3 × T2) |
+| --- | ---: | ---: | --- |
+| **confirm-v5 · think** | 75/80 | 74/80 | 1 × 2 |
+| **confirm-v5 · off** | 73/80 | 73/80 | 0 × 0 |
+| confirm-v4 · think / off | 66 / 59 | 67 / 58 | 2 × 1 / 0 × 1 |
+| confirm-v3 ferramentas · think | 90/100 | 93/100 | 7 × 4, p = 0,55 |
+| confirm-v1 ferramentas · think / off | 22 / 22 | 21 / 22 | 0 × 1 / 0 × 0 |
+| dev-v2-agent · think | 10/10 | 10/10 | |
+| confirm-v1 texto · think, estrito (técnico) | 44 (47) | 45 (48) | 1 × 0 |
+| dev-v2-text · think, estrito (técnico) | 30 (31) | 30 (31) | 0 × 0 |
+
+**Leitura:**
+- **Empate no conjunto de decisão.** No confirm-v5, o T2 já acertava 75/80, e as falhas estavam todas nas sequências. O T3 não muda esse quadro: 26/32 sequências com thinking (T2 27) e 25/32 sem (T2 25).
+- **A unidade no `Final` diminuiu.** No confirm-v3, as respostas erradas por unidade ou `OK` na linha `Final` caíram de 6 para 2. Esse ganho explica a maior parte do 93 contra 90, mas não tem significância estatística.
+- **O defeito que sobra é o divisor.** Todas as falhas do T3 no v5, com e sem thinking, estão nos padrões de divisor (`divider_output`).
+  - Ele chama a calculadora sem fazer uma ou as duas leituras, e usa o valor nominal do enunciado.
+  - Em um caso, a segunda leitura falha com `CAL_EXPIRED` e mesmo assim ele responde um número.
+  - O treino com distratores nominais não bastou para esses padrões.
+- **Nenhuma regressão.** Todas as diferenças são de no máximo 3 casos, dentro do ruído.
+
+**Decisão:**
+- **O T2 continua como modelo de trabalho.** O T3 empata no conjunto de decisão, e não há ganho comprovado que justifique a troca.
+- **O T3 fica guardado como alternativa equivalente,** com o `Final` mais limpo no v3.
+- **O confirm-v5 decidiu o T3** e não serve mais como confirmação independente.
+
 ## Próximos passos
 
 - Ensinar que um resultado pedido a uma ferramenta exige a chamada: trajetórias em que responder sem chamar é o erro, e sequências de duas ou três ferramentas no formato `Final:`. O K6 cobre isso em parte. Ainda faltam os casos em que o pedido traz os argumentos prontos e a resposta parece óbvia sem a ferramenta.
-- T3: linha `Final` sem unidade nem status `OK`, e as duas leituras obrigatórias nas sequências. Medir num confirm-v5 inédito, já que o v4 decidiu o T2.
+- Divisor com leituras obrigatórias: trajetórias em que `divider_output` só pode ser chamado depois das leituras de entrada e dos resistores, com distratores nominais e falhas de calibração. Medir num confirm-v6 inédito.
 - Aumentar a aceitação das sequências com thinking (35%), com mais tentativas ou com um professor maior
 - Aceitar no avaliador grafias de unidade como V/V e unidades por extenso em português antes de qualquer uso, já que a partição pública foi consumida no desenvolvimento.
 - Escalar o corpus (hoje com 3 a 6 milhões dos cerca de 320 milhões de tokens) só depois de estabilizar formato e segurança, medindo com uma partição nova de desenvolvimento.
