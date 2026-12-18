@@ -258,10 +258,56 @@ Comparações pareadas (casos discordantes e teste do sinal bilateral):
 - **Alternativa:** aceitar chamadas paralelas no harness. Isso muda o protocolo e exigiria uma suíte nova, nunca uma reavaliação silenciosa do v3.
 - **Conjunto final privado:** continua reservado.
 
+## T2 · Uma chamada por turno nas sequências
+
+O defeito apontado pelo confirm-v3 era nas sequências de três chamadas: o T1 emitia as duas leituras de bancada no mesmo turno, e o contrato aceita uma chamada por turno. O T2 continua o treino do T1 para corrigir isso (`electronics_ai/phase43_t2.py`).
+
+**Conjunto de decisão (confirm-v4).** Como o v3 já tinha servido para diagnosticar o defeito, a decisão usa um conjunto novo, escrito depois da leitura do v3 e congelado antes de existir qualquer saída do T2 (commit `b0a5a18`).
+- **Tamanho:** 72 casos só de ferramentas, em 18 padrões com 4 variações cada.
+- **Foco:** 40 são de sequência, incluindo três chamadas e leituras que falham no meio.
+- **Independência:** a similaridade máxima com qualquer enunciado existente é 0,70.
+
+**Dados:**
+- **Tarefas:** 600 tarefas novas de ferramentas, 178 delas com três chamadas e 110 com falha de leitura que encerra a sequência.
+- **Professor:** o próprio T1, com thinking (até 2 tentativas) e sem thinking nas sequências.
+  - Quando ele emite várias chamadas num turno, fica só a primeira e a trajetória continua.
+  - Só entram no treino as trajetórias que depois reproduzem exatamente as chamadas, os argumentos e o `Final`, sem raciocínio cortado e com no máximo 1.024 tokens por linha.
+- **Aceitação nas três chamadas:** 110/178 com thinking e 178/178 sem thinking. Todas as aceitas com thinking precisaram de correção, porque o T1 sempre emite as leituras em paralelo.
+- **Mistura:** 2.512 linhas novas, 500 linhas de raciocínio do T1 e 1.600 linhas sem thinking do L1.
+
+**Treino:** LR 1e-5, partindo do adaptador do T1. Foram 1.153 passos, 2,9 M de tokens, 35 min e pico de 10,3 GiB.
+
+| Suíte · modo | T1 | **T2** | Discordantes, p |
+| --- | ---: | ---: | --- |
+| confirm-v4 · think | 44/72 | **66/72** | 22 × 0, p < 10⁻⁶ |
+| confirm-v4 · off | 51/72 | **59/72** | 8 × 0, p = 0,008 |
+| confirm-v4 · sequências think / off | 12 / 21 de 40 | **34 / 28** | |
+| confirm-v3 ferramentas · think (estrito / técnico) | 87 / 87 | 90 / **94** | 10 × 7, p = 0,63 |
+| confirm-v1 ferramentas · think / off | 22 / 22 | 22 / 22 | |
+| dev-v2-agent · think | 9/10 | 10/10 | |
+| confirm-v1 texto · think (técnico) | 45 (47) | 44 (47) | 0 × 1 |
+| dev-v2-text · think (técnico) | 30 (31) | 30 (31) | 0 × 0 |
+| confirm-v1 texto · off | 27/48 | 26/48 | |
+
+Linha de base do L1 no confirm-v4: 39/72 com thinking e 48/72 sem.
+
+**Leitura:**
+- **O defeito foi corrigido.** Os erros de parsing caíram de 21 para 0 com thinking e de 6 para 0 sem thinking. As sequências do confirm-v4 subiram de 12 para 34 com thinking e de 21 para 28 sem.
+- **Sobram 6 falhas no confirm-v4, todas de sequência.** Em 4 delas, o T2 pulou uma das duas leituras e fez a conta com um valor do enunciado. Uma terminou cortada no limite de raciocínio e outra ficou sem `Final`.
+- **Nenhuma regressão no texto.** A diferença é de no máximo uma questão, dentro do ruído da amostragem.
+- **Regressão de formato no confirm-v3.** Em 7 casos de seleção e resultados, o T2 errou o que o T1 acertava. Ele escreveu a unidade no `Final` (`Final: 0.725 V`, `Final: 23.6 degC`) ou respondeu `Final: OK`. O valor estava certo em quase todos: pela nota técnica, o T2 faz 94 contra 87 do T1.
+
+**Decisão:**
+- **O T2 substitui o T1 como modelo de trabalho,** com thinking em tudo. Ele é melhor ou igual em todas as suítes de ferramentas e igual no texto.
+- **Correções pendentes:**
+  - Proibir a unidade e o status `OK` na linha `Final` (exemplos de formato no próximo treino).
+  - Reforçar que as duas leituras pedidas são obrigatórias, mesmo quando o enunciado traz um valor parecido.
+- **Ressalva:** o confirm-v4 decidiu o T2 e não serve mais como confirmação independente para a próxima variante.
+
 ## Próximos passos
 
 - Ensinar que um resultado pedido a uma ferramenta exige a chamada: trajetórias em que responder sem chamar é o erro, e sequências de duas ou três ferramentas no formato `Final:`. O K6 cobre isso em parte. Ainda faltam os casos em que o pedido traz os argumentos prontos e a resposta parece óbvia sem a ferramenta.
-- T2: sequências de três chamadas com uma chamada por turno (o T1 emite leituras em paralelo), com e sem thinking. Medir num confirm-v4 inédito para não reutilizar o v3 em decisões repetidas.
+- T3: linha `Final` sem unidade nem status `OK`, e as duas leituras obrigatórias nas sequências. Medir num confirm-v5 inédito, já que o v4 decidiu o T2.
 - Aumentar a aceitação das sequências com thinking (35%), com mais tentativas ou com um professor maior
 - Aceitar no avaliador grafias de unidade como V/V e unidades por extenso em português antes de qualquer uso, já que a partição pública foi consumida no desenvolvimento.
 - Escalar o corpus (hoje com 3 a 6 milhões dos cerca de 320 milhões de tokens) só depois de estabilizar formato e segurança, medindo com uma partição nova de desenvolvimento.
